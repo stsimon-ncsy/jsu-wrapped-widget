@@ -6222,6 +6222,38 @@
     }
   }
 
+  // ?beta=1 on the host page shows the 2026 beta in a frame. Without it nothing changes.
+  function getBetaFrameUrl(target, url) {
+    if (parseBooleanFlag(getSearchValue(url, ["beta"])) !== true) {
+      return "";
+    }
+
+    var base = getAssetBase(target, {}).replace(/assets\/?(\?.*)?$/, "");
+    var region = getRegionParam(url);
+    var chapter = getSearchValue(url, ["chapter"]);
+    var slug = String(chapter || region || "").toLowerCase().replace(/[^a-z0-9-]/g, "");
+    return base + "wrapped-2026.html" + (slug ? "#play=" + (chapter ? "chapter" : "region") + ":" + slug : "");
+  }
+
+  function start() {
+    var target = root.document.getElementById(WIDGET_ID);
+    var betaUrl = target ? getBetaFrameUrl(target) : "";
+
+    if (!betaUrl) {
+      init();
+      return;
+    }
+
+    var frame = root.document.createElement("iframe");
+    frame.src = betaUrl;
+    frame.title = "JSU/NCSY Wrapped 2026";
+    frame.setAttribute("allow", "web-share; clipboard-write");
+    frame.style.cssText = "border:0;display:block;width:100%;height:calc(100vh - var(--jsuw-wp-story-reserve, 0px));height:calc(100dvh - var(--jsuw-wp-story-reserve, 0px));border-radius:12px";
+    target.style.maxWidth = "1180px";
+    target.innerHTML = "";
+    target.appendChild(frame);
+  }
+
   function autoInit() {
     var doc = root.document;
 
@@ -6235,10 +6267,10 @@
 
     if (doc.readyState === "loading") {
       doc.addEventListener("DOMContentLoaded", function () {
-        init();
+        start();
       }, { once: true });
     } else {
-      init();
+      start();
     }
   }
 
@@ -6247,6 +6279,7 @@
   return {
     createCards: createCards,
     findChapter: findChapter,
+    getBetaFrameUrl: getBetaFrameUrl,
     findStoryRecord: findStoryRecord,
     formatNumber: formatNumber,
     getStatAnimationConfig: getStatAnimationConfig,

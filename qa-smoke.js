@@ -3939,6 +3939,26 @@ function runDataValidationSmoke(records, config) {
   assert(!oversizedCtaPayloadReport.ok && oversizedCtaPayloadReport.errors.some((error) => error.includes("config chapter \"baltimore\".ctaHref") && error.includes("short wrapped_* context params")), "chapter CTA href should reject JSON config params");
 }
 
+function runBetaSwitchSmoke() {
+  const target = { dataset: { assetsBase: "https://example.org/w/assets/" } };
+  const cases = [
+    ["https://ncsy.org/ncsy-wrapped/", ""],
+    ["https://ncsy.org/ncsy-wrapped/?chapter=baltimore", ""],
+    ["https://ncsy.org/ncsy-wrapped/?beta=0&chapter=baltimore", ""],
+    ["https://ncsy.org/ncsy-wrapped/?beta=1", "https://example.org/w/wrapped-2026.html"],
+    ["https://ncsy.org/ncsy-wrapped/?beta=1&chapter=baltimore", "https://example.org/w/wrapped-2026.html#play=chapter:baltimore"],
+    ["https://ncsy.org/ncsy-wrapped/?beta=1&scope=region&region=southern", "https://example.org/w/wrapped-2026.html#play=region:southern"],
+    ["https://ncsy.org/ncsy-wrapped/?beta=1&chapter=%22%3E%3Cb%3E", "https://example.org/w/wrapped-2026.html#play=chapter:b"]
+  ];
+
+  cases.forEach(([url, expected]) => {
+    const actual = api.getBetaFrameUrl(target, url);
+    if (actual !== expected) {
+      throw new Error(`Beta switch for ${url}: expected "${expected}", got "${actual}"`);
+    }
+  });
+}
+
 function main() {
   const records = loadJson("sample-wrapped-2026.json");
   const config = loadJson("wrapped-config-2026.json");
@@ -3993,6 +4013,8 @@ function main() {
   runPilotStaffGuideSmoke();
   runStaffSubmissionIntakeDocSmoke();
   runStaffSubmissionPrivacySmoke();
+
+  runBetaSwitchSmoke();
 
   console.log("qa smoke ok");
 }
