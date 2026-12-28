@@ -7,9 +7,9 @@ export const NUMBERS = {
 export const TEXTS = {
   "cover.h": ["Opening headline", 80], "cover.p": ["Opening line", 140],
   "guess.h": ["Guess question", 80],
-  "types.h": ["Event types headline", 60], "types.clubs": ["Clubs label", 32], "types.latte": ["Latte & Learn label", 32], "types.shabbat": ["Shabbat label", 32],
+  "types.h": ["Event types headline", 45], "types.clubs": ["Clubs label", 32], "types.latte": ["Latte & Learn label", 32], "types.shabbat": ["Shabbat label", 32],
   "months.h": ["Months headline", 60], "months.p": ["Months line", 160],
-  "chapters.h": ["Map headline", 60], "shouts.h": ["Shout-outs headline", 60],
+  "chapters.h": ["Map headline", 60], "shouts.h": ["Shout-outs headline", 45],
   "new.h": ["New faces headline", 80],
   "back.h": ["Came back headline", 50], "back.p": ["Came back line", 120],
   "room.h": ["Biggest event headline", 50], "room.name": ["Biggest event name", 70],
