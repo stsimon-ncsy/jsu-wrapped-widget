@@ -1,0 +1,101 @@
+# Wrapped: start here
+
+What exists, where it runs, and how to change it. Last checked December 28, 2026.
+
+## The short version
+
+- **The live Wrapped is the 2026 version.** Its public address is `https://ncsy.org/wrapped2026/`.
+- **Its code is in this repo**, `stsimon-ncsy/jsu-wrapped-widget`, on the `main` branch.
+- Pushing to `main` publishes to the live site in about 10 minutes. There is no separate release step.
+
+## Where each part runs
+
+| Part | Where | What it holds |
+|---|---|---|
+| ncsy.org (WordPress, Brizy) | `/wrapped2026/` | The page shell, the search and share details, Tag Manager. It loads everything else. `/wrapped/` redirects here and keeps the rest of the link. |
+| GitHub Pages | `https://stsimon-ncsy.github.io/jsu-wrapped-widget/` | The story, the builder, the numbers, the logos, the share pages, and the earlier player. If Pages is down, the Wrapped is down. |
+| Cloudflare | The Worker, database and photo store in [`edit-service/`](../edit-service/README.md) | Staff edits, photos, custom Wrappeds, approvals and approval emails. If it is down, stories play with our own numbers, and custom links do not open. |
+| Google Tag Manager and GA4 | See [`analytics-gtm-setup.md`](../analytics-gtm-setup.md) | Visits and card views. |
+
+The Cloudflare service runs in a staff member's own account for now. The plan is to move it to a business account.
+The steps are in the service README.
+
+## Links
+
+| Opens | Link |
+|---|---|
+| National | `https://ncsy.org/wrapped2026/` |
+| A chapter | `?chapter=baltimore` |
+| A region | `?scope=region&region=west-coast` |
+| A custom Wrapped, once approved | `?custom=<slug>` |
+| The builder | `?builder=1`, or with a chapter or region: `?builder=1&chapter=baltimore` |
+| The earlier player | `?classic=1`, with any of the older options |
+
+- `beta=1` in older links is ignored, so those links still work.
+- A chapter, region, program or teen link with no 2026 match opens the national story.
+- `analytics=0` turns tracking off. Use it when testing.
+- `https://ncsy.org/ncsy-wrapped/`, used in some older docs and posts, gives a "not found" page. It needs a WordPress redirect to `/wrapped2026/` that keeps everything after the `?`.
+
+## Every version
+
+| Version | Where | Status |
+|---|---|---|
+| **2026 story and builder** | This repo: `wrapped-2026/`, built into `wrapped-2026.html` | **Live. Change this one.** |
+| Earlier player | This repo: `jsu-wrapped.js`, `jsu-wrapped.css`, `sample-*.json`, `wrapped-config-2026.json` | Kept behind `?classic=1`. `jsu-wrapped.js` also puts the 2026 version on the page, so it is still needed. |
+| Earlier builder | This repo: `builder.html`, `wrapped-builder.js` | Edits the earlier player only. Not used by the 2026 version. |
+| 2025-2026 single-page player | Repo `stsimon-ncsy/wrapped-ncsy-jsu`: `jsu-wrapped.html` | The first version. Still opens at `https://stsimon-ncsy.github.io/wrapped-ncsy-jsu/jsu-wrapped.html`. Not linked to anything live. |
+
+Branches here: `wrapped-2026-beta` is fully merged into `main`. `codex-revert-brizy-snippet-layer` is an unmerged June 2026
+experiment with the WordPress snippet.
+
+Most other files in `docs/` were written for the earlier player.
+
+## The 2026 files
+
+| File | What it is |
+|---|---|
+| `wrapped-2026/template.html` | The story and the builder. **Edit this, not `wrapped-2026.html`.** |
+| `wrapped-2026/data.json` | The numbers: national, regions and chapters |
+| `wrapped-2026/edits.js` | What staff can edit, the limits, and how chapters are combined. The page and the Cloudflare service share it. |
+| `wrapped-2026/settings.json` | The address of the Cloudflare service |
+| `wrapped-2026/art/` | Optional artwork from Marketing |
+| `build-wrapped-2026.js` | Puts all of these into `wrapped-2026.html` |
+| `edit-service/` | The Cloudflare service |
+
+## Publish a change
+
+1. Edit the files above, then run `node build-wrapped-2026.js`.
+2. If you changed `jsu-wrapped.js` or `jsu-wrapped.css`, also run `node sync-wordpress-inline.js`.
+3. Commit, then run `node check-production.js`. On Windows, use a clone with LF line endings (`git clone -c core.autocrlf=false`), or it fails on line endings.
+4. If you changed `data.json`, `edits.js` or the service, run its test and deploy it **before** pushing. See the service README.
+5. Push to `main`, wait about 10 minutes, and open the live links.
+
+## Custom and combined Wrappeds
+
+In the builder, choose Custom and give it a name. Then either type in numbers or tick two or more chapters to add them up.
+It is a draft in that browser until it is sent and approved. Then its link works.
+
+- Combined totals are simple sums. A teen who took part in two of the chapters counts in both.
+- The biggest event is the largest one among the chapters, and the "connected more than once" rate is weighted by teens.
+- "Show each chapter in the story" adds or removes the map screen.
+- The logo on the status image can be NCSY, JSU or both. Like the other image changes, it is not saved.
+
+## Where the numbers come from
+
+The numbers cover January 1 to December 27, 2026, from the NCSY database. They do not update by themselves.
+
+- **Teens** are those marked Jewish, matching the standard reach queries.
+- **Events** include every recorded touchpoint, such as calls and second engagements, but only if at least one counted teen has attendance entered. Alumni events are left out.
+- **Chapter and region** are where the *event* was filed, not where the teen lives. Summer programs and PresCon follow the teen's home chapter.
+- Greater New Haven is in the data only so it can be combined. `small: true` keeps it out of the chapter list.
+
+**Known gap: there is no refresh script.** The two queries (`wrapped-2026.sql`, `wrapped-2026-shabbat.sql`) are not in this public repo.
+They are on the maintainer's computer, in the `prototype` folder of `wrapped-ncsy-jsu`, with the last results. The results were turned into
+`data.json` with one-off scripts. The build does check that every record adds up.
+
+### Connecticut
+
+- Stamford, Greater Hartford, Greater New Haven and Westport are all in the NJ JSU region, and so are all 2026 events filed under the first three.
+- 446 Connecticut teens took part in something in 2026. 392 of them were at a Connecticut chapter's event. The other 54 were only at regional, national or other chapters' events, which count there and not in Connecticut. 36 Connecticut teens were at Tri-State events filed under no chapter.
+- 5 teens were at both Stamford and Greater Hartford events, so the combined total of 399 counts them twice.
+- Many Connecticut events have no attendance entered, so they are not counted: 24 of 28 in Greater New Haven, 35 of 87 in Stamford, and 17 of 64 in Greater Hartford.

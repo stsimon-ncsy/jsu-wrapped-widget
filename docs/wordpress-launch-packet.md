@@ -1,5 +1,7 @@
 # WordPress Wrapped Launch Packet
 
+> Written for the earlier player. For what is live now, see [`start-here.md`](start-here.md).
+
 Use this packet for the public `https://ncsy.org/ncsy-wrapped/?chapter=baltimore` page.
 
 Production hosting map:

@@ -2,6 +2,12 @@
 
 This file is for AI agents working on this repo. Read it before making changes.
 
+## Which version to change
+
+Read `docs/start-here.md` first. The live version is the 2026 story: edit `wrapped-2026/template.html`, `data.json` and `edits.js`, then run `node build-wrapped-2026.js`. Never edit `wrapped-2026.html` by hand. Staff edits, photos and approvals run on Cloudflare from `edit-service/`; deploy it before pushing when `data.json` or `edits.js` changes.
+
+Everything below is about the earlier player (`?classic=1`), unless it says otherwise. `jsu-wrapped.js` is still live for everyone, because it puts the 2026 story on the page.
+
 ## What this project is
 
 A static, embeddable Spotify-Wrapped-style story experience for JSU/NCSY chapters, regions, and national. No backend, no build step, no login. GitHub Pages hosts the static assets; WordPress embeds the widget on ncsy.org.
@@ -126,6 +132,7 @@ Per-chapter social images can be pre-generated at build time using the SVG fallb
 
 | Param | Effect |
 |---|---|
+| `?classic=1` | Use the earlier player. Without it, every link opens the 2026 story |
 | `?chapter=baltimore` | Load chapter story |
 | `?scope=national` | Load national story |
 | `?scope=region&region=atlantic-seaboard` | Load region story |

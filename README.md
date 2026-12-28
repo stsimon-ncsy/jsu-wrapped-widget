@@ -1,5 +1,9 @@
 # JSU/NCSY Wrapped
 
+**New here? Read [`docs/start-here.md`](docs/start-here.md) first.** It covers what is live, where each part runs, every version, and how to publish.
+
+The live 2026 version is in `wrapped-2026/` and `edit-service/`. The rest of this README is about the earlier player, which opens with `classic=1`.
+
 Static, embeddable Wrapped-style stories for JSU/NCSY chapters, regions, programs, national rollups, and a guarded teen proof of concept.
 
 The production path is intentionally lightweight: no backend, no build step, and no login required for the public widget. GitHub Pages can host the static assets, while WordPress can embed the same widget on `ncsy.org`.
@@ -249,6 +253,8 @@ Set the WordPress page Yoast title to a generic value like `JSU/NCSY Wrapped` or
 
 ## Documentation
 
+- `docs/start-here.md` - what is live, where it runs, every version, and how to publish
+- `edit-service/README.md` - staff edits, photos, approvals, and moving the service to another account
 - `CLAUDE.md` - developer and AI agent reference: file map, architecture patterns, key functions, gotchas
 - `docs/production-readiness.md` - technical production notes, URL patterns, QA expectations, CSS isolation, social sharing, WordPress embed details
 - `docs/launch-checklist.md` - final go/no-go checklist for WordPress, Gravity Forms, analytics, social preview, and staff pilot launch
