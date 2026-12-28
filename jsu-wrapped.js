@@ -6267,7 +6267,11 @@
 
     function fit() {
       var top = box.getBoundingClientRect().top + (root.pageYOffset || 0);
-      var space = Math.max(460, Math.round(root.innerHeight - top));
+      var room = Math.round(root.innerHeight - top);
+      var space = Math.max(460, room);
+
+      // Only a very short window needs the page itself to scroll.
+      doc.body.style.overflowY = room < 460 ? "auto" : "";
 
       // Phone address bars slide away while scrolling. Ignore that small growth so the story does not redraw.
       if (root.innerWidth === lastWidth && (space === lastSpace || (space > lastSpace && space - lastSpace < 120))) {
@@ -6284,7 +6288,6 @@
       frame.style.height = "calc(" + space + "px - var(--jsuw-wp-story-reserve, 0px))";
     }
 
-    doc.body.style.overflowY = "auto";
     fit();
     root.addEventListener("resize", fit);
     root.addEventListener("load", fit);
