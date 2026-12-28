@@ -11,6 +11,7 @@ export const TEXTS = {
   "types.h": ["Event types headline", 45], "types.clubs": ["Clubs label", 32], "types.latte": ["Latte & Learn label", 32], "types.shabbat": ["Shabbat label", 32],
   "months.h": ["Months headline", 60], "months.p": ["Months line", 160],
   "chapters.h": ["Map headline", 60], "shouts.h": ["Shout-outs headline", 45],
+  "shouts.n1": ["First highlight", 26], "shouts.l1": ["First highlight line", 44], "shouts.n2": ["Second highlight", 26], "shouts.l2": ["Second highlight line", 44], "shouts.n3": ["Third highlight", 26], "shouts.l3": ["Third highlight line", 44],
   "new.h": ["New faces headline", 80],
   "back.h": ["Came back headline", 50], "back.p": ["Came back line", 120],
   "room.h": ["Biggest event headline", 50], "room.name": ["Biggest event name", 70],
@@ -86,6 +87,8 @@ export function checkEdits(plainOurs, raw) {
     const w = words(v, TEXTS[k][0], TEXTS[k][1], custom && k === "room.name" ? "cover" : k.split(".")[0], `t:${k}`);
     if (w) t[k] = w;
   }
+  // Our line is about the group we picked, so a different name needs its own line.
+  for (const i of [1, 2, 3]) if (t[`shouts.n${i}`] && !t[`shouts.l${i}`]) bad("You changed the name of a highlight. Say what they did too.", "shouts", `t:shouts.l${i}`, true);
   for (const s of (Array.isArray(e.c) ? e.c : []).slice(0, OWN_SCREENS.length + 1)) {
     const x = plain(s);
     if (!OWN_SCREENS.includes(x.id) || c.some((o) => o.id === x.id)) { bad("There is a screen we do not recognize.", "cover", ""); continue; }

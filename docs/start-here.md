@@ -87,6 +87,7 @@ The numbers cover January 1 to December 27, 2026, from the NCSY database. They d
 - **Teens** are those marked Jewish, matching the standard reach queries.
 - **Events** include every recorded touchpoint, such as calls and second engagements, but only if at least one counted teen has attendance entered. Alumni events are left out.
 - **Chapter and region** are where the *event* was filed, not where the teen lives. Summer programs and PresCon follow the teen's home chapter.
+- **The three highlights** on the national, region and combined stories are worked out by the page, not stored: the highest share of new faces, the highest share who came back, and the most moments per teen. Groups under 30 teens are skipped, and one group cannot win twice. Staff can replace any name or line in the builder, through the usual approval.
 - Greater New Haven is in the data only so it can be combined. `small: true` keeps it out of the chapter list.
 
 **Known gap: there is no refresh script.** The two queries (`wrapped-2026.sql`, `wrapped-2026-shabbat.sql`) are not in this public repo.

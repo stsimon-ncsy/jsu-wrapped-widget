@@ -34,6 +34,7 @@ select,input[type=text]{border:1.5px solid var(--line);background:#fff;border-ra
 .l-blue{background:linear-gradient(140deg,#04106b,#1740e6)}
 .l-dawn{background:linear-gradient(160deg,#3a1cb0,#e02c86 60%,#ff9a3d)}
 .row{display:grid;grid-template-columns:minmax(0,1.1fr) 104px minmax(0,1.2fr) auto auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.row select{padding-block:6px;line-height:1.5}
 .row .num{font-weight:800;font-stretch:115%;font-size:17px;text-align:right;font-variant-numeric:tabular-nums}
 .row .num{border:1.5px solid var(--line)}
 .row .num::placeholder{color:var(--ink);opacity:1}
@@ -112,7 +113,7 @@ body.public .stage{height:100dvh;min-height:0}
 .tag.small{font-size:12px;width:92px}
 .nav{position:absolute;left:18px;right:18px;bottom:20px;display:flex;justify-content:space-between;z-index:4}
 .nav button,.ask button,.end button{border:0;border-radius:999px;padding:13px 24px;font-weight:800;cursor:pointer;background:#fff;color:var(--ink)}
-.nav .back{background:#ffffff2e;color:#fff}
+.nav .back,.end #rp{background:#120c38a6;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff4d}
 .ask{position:absolute;left:26px;right:26px;bottom:96px;z-index:4;display:grid;gap:14px;text-align:center}
 .ask output{font-size:58px;font-weight:900;font-stretch:120%;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .ask input{width:100%;accent-color:var(--gold);height:34px}
@@ -124,7 +125,7 @@ body.public .stage{height:100dvh;min-height:0}
 .end button{padding:12px 18px}
 .fade{animation:f .5s both}@keyframes f{from{opacity:0}}
 @media(max-width:860px){.maker{grid-template-columns:minmax(0,1fr);gap:26px;padding-inline:18px}.preview{position:static;order:-1;max-width:330px;margin:auto}.top{padding:18px}.top select{min-width:0}.top .field,.modes{width:100%}.modes button{flex:1;padding-inline:8px}
-.row{grid-template-columns:minmax(0,1fr) 122px;padding:12px 0}.photo{text-align:center}.row .reset{justify-self:start;padding-block:4px}.row .reset[hidden]{display:none!important}}
+.row select{padding-inline:9px 4px}.row{grid-template-columns:minmax(0,1fr) 104px;padding:12px 0}.photo{text-align:center}.row .reset{justify-self:start;padding-block:4px}.row .reset[hidden]{display:none!important}}
 body.public,html:has(body.public){background:var(--night)}
 @media(max-width:860px){.maker,.top{max-width:640px}}.pick{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:end}
 .bub{position:absolute;z-index:3;border:0;background:none;border-radius:50%;transform:translate(-50%,-50%);cursor:pointer;color:#fff;font-size:12px;font-weight:700;line-height:1.15;padding:0;display:grid;place-items:center}
@@ -326,7 +327,7 @@ $('#rows').addEventListener('change',e=>{const {i,f}=e.target.dataset;
   if(f==='id'){tiles[i]={...(statList().find(s=>s.id===e.target.value)||blank())};rows();poster()}
   if(e.target.type==='file'&&e.target.files[0]){const im=new Image();im.onload=()=>{photos[i]=im;rows();poster()};im.src=URL.createObjectURL(e.target.files[0])}});
 // Until someone picks a logo, it follows the look and the chapter.
-let logo='';const logoNow=()=>logo||(look==='blue'||rec.brand==='jsu'?'jsu':'ncsy');
+let logo='';const logoNow=()=>logo||(rec.kind==='national'?'both':look==='blue'||rec.brand==='jsu'?'jsu':'ncsy');
 $('#logos').addEventListener('click',e=>{const b=e.target.closest('button');if(b){logo=b.dataset.logo;looks();poster()}});
 $('#looks').addEventListener('click',e=>{const b=e.target.closest('button');if(b){look=b.dataset.look;looks();poster()}});
 function looks(){document.querySelectorAll('#looks button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.look===look));document.querySelectorAll('#logos button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.logo===logoNow()))}
@@ -451,13 +452,13 @@ function go(i){
     else{const avg=r.visits/r.teens;el.innerHTML=big(fmt(r.visits),guessLine(r.visits,r.guess),`You guessed ${fmt(r.guess)}. ${avg>=1.95?`That's about ${Math.round(avg)} moments for every teen.`:r.events?`Across ${fmt(r.events)} events.`:''}`)}}
   if(k==='months'){const m=r.months.indexOf(Math.max(...r.months));el.innerHTML=H(words('months.h','The lights came on all year'),words('months.p',`Each teen appears in the month we first connected in ${YEAR}. ${MONTHS[m]} switched on the most.`))}
   if(k==='types')el.innerHTML=H(words('types.h','What brought us together'))+`<div class="shouts types fade">${types(r).map(t=>`<div><b>${fmt(t[0])}</b><span>${words(t[2],t[1])}</span></div>`).join('')}</div>`;
-  if(k==='shouts')el.innerHTML=H(words('shouts.h',`Three ${inside(r)}, three reasons to cheer`))+`<div class="shouts fade">${shouts(r).map(s=>`<div><b>${esc(s.c.name)}</b><span>${s.line}</span></div>`).join('')}</div>`;
+  if(k==='shouts')el.innerHTML=H(words('shouts.h',`Three ${inside(r)}, three reasons to cheer`))+`<div class="shouts fade">${shouts(r).map((s,i)=>`<div><b>${words('shouts.n'+(i+1),s.c.name)}</b><span>${words('shouts.l'+(i+1),s.line)}</span></div>`).join('')}</div>`;
   if(k==='chapters')el.innerHTML=H(words('chapters.h',r.kind==='national'?`${kids(r).length} regions, one big year`:`${kids(r).length} chapters, one ${N}`),'Bigger circles, more teens. Tap one.');
-  if(k==='new')el.innerHTML=H(words('new.h',`${fmt(r.fresh)} of them are new faces this year`));
+  if(k==='new')el.innerHTML=H(words('new.h',`${fmt(r.fresh)} teen${r.fresh===1?'':'s'} joined us for the first time`));
   if(k==='back')el.innerHTML=big(pct+'%',words('back.h','connected more than once'),words('back.p','One moment is a start. The next ones are belonging.'));
   if(k==='room')el.innerHTML=big(fmt(r.bigN),words('room.h','at one event'),esc(r.bigName));
   if(k==='wide')el.innerHTML=H(words('wide.h',`You're one glow in a much bigger sky`),words('wide.p',`${fmt(r.wider)} teens ${r.kind==='chapter'?'across '+r.region:'across NCSY and JSU'}. The gold ones are yours.`));
-  if(k==='end'){poster();el.innerHTML=`<div class="end fade"><h2>${words('end.h','Pass the light on')}</h2><img alt="Your Wrapped image" src="${$('#poster').toDataURL('image/jpeg',.85)}"><div class="two"><button id="sh">Share</button><button id="rp" style="background:#ffffff2e;color:#fff">${trail.length?`Back to ${esc(trail[trail.length-1].name)}`:'Play again'}</button></div></div>`;
+  if(k==='end'){poster();el.innerHTML=`<div class="end fade"><h2>${words('end.h','Pass the light on')}</h2><img alt="Your Wrapped image" src="${$('#poster').toDataURL('image/jpeg',.85)}"><div class="two"><button id="sh">Share</button><button id="rp">${trail.length?`Back to ${esc(trail[trail.length-1].name)}`:'Play again'}</button></div></div>`;
     $('#rp').onclick=()=>{if(trail.length){const f=trail.pop();load(f.kind+':'+f.slug,'chapters')}else{r.guess=null;go(0)}};
     $('#sh').onclick=async()=>{track('share_click','end');const f=new File([await blob()],r.slug+'-wrapped.png',{type:'image/png'}),d={files:[f],text:caption()};if(navigator.canShare&&navigator.canShare(d)){try{await navigator.share(d)}catch{}}else{save();copy(caption(),'Image downloaded and caption copied.')}}}
   picture(k);arrange(k);trackCard(k);editor(k);
@@ -470,9 +471,14 @@ addEventListener('keydown',e=>{if($('#story').hidden||/INPUT|SELECT|TEXTAREA/.te
 let P=[],burst=0,extra=null,extraA=0,extraT=0,vw=0,vh=0,moveAt=0;
 const cv=$('#lights'),cx=cv.getContext('2d'),hit=document.createElement('canvas').getContext('2d');
 const flame=new Path2D('M503 725C430 690 382 620 382 530C382 380 480 310 603 274C540 320 502 380 502 445C502 530 584 550 584 628C584 670 555 702 503 725Z');
-// even fill: tighten a hex grid until the shape holds n lights
-function fill(n,test,x0,y0,w,h){if(!n)return[];let s=Math.sqrt(w*h/n)*1.3,pts=[];for(let t=0;t<60;t++){pts=[];let row=0;for(let y=y0;y<=y0+h;y+=s*.866,row++)for(let x=x0+(row%2)*s/2;x<=x0+w;x+=s)if(test(x,y))pts.push([x,y,s]);if(pts.length>=n)break;s*=.955}
-  const st=pts.length/n;return Array.from({length:n},(_,i)=>pts[Math.min(pts.length-1,i*st|0)]||[x0+w/2,y0+h/2,s])}
+// even fill: find the hex grid that just holds n lights, then take the few extra from the rim so there are no holes
+function fill(n,test,x0,y0,w,h){if(!n)return[];
+  const grid=s=>{const pts=[];let row=0;for(let y=y0;y<=y0+h;y+=s*.866,row++)for(let x=x0+(row%2)*s/2;x<=x0+w;x+=s)if(test(x,y))pts.push([x,y,s]);return pts};
+  let lo=Math.sqrt(w*h/n)*1.3,hi=lo,pts=grid(lo);for(let t=0;t<60&&pts.length<n;t++){hi=lo;lo*=.955;pts=grid(lo)}
+  for(let t=0;t<7&&pts.length>n&&hi>lo;t++){const s=(lo+hi)/2,p=grid(s);if(p.length>=n){lo=s;pts=p}else hi=s}
+  const over=pts.length-n;if(over>0){const s=lo,near=([x,y])=>[[s,0],[-s,0],[s/2,s*.866],[-s/2,s*.866],[s/2,-s*.866],[-s/2,-s*.866]].filter(([a,b])=>x+a>=x0&&x+a<=x0+w&&y+b>=y0&&y+b<=y0+h&&test(x+a,y+b)).length;
+    const rim=pts.map((p,i)=>[near(p),i]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]),edge=Math.max(over,rim.filter(x=>x[0]<5).length),drop=new Set(Array.from({length:over},(_,i)=>rim[Math.floor(i*edge/over)][1]));pts=pts.filter((_,i)=>!drop.has(i))}
+  return Array.from({length:n},(_,i)=>pts[i]||[x0+w/2,y0+h/2,lo])}
 const disc=(n,a,b,R)=>fill(n,(x,y)=>(x-a)**2+(y-b)**2<=R*R,a-R,b-R,2*R,2*R);
 function size(){const b=$('#stage').getBoundingClientRect();if(!b.width)return false;const d=Math.min(2,devicePixelRatio||1);vw=b.width;vh=b.height;cv.width=vw*d;cv.height=vh*d;cx.setTransform(d,0,0,d,0,0);return true}
 function tag(x,y,h,cls=''){const e=document.createElement('div');e.className='tag fade '+cls;e.style.left=x+'px';e.style.top=y+'px';e.innerHTML=h;$('#scene').append(e)}
@@ -483,24 +489,33 @@ function arrange(k){
   const box=$('#stage').getBoundingClientRect(),words=$('#scene .copy'),y0=(words?words.getBoundingClientRect().bottom-box.top:40)+12,y1=$('#next').getBoundingClientRect().top-box.top-10;
   let t=[];extraT=0;const mid=vw/2,za=Math.max(vh*.33,y0),body=(za+y1)/2;
   const put=(pts,c=0,a=1,from=0)=>pts.forEach((p,i)=>t[from+i]=[p[0],p[1],p[2],c,a]);
+  // three shades of gold at random, so a group glimmers without looking like categories
+  const glimmer=(from,m)=>{for(let q=from;q<from+m;q++){t[q][3]=[0,0,0,2,3][r()*5|0];t[q][4]=.8+r()*.2}};
+  // loose lights that keep clear of the words
+  const clear=(sel,top=0)=>{const boxes=[...document.querySelectorAll(sel)].map(e=>{const g=document.createRange();g.selectNodeContents(e);const b=g.getBoundingClientRect();return[b.left-box.left,b.top-box.top,b.right-box.left,b.bottom-box.top]});
+    return()=>{let x,y;for(let q=0;q<25;q++){x=r()*vw;y=top+r()*(vh-top);const m=6+r()*16;if(!boxes.some(b=>x>b[0]-m&&x<b[2]+m&&y>b[1]-m&&y<b[3]+m))return[x,y]}return[r()<.5?r()*14:vw-r()*14,y]}};
   // behind a photo or on a staff screen the lights just drift
   if(isOwn(k)||(rec.p||{})[k]){const dim=(rec.p||{})[k]?.13:.5;for(let i=0;i<n;i++)t[i]=[r()*vw,(rec.p||{})[k]?r()*vh:y0+r()*(vh-y0),5,i%2,dim];k='drift'}
   if(k==='cover'){const h=Math.min(vh*.56,y1-y0),s=h/451,fy=Math.max(y0,Math.min(vh*.3,y1-h)),ox=mid-493*s,oy=fy-274*s;put(fill(n,(x,y)=>hit.isPointInPath(flame,(x-ox)/s,(y-oy)/s),mid-111*s,fy,222*s,h))}
-  if(k==='guess'){if(rec.guess==null){const g=$('#stage').getBoundingClientRect().top,a=$('#scene .copy').getBoundingClientRect().bottom-g,z=$('#scene .ask').getBoundingClientRect().top-g,R=Math.min(vw*.27,(z-a)/2-10);if(R>14)put(disc(n,mid,(a+z)/2,R),0,.75);else for(let i=0;i<n;i++)t[i]=[r()*vw,r()*vh,5,0,.12]}else put(fill(n,()=>true,24,Math.max(vh*.45,y0),vw-48,Math.min(vh*.4,y1-Math.max(vh*.45,y0))))}
+  if(k==='guess'){if(rec.guess==null){const g=$('#stage').getBoundingClientRect().top,a=$('#scene .copy').getBoundingClientRect().bottom-g,z=$('#scene .ask').getBoundingClientRect().top-g,R=Math.min(vw*.27,(z-a)/2-10);if(R>14)put(disc(n,mid,(a+z)/2,R),0,.75);else for(let i=0;i<n;i++)t[i]=[r()*vw,r()*vh,5,0,.12]}else{
+    // the answer bursts open from the circle and runs off the edges of the screen
+    const cy=y0+(vh-y0)*.46;for(let i=0;i<n;i++){const f=((i+.5)/n)**.8,a=i*2.39996,c=Math.cos(a),d=Math.sin(a),far=Math.min(c?(mid+16)/Math.abs(c):1e9,d<0?(cy-y0-4)/-d:d>0?(vh+16-cy)/d:1e9);
+      t[i]=[mid+c*far*f,cy+d*far*f,Math.max(3,Math.min(13,Math.sqrt(vw*(vh-y0)/n)*(.62+.5*f))),0,1]}
+    glimmer(0,n);for(let i=0;i<n;i++)t[i][4]*=(1-.6*((i+.5)/n))*Math.min(1,.12+(t[i][1]-y0)/70)}}
   if(k==='chapters'){const cs=kids(rec),tot=cs.reduce((a,c)=>a+c.teens,0),area=(vw-20)*(y1-za);
     const b=cs.map((c,i)=>({c,R:Math.max(9,Math.sqrt(c.teens/tot*area*.5/Math.PI)),x:mid+Math.cos(i*2.4)*i*9,y:body+Math.sin(i*2.4)*i*9}));
     for(let q=0;q<500;q++){for(const a of b){a.x+=(mid-a.x)*.004;a.y+=(body-a.y)*.004}for(const a of b)for(const c of b)if(a!==c){const dx=c.x-a.x,dy=c.y-a.y,D=Math.hypot(dx,dy)||1,m=a.R+c.R+9-D;if(m>0){a.x-=dx/D*m/2;a.y-=dy/D*m/2;c.x+=dx/D*m/2;c.y+=dy/D*m/2}}for(const a of b){a.x=Math.max(a.R+10,Math.min(vw-a.R-10,a.x));a.y=Math.max(za+a.R,Math.min(y1-a.R,a.y))}}
-    let from=0;b.forEach((a,i)=>{const m=i===b.length-1?n-from:Math.min(n-from,Math.round(n*a.c.teens/tot));put(disc(m,a.x,a.y,a.R),0,1,from);for(let q=from;q<from+m;q++){t[q][3]=[0,0,0,2,3][r()*5|0];t[q][4]=.8+r()*.2}from+=m;const e=document.createElement('button');e.className='bub fade';e.style.cssText=`left:${a.x}px;top:${a.y}px;width:${Math.max(28,a.R*2)}px;height:${Math.max(28,a.R*2)}px`;e.setAttribute('aria-label',a.c.name);e.setAttribute('aria-pressed',false);if(a.R>36)e.innerHTML=`<span>${esc(a.c.name)}</span>`;else if(cs.length<7)e.innerHTML=`<span class="out" style="left:calc(50% + ${Math.max(0,70-a.x)-Math.max(0,a.x+70-vw)}px)">${esc(a.c.name)}</span>`;
+    let from=0;b.forEach((a,i)=>{const m=i===b.length-1?n-from:Math.min(n-from,Math.round(n*a.c.teens/tot));put(disc(m,a.x,a.y,a.R),0,1,from);glimmer(from,m);from+=m;const e=document.createElement('button');e.className='bub fade';e.style.cssText=`left:${a.x}px;top:${a.y}px;width:${Math.max(28,a.R*2)}px;height:${Math.max(28,a.R*2)}px`;e.setAttribute('aria-label',a.c.name);e.setAttribute('aria-pressed',false);if(a.R>36)e.innerHTML=`<span>${esc(a.c.name)}</span>`;else if(cs.length<7)e.innerHTML=`<span class="out" style="left:calc(50% + ${Math.max(0,70-a.x)-Math.max(0,a.x+70-vw)}px)">${esc(a.c.name)}</span>`;
       e.onclick=()=>{document.querySelectorAll('.bub').forEach(q=>q.setAttribute('aria-pressed',q===e));$('#scene .copy').innerHTML=`<h2 style="font-size:27px">${esc(a.c.name)}</h2><p style="margin-top:6px">${fmt(a.c.teens)} teens, ${fmt(a.c.visits)} moments of connection</p>${a.c.small?'':'<button class="go">See their Wrapped</button>'}`;if(!a.c.small)$('#scene .go').onclick=()=>{track('explore','chapters');trail.push(rec);load(a.c.kind+':'+a.c.slug)}};$('#scene').append(e)})}
   if(k==='months'){const top=$('#scene .copy').getBoundingClientRect().bottom-$('#stage').getBoundingClientRect().top+18,base=vh*.82,col=(vw-36)/12,ms=rec.months.map(c=>Math.round(c/S)),M=Math.max(...ms);let s=col*.8,per=1;for(;s>.4;s*=.97){per=Math.max(1,Math.floor(col*.84/s));if(Math.ceil(M/per)*s<=base-top)break}
-    let q=0;ms.forEach((c,m)=>{const x0=18+col*m+(col-(per-1)*s)/2;for(let i=0;i<c;i++)t[q++]=[x0+(i%per)*s,base-(i/per|0)*s,s,m%2,1];tag(18+col*(m+.5),base+12,MONTHS[m][0],'mo')})}
-  if(k==='shouts'||k==='types')for(let i=0;i<n;i++)t[i]=[r()*vw,r()*vh,5,i%2,.14];
+    let q=0;ms.forEach((c,m)=>{const x0=18+col*m+(col-(per-1)*s)/2;for(let i=0;i<c;i++)t[q++]=[x0+(i%per)*s,base-(i/per|0)*s,s,0,1];tag(18+col*(m+.5),base+12,MONTHS[m][0],'mo')});for(let i=q;i<n;i++)t[i]=[mid,base,4,0,0];glimmer(0,q)}
+  if(k==='shouts'||k==='types'){const at=clear('#scene h2,#scene .shouts b,#scene .shouts span'),dim=Math.max(.13,Math.min(.6,500/n));for(let i=0;i<n;i++)t[i]=[...at(),5,i%2,dim]}
   if(k==='new'){const f=Math.round(rec.fresh/S),b=n-f,q=Math.sqrt(f)+Math.sqrt(b),R=Math.min((vw-70)/2,(y1-y0-72)/2*q/Math.max(Math.sqrt(f),Math.sqrt(b))),r1=R*Math.sqrt(f)/q,r2=R*Math.sqrt(b)/q,m=Math.max(r1,r2),gap=(vw-2*r1-2*r2)/3,x1=gap+r1,x2=vw-gap-r2,y=Math.max(y0+m,Math.min(vh*.5,y1-m-64));put(disc(f,x1,y,r1),0,1);put(disc(b,x2,y,r2),1,.9,f);const cl=v=>Math.max(75,Math.min(vw-75,v));tag(cl(x1),y+m+16,`<b style="color:#ffd27a">${fmt(rec.fresh)}</b>new this year`);tag(cl(x2),y+m+16,`<b>${fmt(rec.teens-rec.fresh)}</b>already family`)}
-  if(k==='back'){const m=Math.round(n*rec.repeat);const Q=Math.min(vw*.35,(y1-y0)/2),yy=Math.max(y0+Q,Math.min(vh*.62,y1-Q));put(disc(m,mid,yy,Q));for(let i=m;i<n;i++){const a=r()*6.28,R=Q*(1.15+r()*.55);t[i]=[mid+Math.cos(a)*R,yy+Math.sin(a)*R,6,1,.35]}}
-  if(k==='room'){const m=Math.round(rec.bigN/S);const ry=Math.max(vh*.5,y0);put(fill(m,()=>true,vw*.2,ry,vw*.6,Math.min(vh*.28,y1-ry)));for(let i=m;i<n;i++)t[i]=[r()*vw,vh*(.42+r()*.58),5,1,.16]}
+  if(k==='back'){const m=Math.round(n*rec.repeat);const Q=Math.min(vw*.35,(y1-y0)/2),yy=Math.max(y0+Q,Math.min(vh*.62,y1-Q));put(disc(m,mid,yy,Q));for(let i=m;i<n;i++){let x,y=0;for(let q=0;q<20&&y<y0+4;q++){const a=r()*6.28,R=Q*(1.15+r()*.55);x=mid+Math.cos(a)*R;y=yy+Math.sin(a)*R}t[i]=[x,Math.max(y,y0+4),6,1,.35]}}
+  if(k==='room'){const m=Math.round(rec.bigN/S);const ry=Math.max(vh*.5,y0);const w=vw*.64,h=Math.min(vh*.28,y1-ry),cols=Math.max(1,Math.ceil(Math.sqrt(m*w/h))),rows=Math.ceil(m/cols),g=Math.min(w/cols,h/rows);for(let i=0;i<m;i++){const y=i/cols|0,inRow=y===rows-1?m-y*cols:cols;t[i]=[mid+(i%cols-(inRow-1)/2)*g,ry+(y+.5)*g,g,0,1]}for(let i=m;i<n;i++)t[i]=[r()*vw,Math.max(y0,vh*.42)+r()*(vh-Math.max(y0,vh*.42)),5,1,.16]}
   if(k==='wide'){const tot=rec.wider,R=Math.min(vw*.46,vh*.31,(y1-y0)/2),rr=R*Math.sqrt(n/tot),yy=Math.max(y0+R,Math.min(vh*.6,y1-R));put(disc(n,mid,yy,rr));
     extra=document.createElement('canvas');extra.width=vw*2;extra.height=vh*2;const g=extra.getContext('2d');g.scale(2,2);g.fillStyle='#ffe9f6';const pts=fill(tot-n,(x,y)=>{const d=(x-mid)**2+(y-yy)**2;return d<=R*R&&d>(rr+2)**2},mid-R,yy-R,2*R,2*R),z=Math.max(.35,Math.min(2,(pts[0]||[0,0,2])[2]*.28));pts.forEach(p=>{g.globalAlpha=.35+r()*.5;g.beginPath();g.arc(p[0],p[1],z,0,7);g.fill()});extraT=1}
-  if(k==='end')for(let i=0;i<n;i++)t[i]=[r()*vw,r()*vh,5,0,.4];
+  if(k==='end'){const at=clear('.end h2,.end .two');for(let i=0;i<n;i++)t[i]=[...at(),5,0,.4]}
   P.forEach((p,i)=>{const q=t[i]||[mid,body,4,0,0];p.sx=p.x;p.sy=p.y;p.tx=q[0];p.ty=q[1];p.r=Math.max(.7,Math.min(4.2,(q[2]||4)*.33));p.ta=q[4];p.c=q[3]});
   moveAt=performance.now();if(calm)P.forEach(p=>{p.x=p.tx;p.y=p.ty;p.a=p.ta});
 }
@@ -521,7 +536,7 @@ addEventListener('resize',()=>{if(!$('#story').hidden)go(at)});
 /* ---------- editing the story (builder only) ---------- */
 let lastScreen='',esent=null,redraw=0,tried=false,kept=true,sending=false;
 const store={get(k){try{return JSON.parse(localStorage.getItem('wrapped26:'+k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem('wrapped26:'+k):localStorage.setItem('wrapped26:'+k,JSON.stringify(v));return true}catch{return false}}};
-const FIELDS={cover:['teens','cover.h','cover.p'],guess:['visits','guess.h'],types:['types.h','clubs','types.clubs','latte','types.latte','shabbat','types.shabbat'],months:['months.h','months.p'],chapters:['chapters.h'],shouts:['shouts.h'],new:['fresh','new.h'],back:['repeat','back.h','back.p'],room:['bigN','room.h','room.name'],wide:['wide.h','wide.p'],end:['end.h']};
+const FIELDS={cover:['teens','cover.h','cover.p'],guess:['visits','guess.h'],types:['types.h','clubs','types.clubs','latte','types.latte','shabbat','types.shabbat'],months:['months.h','months.p'],chapters:['chapters.h'],shouts:['shouts.h','shouts.n1','shouts.l1','shouts.n2','shouts.l2','shouts.n3','shouts.l3'],new:['fresh','new.h'],back:['repeat','back.h','back.p'],room:['bigN','room.h','room.name'],wide:['wide.h','wide.p'],end:['end.h']};
 const same=(a,b)=>{const s=o=>Object.entries(o||{}).sort((x,y)=>x[0]<y[0]?-1:1),f=e=>JSON.stringify([s(e.n),s(e.t),s(e.p).map(([k,v])=>[k,v.id||v.data,v.at]),(e.c||[]).map(s),s(e.m)]);return f(a)===f(b)};
 const canEdit=()=>!pub&&!!EDITS_URL,key=()=>keyOf(rec),current=()=>drafts[key()]||live[key()]||NONE,isOwn=k=>OWN_SCREENS.includes(k);
 const checked=()=>checkEdits(OURS.get(key()),current());
@@ -557,6 +572,7 @@ function editor(k){
   $('#etitle').textContent=`${isOwn(k)?'Your own screen':'Edit this screen'} (${at+1} of ${scenes.length})`;
   const screen=key()+k;if(screen===lastScreen)return;lastScreen=screen;
   $('#ehint').textContent=isOwn(k)?'This screen is all yours.':rec.kind==='custom'?'Leave our wording or write your own.':'Leave a box empty to keep ours.';
+  if(k==='shouts')$('#ehint').textContent='We pick these from the numbers: most new faces, most who came back, and most moments per teen. Change any of them, or leave a box empty to keep ours.';
   const has=x=>scenes.some(s=>s.k===x),custom=rec.kind==='custom';
   $('#efields').innerHTML=isOwn(k)?ownFields(k):custom&&k==='cover'?customCover():(FIELDS[k]||[]).map(f=>field(f)).join('')+(PHOTO_SCREENS.includes(k)?photoField(k):'')
     +(k==='cover'&&!has('room')?`<details ${current().n.bigN||current().t['room.name']?'open':''}><summary>Add a screen for your biggest event</summary>${field('bigN')+field('room.name')}</details>`:'');
