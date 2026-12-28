@@ -54,7 +54,7 @@ select,input[type=text]{border:1.5px solid var(--line);background:#fff;border-ra
 body.public .top{display:none}
 body.public,html:has(body.public){background:var(--night)}
 body.public .stagewrap{padding:0}
-body.public .stage{height:100dvh}
+body.public .stage{height:100dvh;min-height:0}
 @media(max-width:500px){body.public .stage{border-radius:0;width:100%}}
 .sky{position:absolute;inset:0;transition:opacity .9s}
 #lights{position:absolute;inset:0;width:100%;height:100%}
@@ -97,6 +97,14 @@ body.public,html:has(body.public){background:var(--night)}
 .kids{margin-top:30px}.kids h2{font-size:18px;margin-bottom:10px}
 .kids div{display:flex;flex-wrap:wrap;gap:8px}
 .kids button{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;font-weight:600;font-size:14px;cursor:pointer}
+.types b{font-size:58px;font-weight:900;font-stretch:118%;line-height:.95;letter-spacing:-.03em}
+.types span{font-size:20px;font-weight:600}
+/* short screens: laptops and phones under the ncsy.org header */
+@media(max-height:640px){.public .copy{top:32px}.public .copy h2{font-size:28px}.public .copy p{font-size:16px;margin-top:8px}
+.public .copy .huge{font-size:70px}.public .copy .huge.long{font-size:56px}.public .copy .huge.xl{font-size:48px}
+.public .ask{bottom:72px;gap:6px}.public .ask output{font-size:42px}
+.public .shouts{gap:16px}.public .shouts b{font-size:23px}.public .shouts span{font-size:15px}.public .types b{font-size:44px}.public .types span{font-size:17px}
+.public .nav{bottom:12px}.public .end{inset:28px 0 68px;gap:8px}.public .end h2{font-size:24px}}
 </style>
 </head>
 <body>
@@ -175,9 +183,9 @@ function statList(){const r=rec,all={
   clubs:[r.clubs,'JSU club meetings'],clubSchools:[r.clubSchools,'schools with a JSU club'],fresh:[r.fresh,'new faces'],
   back:[r.repeat?Math.round(r.repeat*100)+'%':0,'connected more than once'],shab:[r.shab,'Shabbatons'],latte:[r.latte,'Latte & Learns'],
   learn:[r.learning,'learning sessions'],summer:[r.summer,'summer program teens'],prescon:[r.prescon,'teens at PresCon'],
-  big:[r.bigN,'at our biggest event'],chap:[r.chapterCount,'chapters']};
+  shabbat:[r.shabbat,'Shabbat & Chag experiences'],big:[r.bigN,'at our biggest event'],chap:[r.chapterCount,'chapters']};
   // JSU audiences lead with clubs, NCSY audiences with events and Shabbatons
-  const first=r.kind==='national'?['teens','visits','events','schools','clubs','fresh','back','shab']:r.kind==='region'?(r.brand==='jsu'?['teens','visits','chap','clubs','clubSchools','fresh','back']:['teens','visits','chap','schools','events','shab','fresh','latte','back']):r.brand==='jsu'?['teens','visits','clubs','clubSchools','fresh','back']:['teens','visits','events','schools','fresh','shab','latte','back'];
+  const sh=r.shabbat?'shabbat':'shab',first=r.brand==='jsu'?['teens','visits','clubs','latte',sh,'fresh','clubSchools','back']:['teens','visits','events','clubs','latte',sh,'fresh','schools','back'];
   return [...first,...Object.keys(all).filter(k=>!first.includes(k))].filter(k=>all[k][0]&&(typeof all[k][0]==='string'||all[k][0]>2))
     .map(id=>({id,value:typeof all[id][0]==='number'?fmt(all[id][0]):all[id][0],label:all[id][1],base:all[id][1],own:''}))}
 const blank=()=>({id:'own',value:'',label:'',base:'',own:''});
@@ -284,10 +292,13 @@ function shouts(r){
   return [['fresh',c=>c.fresh/c.teens,c=>pct(c.fresh/c.teens)+' of their teens were new faces'],['back',c=>c.repeat,c=>pct(c.repeat)+' connected more than once'],['deep',c=>c.visits/c.teens,c=>'About '+Math.round(c.visits/c.teens)+' moments of connection per teen']]
     .map(([k,by,line])=>{const c=pool.filter(c=>!used.has(c)).sort((a,b)=>by(b)-by(a))[0];if(!c)return null;used.add(c);return{c,line:line(c)}}).filter(Boolean);
 }
+// What people came to. A chapter needs at least two kinds for the scene to say anything.
+const types=r=>[[r.clubs,'JSU club meetings'],[r.latte,'Latte & Learns'],r.shabbat?[r.shabbat,'Shabbat & Chag experiences']:[r.shab,'Shabbatons']].filter(t=>t[0]>2);
 let trail=[]; // where Back goes: national, then region
 function buildScenes(){
   const r=rec,s=[];
   s.push({k:'cover'}); s.push({k:'guess'});
+  if(types(r).length>1)s.push({k:'types'});
   if(r.months)s.push({k:'months'});
   if(kids(r).length>1){s.push({k:'chapters'});if(shouts(r).length===3)s.push({k:'shouts'})}
   if(r.fresh&&r.fresh<r.teens)s.push({k:'new'});
@@ -312,6 +323,7 @@ function go(i){
       $('#gs').oninput=()=>$('#gv').textContent=fmt(+$('#gs').value);$('#gb').onclick=()=>{r.guess=+$('#gs').value;go(at);burst=1}}
     else{const avg=r.visits/r.teens;el.innerHTML=big(fmt(r.visits),guessLine(r.visits,r.guess),`You guessed ${fmt(r.guess)}. ${avg>=1.95?`That's about ${Math.round(avg)} moments for every teen.`:`Across ${fmt(r.events)} events.`}`)}}
   if(k==='months'){const m=r.months.indexOf(Math.max(...r.months));el.innerHTML=H('The lights came on all year',`Each teen appears in the month we first connected in ${YEAR}. ${MONTHS[m]} switched on the most.`)}
+  if(k==='types')el.innerHTML=H('What brought us together')+`<div class="shouts types fade">${types(r).map(t=>`<div><b>${fmt(t[0])}</b><span>${esc(t[1])}</span></div>`).join('')}</div>`;
   if(k==='shouts')el.innerHTML=H(`Three ${inside(r)}, three reasons to cheer`)+`<div class="shouts fade">${shouts(r).map(s=>`<div><b>${esc(s.c.name)}</b><span>${s.line}</span></div>`).join('')}</div>`;
   if(k==='chapters')el.innerHTML=H(r.kind==='national'?`${kids(r).length} regions, one big year`:`${kids(r).length} chapters, one ${N}`,'Bigger circles, more teens. Tap one.');
   if(k==='new')el.innerHTML=H(`${fmt(r.fresh)} of them are new faces this year`);
@@ -340,22 +352,24 @@ function tag(x,y,h,cls=''){const e=document.createElement('div');e.className='ta
 function arrange(k){
   if(!size())return;const S=perLight(rec),n=Math.round(rec.teens/S),r=rng(n);
   if(P.length!==n)P=Array.from({length:n},(_,i)=>({x:r()*vw,y:r()*vh,ph:r()*7,d:r()*350,c:0,a:1}));
-  let t=[];extraT=0;const mid=vw/2,body=vh*.6;
+  // everything is drawn between the words (y0) and the buttons (y1)
+  const box=$('#stage').getBoundingClientRect(),words=$('#scene .copy'),y0=(words?words.getBoundingClientRect().bottom-box.top:40)+12,y1=$('#next').getBoundingClientRect().top-box.top-10;
+  let t=[];extraT=0;const mid=vw/2,za=Math.max(vh*.33,y0),body=(za+y1)/2;
   const put=(pts,c=0,a=1,from=0)=>pts.forEach((p,i)=>t[from+i]=[p[0],p[1],p[2],c,a]);
-  if(k==='cover'){const h=vh*.56,s=h/451,ox=mid-493*s,oy=vh*.3-274*s;put(fill(n,(x,y)=>hit.isPointInPath(flame,(x-ox)/s,(y-oy)/s),mid-111*s,vh*.3,222*s,h))}
-  if(k==='guess'){if(rec.guess==null){const g=$('#stage').getBoundingClientRect().top,a=$('#scene .copy').getBoundingClientRect().bottom-g,z=$('#scene .ask').getBoundingClientRect().top-g,pts=disc(n,mid,(a+z)/2,Math.min(vw*.27,(z-a)/2-16));put(pts,0,.75)}else put(fill(n,()=>true,24,vh*.45,vw-48,vh*.4))}
-  if(k==='chapters'){const cs=kids(rec),tot=cs.reduce((a,c)=>a+c.teens,0),area=(vw-20)*vh*.55;
+  if(k==='cover'){const h=Math.min(vh*.56,y1-y0),s=h/451,fy=Math.max(y0,Math.min(vh*.3,y1-h)),ox=mid-493*s,oy=fy-274*s;put(fill(n,(x,y)=>hit.isPointInPath(flame,(x-ox)/s,(y-oy)/s),mid-111*s,fy,222*s,h))}
+  if(k==='guess'){if(rec.guess==null){const g=$('#stage').getBoundingClientRect().top,a=$('#scene .copy').getBoundingClientRect().bottom-g,z=$('#scene .ask').getBoundingClientRect().top-g,R=Math.min(vw*.27,(z-a)/2-10);if(R>14)put(disc(n,mid,(a+z)/2,R),0,.75);else for(let i=0;i<n;i++)t[i]=[r()*vw,r()*vh,5,0,.12]}else put(fill(n,()=>true,24,Math.max(vh*.45,y0),vw-48,Math.min(vh*.4,y1-Math.max(vh*.45,y0))))}
+  if(k==='chapters'){const cs=kids(rec),tot=cs.reduce((a,c)=>a+c.teens,0),area=(vw-20)*(y1-za);
     const b=cs.map((c,i)=>({c,R:Math.max(9,Math.sqrt(c.teens/tot*area*.5/Math.PI)),x:mid+Math.cos(i*2.4)*i*9,y:body+Math.sin(i*2.4)*i*9}));
-    for(let q=0;q<500;q++){for(const a of b){a.x+=(mid-a.x)*.004;a.y+=(body-a.y)*.004}for(const a of b)for(const c of b)if(a!==c){const dx=c.x-a.x,dy=c.y-a.y,D=Math.hypot(dx,dy)||1,m=a.R+c.R+9-D;if(m>0){a.x-=dx/D*m/2;a.y-=dy/D*m/2;c.x+=dx/D*m/2;c.y+=dy/D*m/2}}for(const a of b){a.x=Math.max(a.R+10,Math.min(vw-a.R-10,a.x));a.y=Math.max(vh*.33+a.R,Math.min(vh*.88-a.R,a.y))}}
+    for(let q=0;q<500;q++){for(const a of b){a.x+=(mid-a.x)*.004;a.y+=(body-a.y)*.004}for(const a of b)for(const c of b)if(a!==c){const dx=c.x-a.x,dy=c.y-a.y,D=Math.hypot(dx,dy)||1,m=a.R+c.R+9-D;if(m>0){a.x-=dx/D*m/2;a.y-=dy/D*m/2;c.x+=dx/D*m/2;c.y+=dy/D*m/2}}for(const a of b){a.x=Math.max(a.R+10,Math.min(vw-a.R-10,a.x));a.y=Math.max(za+a.R,Math.min(y1-a.R,a.y))}}
     let from=0;b.forEach((a,i)=>{const m=i===b.length-1?n-from:Math.min(n-from,Math.round(n*a.c.teens/tot));put(disc(m,a.x,a.y,a.R),i%2,1,from);from+=m;const e=document.createElement('button');e.className='bub fade';e.style.cssText=`left:${a.x}px;top:${a.y}px;width:${Math.max(28,a.R*2)}px;height:${Math.max(28,a.R*2)}px`;e.setAttribute('aria-label',a.c.name);e.setAttribute('aria-pressed',false);if(a.R>36)e.innerHTML=`<span>${esc(a.c.name)}</span>`;
       e.onclick=()=>{document.querySelectorAll('.bub').forEach(q=>q.setAttribute('aria-pressed',q===e));$('#scene .copy').innerHTML=`<h2 style="font-size:27px">${esc(a.c.name)}</h2><p style="margin-top:6px">${fmt(a.c.teens)} teens, ${fmt(a.c.visits)} moments of connection</p><button class="go">See their Wrapped</button>`;$('#scene .go').onclick=()=>{trail.push(rec);load(a.c.kind+':'+a.c.slug)}};$('#scene').append(e)})}
   if(k==='months'){const top=$('#scene .copy').getBoundingClientRect().bottom-$('#stage').getBoundingClientRect().top+18,base=vh*.82,col=(vw-36)/12,ms=rec.months.map(c=>Math.round(c/S)),M=Math.max(...ms);let s=col*.8,per=1;for(;s>.4;s*=.97){per=Math.max(1,Math.floor(col*.84/s));if(Math.ceil(M/per)*s<=base-top)break}
     let q=0;ms.forEach((c,m)=>{const x0=18+col*m+(col-(per-1)*s)/2;for(let i=0;i<c;i++)t[q++]=[x0+(i%per)*s,base-(i/per|0)*s,s,m%2,1];tag(18+col*(m+.5),base+12,MONTHS[m][0],'mo')})}
-  if(k==='shouts')for(let i=0;i<n;i++)t[i]=[r()*vw,r()*vh,5,i%2,.14];
-  if(k==='new'){const f=Math.round(rec.fresh/S),b=n-f,q=Math.sqrt(f)+Math.sqrt(b),R=(vw-70)/2,r1=R*Math.sqrt(f)/q,r2=R*Math.sqrt(b)/q,x1=25+r1,x2=vw-25-r2,y=vh*.5,m=Math.max(r1,r2);put(disc(f,x1,y,r1),0,1);put(disc(b,x2,y,r2),1,.9,f);const cl=v=>Math.max(75,Math.min(vw-75,v));tag(cl(x1),y+m+16,`<b style="color:#ffd27a">${fmt(rec.fresh)}</b>new this year`);tag(cl(x2),y+m+16,`<b>${fmt(rec.teens-rec.fresh)}</b>already family`)}
-  if(k==='back'){const m=Math.round(n*rec.repeat);put(disc(m,mid,vh*.62,vw*.35));for(let i=m;i<n;i++){const a=r()*6.28,R=vw*(.4+r()*.2);t[i]=[mid+Math.cos(a)*R,vh*.62+Math.sin(a)*R,6,1,.35]}}
-  if(k==='room'){const m=Math.round(rec.bigN/S);put(fill(m,()=>true,vw*.2,vh*.5,vw*.6,vh*.28));for(let i=m;i<n;i++)t[i]=[r()*vw,vh*(.42+r()*.58),5,1,.16]}
-  if(k==='wide'){const tot=rec.wider,R=Math.min(vw*.46,vh*.31),rr=R*Math.sqrt(n/tot),yy=vh*.6;put(disc(n,mid,yy,rr));
+  if(k==='shouts'||k==='types')for(let i=0;i<n;i++)t[i]=[r()*vw,r()*vh,5,i%2,.14];
+  if(k==='new'){const f=Math.round(rec.fresh/S),b=n-f,q=Math.sqrt(f)+Math.sqrt(b),R=Math.min((vw-70)/2,(y1-y0-72)/2*q/Math.max(Math.sqrt(f),Math.sqrt(b))),r1=R*Math.sqrt(f)/q,r2=R*Math.sqrt(b)/q,m=Math.max(r1,r2),gap=(vw-2*r1-2*r2)/3,x1=gap+r1,x2=vw-gap-r2,y=Math.max(y0+m,Math.min(vh*.5,y1-m-64));put(disc(f,x1,y,r1),0,1);put(disc(b,x2,y,r2),1,.9,f);const cl=v=>Math.max(75,Math.min(vw-75,v));tag(cl(x1),y+m+16,`<b style="color:#ffd27a">${fmt(rec.fresh)}</b>new this year`);tag(cl(x2),y+m+16,`<b>${fmt(rec.teens-rec.fresh)}</b>already family`)}
+  if(k==='back'){const m=Math.round(n*rec.repeat);const Q=Math.min(vw*.35,(y1-y0)/2),yy=Math.max(y0+Q,Math.min(vh*.62,y1-Q));put(disc(m,mid,yy,Q));for(let i=m;i<n;i++){const a=r()*6.28,R=Q*(1.15+r()*.55);t[i]=[mid+Math.cos(a)*R,yy+Math.sin(a)*R,6,1,.35]}}
+  if(k==='room'){const m=Math.round(rec.bigN/S);const ry=Math.max(vh*.5,y0);put(fill(m,()=>true,vw*.2,ry,vw*.6,Math.min(vh*.28,y1-ry)));for(let i=m;i<n;i++)t[i]=[r()*vw,vh*(.42+r()*.58),5,1,.16]}
+  if(k==='wide'){const tot=rec.wider,R=Math.min(vw*.46,vh*.31,(y1-y0)/2),rr=R*Math.sqrt(n/tot),yy=Math.max(y0+R,Math.min(vh*.6,y1-R));put(disc(n,mid,yy,rr));
     extra=document.createElement('canvas');extra.width=vw*2;extra.height=vh*2;const g=extra.getContext('2d');g.scale(2,2);g.fillStyle='#ffe9f6';const pts=fill(tot-n,(x,y)=>{const d=(x-mid)**2+(y-yy)**2;return d<=R*R&&d>(rr+2)**2},mid-R,yy-R,2*R,2*R),z=Math.max(.35,Math.min(2,(pts[0]||[0,0,2])[2]*.28));pts.forEach(p=>{g.globalAlpha=.35+r()*.5;g.beginPath();g.arc(p[0],p[1],z,0,7);g.fill()});extraT=1}
   if(k==='end')for(let i=0;i<n;i++)t[i]=[r()*vw,r()*vh,5,0,.4];
   P.forEach((p,i)=>{const q=t[i]||[mid,body,4,0,0];p.sx=p.x;p.sy=p.y;p.tx=q[0];p.ty=q[1];p.r=Math.max(.7,Math.min(4.2,(q[2]||4)*.33));p.ta=q[4];p.c=q[3]});

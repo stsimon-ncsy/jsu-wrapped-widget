@@ -14,8 +14,8 @@
   "learning": 7651,
   "summer": 1793,
   "prescon": 354,
-  "bigN": 795,
-  "bigName": "JSU Spin & Win!",
+  "bigN": 0,
+  "bigName": "",
   "kind": "national",
   "slug": "national",
   "brand": "ncsy",
@@ -35,7 +35,8 @@
    6163,
    4917,
    7077
-  ]
+  ],
+  "shabbat": 570
  },
  {
   "name": "Southern",
@@ -52,8 +53,8 @@
   "learning": 2275,
   "summer": 161,
   "prescon": 51,
-  "bigN": 795,
-  "bigName": "JSU Spin & Win!",
+  "bigN": 0,
+  "bigName": "",
   "kind": "region",
   "slug": "southern",
   "brand": "ncsy",
@@ -73,7 +74,8 @@
    848,
    1505,
    3469
-  ]
+  ],
+  "shabbat": 38
  },
  {
   "name": "West Coast",
@@ -111,7 +113,8 @@
    1259,
    1058,
    954
-  ]
+  ],
+  "shabbat": 58
  },
  {
   "name": "Canada",
@@ -149,7 +152,8 @@
    750,
    289,
    731
-  ]
+  ],
+  "shabbat": 91
  },
  {
   "name": "NY JSU",
@@ -187,7 +191,8 @@
    803,
    900,
    1425
-  ]
+  ],
+  "shabbat": 47
  },
  {
   "name": "Atlantic Seaboard",
@@ -225,7 +230,8 @@
    447,
    216,
    253
-  ]
+  ],
+  "shabbat": 128
  },
  {
   "name": "Tri-State",
@@ -263,7 +269,8 @@
    485,
    187,
    85
-  ]
+  ],
+  "shabbat": 22
  },
  {
   "name": "Atlanta",
@@ -301,7 +308,8 @@
    469,
    0,
    137
-  ]
+  ],
+  "shabbat": 2
  },
  {
   "name": "NJ JSU",
@@ -339,7 +347,8 @@
    450,
    327,
    483
-  ]
+  ],
+  "shabbat": 31
  },
  {
   "name": "Midwest",
@@ -377,7 +386,8 @@
    151,
    143,
    116
-  ]
+  ],
+  "shabbat": 60
  },
  {
   "name": "Southwest",
@@ -415,7 +425,8 @@
    181,
    148,
    77
-  ]
+  ],
+  "shabbat": 32
  },
  {
   "name": "Central East",
@@ -453,7 +464,8 @@
    169,
    79,
    72
-  ]
+  ],
+  "shabbat": 31
  },
  {
   "name": "Greater Boston",
@@ -491,7 +503,8 @@
    91,
    103,
    28
-  ]
+  ],
+  "shabbat": 16
  },
  {
   "name": "Israel",
@@ -529,7 +542,8 @@
    98,
    63,
    31
-  ]
+  ],
+  "shabbat": 7
  },
  {
   "name": "Chile",
@@ -567,7 +581,8 @@
    1,
    0,
    0
-  ]
+  ],
+  "shabbat": 7
  },
  {
   "name": "Toronto",
@@ -605,7 +620,8 @@
    411,
    142,
    224
-  ]
+  ],
+  "shabbat": 42
  },
  {
   "name": "Atlanta",
@@ -643,7 +659,8 @@
    469,
    0,
    138
-  ]
+  ],
+  "shabbat": 2
  },
  {
   "name": "JSU 5 Towns",
@@ -681,7 +698,8 @@
    57,
    420,
    1201
-  ]
+  ],
+  "shabbat": 17
  },
  {
   "name": "Broward",
@@ -719,7 +737,8 @@
    200,
    235,
    486
-  ]
+  ],
+  "shabbat": 4
  },
  {
   "name": "LA - City",
@@ -757,7 +776,8 @@
    321,
    237,
    375
-  ]
+  ],
+  "shabbat": 17
  },
  {
   "name": "Thornhill",
@@ -795,7 +815,8 @@
    153,
    85,
    81
-  ]
+  ],
+  "shabbat": 4
  },
  {
   "name": "Boca Raton",
@@ -833,7 +854,8 @@
    142,
    107,
    232
-  ]
+  ],
+  "shabbat": 3
  },
  {
   "name": "LA - Valley",
@@ -871,7 +893,8 @@
    304,
    370,
    209
-  ]
+  ],
+  "shabbat": 0
  },
  {
   "name": "JSU Bergen County",
@@ -909,7 +932,8 @@
    186,
    69,
    79
-  ]
+  ],
+  "shabbat": 6
  },
  {
   "name": "Greater Miami",
@@ -947,7 +971,8 @@
    118,
    53,
    88
-  ]
+  ],
+  "shabbat": 4
  },
  {
   "name": "JSU Brooklyn",
@@ -985,7 +1010,8 @@
    171,
    179,
    153
-  ]
+  ],
+  "shabbat": 15
  },
  {
   "name": "Montreal",
@@ -1023,7 +1049,8 @@
    184,
    47,
    19
-  ]
+  ],
+  "shabbat": 13
  },
  {
   "name": "Greater Washington",
@@ -1061,7 +1088,8 @@
    133,
    81,
    74
-  ]
+  ],
+  "shabbat": 24
  },
  {
   "name": "JSU Manhattan",
@@ -1099,7 +1127,8 @@
    131,
    91,
    164
-  ]
+  ],
+  "shabbat": 2
  },
  {
   "name": "Cleveland",
@@ -1137,7 +1166,8 @@
    46,
    21,
    51
-  ]
+  ],
+  "shabbat": 8
  },
  {
   "name": "Teaneck",
@@ -1175,7 +1205,8 @@
    124,
    34,
    7
-  ]
+  ],
+  "shabbat": 4
  },
  {
   "name": "Arizona",
@@ -1213,7 +1244,8 @@
    111,
    182,
    75
-  ]
+  ],
+  "shabbat": 5
  },
  {
   "name": "North Shore",
@@ -1251,7 +1283,8 @@
    47,
    47,
    48
-  ]
+  ],
+  "shabbat": 16
  },
  {
   "name": "Greater Boston",
@@ -1289,7 +1322,8 @@
    81,
    106,
    27
-  ]
+  ],
+  "shabbat": 12
  },
  {
   "name": "Las Vegas",
@@ -1327,7 +1361,8 @@
    153,
    108,
    44
-  ]
+  ],
+  "shabbat": 9
  },
  {
   "name": "Silicon Valley",
@@ -1365,7 +1400,8 @@
    131,
    38,
    43
-  ]
+  ],
+  "shabbat": 3
  },
  {
   "name": "Baltimore",
@@ -1403,7 +1439,8 @@
    69,
    23,
    34
-  ]
+  ],
+  "shabbat": 42
  },
  {
   "name": "JSU Central & Southern NJ",
@@ -1441,7 +1478,8 @@
    135,
    75,
    16
-  ]
+  ],
+  "shabbat": 5
  },
  {
   "name": "Saint Louis",
@@ -1479,7 +1517,8 @@
    14,
    33,
    23
-  ]
+  ],
+  "shabbat": 10
  },
  {
   "name": "Ottawa",
@@ -1517,7 +1556,8 @@
    60,
    46,
    8
-  ]
+  ],
+  "shabbat": 7
  },
  {
   "name": "Portland",
@@ -1555,7 +1595,8 @@
    59,
    27,
    98
-  ]
+  ],
+  "shabbat": 8
  },
  {
   "name": "Tampa",
@@ -1593,7 +1634,8 @@
    49,
    64,
    66
-  ]
+  ],
+  "shabbat": 4
  },
  {
   "name": "Palm Beach",
@@ -1631,7 +1673,8 @@
    85,
    24,
    125
-  ]
+  ],
+  "shabbat": 4
  },
  {
   "name": "Philadelphia",
@@ -1669,7 +1712,8 @@
    88,
    31,
    31
-  ]
+  ],
+  "shabbat": 23
  },
  {
   "name": "Houston",
@@ -1707,7 +1751,8 @@
    62,
    57,
    37
-  ]
+  ],
+  "shabbat": 9
  },
  {
   "name": "Denver",
@@ -1745,7 +1790,8 @@
    24,
    3,
    2
-  ]
+  ],
+  "shabbat": 8
  },
  {
   "name": "BG-Cubed Baltimore",
@@ -1783,7 +1829,8 @@
    54,
    35,
    10
-  ]
+  ],
+  "shabbat": 2
  },
  {
   "name": "JSU Great Neck",
@@ -1821,7 +1868,8 @@
    89,
    23,
    116
-  ]
+  ],
+  "shabbat": 1
  },
  {
   "name": "JSU Metro West",
@@ -1859,7 +1907,8 @@
    77,
    51,
    66
-  ]
+  ],
+  "shabbat": 3
  },
  {
   "name": "JSU Westchester",
@@ -1897,7 +1946,8 @@
    171,
    172,
    121
-  ]
+  ],
+  "shabbat": 0
  },
  {
   "name": "Minneapolis",
@@ -1935,7 +1985,8 @@
    19,
    21,
    15
-  ]
+  ],
+  "shabbat": 0
  },
  {
   "name": "East Bay",
@@ -1973,7 +2024,8 @@
    81,
    67,
    30
-  ]
+  ],
+  "shabbat": 10
  },
  {
   "name": "Dallas",
@@ -2011,7 +2063,8 @@
    73,
    46,
    27
-  ]
+  ],
+  "shabbat": 3
  },
  {
   "name": "Richmond",
@@ -2049,7 +2102,8 @@
    61,
    40,
    96
-  ]
+  ],
+  "shabbat": 14
  },
  {
   "name": "5 Towns",
@@ -2087,7 +2141,8 @@
    68,
    92,
    25
-  ]
+  ],
+  "shabbat": 1
  },
  {
   "name": "JSU Merrick",
@@ -2125,7 +2180,8 @@
    47,
    15,
    37
-  ]
+  ],
+  "shabbat": 2
  },
  {
   "name": "South Miami",
@@ -2163,7 +2219,8 @@
    3,
    1,
    71
-  ]
+  ],
+  "shabbat": 0
  },
  {
   "name": "Detroit",
@@ -2201,7 +2258,8 @@
    42,
    21,
    18
-  ]
+  ],
+  "shabbat": 3
  },
  {
   "name": "Vancouver",
@@ -2239,7 +2297,8 @@
    20,
    0,
    221
-  ]
+  ],
+  "shabbat": 2
  },
  {
   "name": "Cherry Hill",
@@ -2277,7 +2336,8 @@
    17,
    8,
    7
-  ]
+  ],
+  "shabbat": 12
  },
  {
   "name": "Chicagoland",
@@ -2315,7 +2375,8 @@
    20,
    11,
    5
-  ]
+  ],
+  "shabbat": 2
  },
  {
   "name": "Santiago",
@@ -2353,7 +2414,8 @@
    1,
    0,
    0
-  ]
+  ],
+  "shabbat": 7
  },
  {
   "name": "JSU Plainview",
@@ -2391,7 +2453,8 @@
    63,
    30,
    15
-  ]
+  ],
+  "shabbat": 0
  },
  {
   "name": "TYA Baltimore",
@@ -2429,7 +2492,8 @@
    26,
    9,
    12
-  ]
+  ],
+  "shabbat": 4
  },
  {
   "name": "JSU Long Island",
@@ -2467,7 +2531,8 @@
    14,
    2,
    85
-  ]
+  ],
+  "shabbat": 0
  },
  {
   "name": "4G/Chicago Girls",
@@ -2505,7 +2570,8 @@
    5,
    2,
    0
-  ]
+  ],
+  "shabbat": 3
  },
  {
   "name": "San Diego",
@@ -2543,7 +2609,8 @@
    104,
    36,
    25
-  ]
+  ],
+  "shabbat": 1
  },
  {
   "name": "Kansas City",
@@ -2581,7 +2648,8 @@
    13,
    3,
    17
-  ]
+  ],
+  "shabbat": 10
  },
  {
   "name": "JSU Port Washington",
@@ -2619,7 +2687,8 @@
    87,
    3,
    55
-  ]
+  ],
+  "shabbat": 0
  },
  {
   "name": "Miami Beach",
@@ -2657,7 +2726,8 @@
    70,
    3,
    20
-  ]
+  ],
+  "shabbat": 0
  },
  {
   "name": "Stamford",
@@ -2695,7 +2765,8 @@
    13,
    20,
    82
-  ]
+  ],
+  "shabbat": 3
  },
  {
   "name": "Greater Hartford",
@@ -2733,7 +2804,8 @@
    16,
    17,
    61
-  ]
+  ],
+  "shabbat": 8
  },
  {
   "name": "Austin",
@@ -2771,7 +2843,8 @@
    24,
    22,
    20
-  ]
+  ],
+  "shabbat": 2
  },
  {
   "name": "Columbus",
@@ -2809,7 +2882,8 @@
    20,
    2,
    0
-  ]
+  ],
+  "shabbat": 7
  },
  {
   "name": "Jerusalem Area",
@@ -2847,7 +2921,8 @@
    12,
    32,
    0
-  ]
+  ],
+  "shabbat": 0
  },
  {
   "name": "Hamilton",
@@ -2885,7 +2960,8 @@
    4,
    0,
    0
-  ]
+  ],
+  "shabbat": 6
  },
  {
   "name": "Cincinnati",
@@ -2923,7 +2999,8 @@
    27,
    8,
    1
-  ]
+  ],
+  "shabbat": 5
  },
  {
   "name": "Savannah",
@@ -2961,7 +3038,8 @@
    2,
    13,
    49
-  ]
+  ],
+  "shabbat": 3
  },
  {
   "name": "Monsey",
@@ -2999,7 +3077,8 @@
    7,
    17,
    3
-  ]
+  ],
+  "shabbat": 0
  },
  {
   "name": "Brooklyn",
@@ -3037,7 +3116,8 @@
    0,
    0,
    0
-  ]
+  ],
+  "shabbat": 4
  },
  {
   "name": "Jacksonville",
@@ -3075,7 +3155,8 @@
    11,
    3,
    13
-  ]
+  ],
+  "shabbat": 4
  },
  {
   "name": "Modi'in",
@@ -3113,7 +3194,8 @@
    11,
    15,
    15
-  ]
+  ],
+  "shabbat": 0
  },
  {
   "name": "Pittsburgh",
@@ -3151,7 +3233,8 @@
    25,
    18,
    0
-  ]
+  ],
+  "shabbat": 2
  },
  {
   "name": "San Antonio",
@@ -3189,7 +3272,8 @@
    0,
    1,
    0
-  ]
+  ],
+  "shabbat": 3
  },
  {
   "name": "Queens",
@@ -3227,7 +3311,8 @@
    28,
    23,
    16
-  ]
+  ],
+  "shabbat": 0
  },
  {
   "name": "Beit Shemesh",
@@ -3265,7 +3350,8 @@
    15,
    11,
    5
-  ]
+  ],
+  "shabbat": 1
  },
  {
   "name": "Seattle",
@@ -3303,7 +3389,8 @@
    19,
    3,
    14
-  ]
+  ],
+  "shabbat": 0
  },
  {
   "name": "Orlando",
@@ -3341,7 +3428,8 @@
    16,
    9,
    9
-  ]
+  ],
+  "shabbat": 0
  },
  {
   "name": "JSU Syosset",
@@ -3379,7 +3467,8 @@
    10,
    2,
    0
-  ]
+  ],
+  "shabbat": 0
  },
  {
   "name": "Milwaukee",
@@ -3417,7 +3506,8 @@
    14,
    5,
    0
-  ]
+  ],
+  "shabbat": 0
  },
  {
   "name": "Raleigh",
@@ -3455,7 +3545,8 @@
    7,
    1,
    50
-  ]
+  ],
+  "shabbat": 0
  },
  {
   "name": "Gush Etzion",
@@ -3493,7 +3584,8 @@
    7,
    8,
    2
-  ]
+  ],
+  "shabbat": 1
  },
  {
   "name": "Memphis",
@@ -3531,7 +3623,8 @@
    10,
    1,
    4
-  ]
+  ],
+  "shabbat": 13
  },
  {
   "name": "Tucson",
@@ -3569,7 +3662,8 @@
    9,
    11,
    44
-  ]
+  ],
+  "shabbat": 3
  },
  {
   "name": "Atlanta Day School",
@@ -3607,7 +3701,8 @@
    0,
    17,
    8
-  ]
+  ],
+  "shabbat": 2
  },
  {
   "name": "Orange County",
@@ -3645,7 +3740,8 @@
    44,
    16,
    0
-  ]
+  ],
+  "shabbat": 0
  },
  {
   "name": "Nashville",
@@ -3683,7 +3779,8 @@
    3,
    1,
    11
-  ]
+  ],
+  "shabbat": 4
  },
  {
   "name": "Passaic",
@@ -3721,7 +3818,8 @@
    57,
    4,
    0
-  ]
+  ],
+  "shabbat": 0
  },
  {
   "name": "JSU Queens",
@@ -3759,7 +3857,8 @@
    0,
    0,
    0
-  ]
+  ],
+  "shabbat": 0
  },
  {
   "name": "Charleston",
@@ -3797,7 +3896,8 @@
    10,
    3,
    0
-  ]
+  ],
+  "shabbat": 0
  },
  {
   "name": "JSU Roslyn",
@@ -3835,7 +3935,8 @@
    9,
    24,
    1
-  ]
+  ],
+  "shabbat": 0
  },
  {
   "name": "JSU Monsey",
@@ -3873,7 +3974,8 @@
    23,
    3,
    6
-  ]
+  ],
+  "shabbat": 2
  },
  {
   "name": "Albany",
@@ -3911,7 +4013,8 @@
    15,
    15,
    20
-  ]
+  ],
+  "shabbat": 4
  },
  {
   "name": "SF & Marin",
@@ -3949,7 +4052,8 @@
    9,
    28,
    0
-  ]
+  ],
+  "shabbat": 0
  },
  {
   "name": "Rochester",
@@ -3987,7 +4091,8 @@
    13,
    0,
    13
-  ]
+  ],
+  "shabbat": 1
  },
  {
   "name": "Calgary",
@@ -4025,7 +4130,8 @@
    2,
    0,
    0
-  ]
+  ],
+  "shabbat": 1
  },
  {
   "name": "Durham, NC",
@@ -4063,7 +4169,8 @@
    3,
    0,
    0
-  ]
+  ],
+  "shabbat": 0
  },
  {
   "name": "Greensboro",
@@ -4101,7 +4208,8 @@
    21,
    13,
    1
-  ]
+  ],
+  "shabbat": 0
  },
  {
   "name": "Edmonton",
@@ -4139,7 +4247,8 @@
    2,
    0,
    0
-  ]
+  ],
+  "shabbat": 1
  },
  {
   "name": "Raanana",
@@ -4177,7 +4286,8 @@
    7,
    0,
    0
-  ]
+  ],
+  "shabbat": 0
  },
  {
   "name": "Winnipeg",
@@ -4215,7 +4325,8 @@
    0,
    0,
    1
-  ]
+  ],
+  "shabbat": 8
  },
  {
   "name": "Charlotte",
@@ -4253,7 +4364,8 @@
    3,
    6,
    3
-  ]
+  ],
+  "shabbat": 1
  },
  {
   "name": "JSU Oceanside",
@@ -4291,6 +4403,7 @@
    0,
    0,
    0
-  ]
+  ],
+  "shabbat": 0
  }
 ]

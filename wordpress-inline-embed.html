@@ -12070,10 +12070,47 @@ body:has(#jsu-wrapped-wordpress-shell) {
     frame.src = betaUrl;
     frame.title = "JSU/NCSY Wrapped 2026";
     frame.setAttribute("allow", "web-share; clipboard-write");
-    frame.style.cssText = "border:0;display:block;width:100%;height:calc(100vh - var(--jsuw-wp-story-reserve, 0px));height:calc(100dvh - var(--jsuw-wp-story-reserve, 0px));border-radius:12px";
+    frame.style.cssText = "border:0;display:block;width:100%;border-radius:12px";
     target.style.maxWidth = "1180px";
     target.innerHTML = "";
     target.appendChild(frame);
+    fitBetaFrame(target, frame);
+  }
+
+  // The site header sits above the widget, so size the frame to the space that is really left under it.
+  function fitBetaFrame(target, frame) {
+    var doc = root.document;
+    var shell = doc.getElementById("jsu-wrapped-wordpress-shell");
+    var box = shell || target;
+    var lastWidth = 0;
+    var lastSpace = 0;
+
+    function fit() {
+      var top = box.getBoundingClientRect().top + (root.pageYOffset || 0);
+      var space = Math.max(460, Math.round(root.innerHeight - top));
+
+      // Phone address bars slide away while scrolling. Ignore that small growth so the story does not redraw.
+      if (root.innerWidth === lastWidth && (space === lastSpace || (space > lastSpace && space - lastSpace < 120))) {
+        return;
+      }
+
+      lastWidth = root.innerWidth;
+      lastSpace = space;
+      if (shell) {
+        shell.style.height = space + "px";
+        shell.style.minHeight = "0";
+        target.parentNode.style.minHeight = "0";
+      }
+      frame.style.height = "calc(" + space + "px - var(--jsuw-wp-story-reserve, 0px))";
+    }
+
+    doc.body.style.overflowY = "auto";
+    fit();
+    root.addEventListener("resize", fit);
+    root.addEventListener("load", fit);
+    if (root.ResizeObserver) {
+      new root.ResizeObserver(fit).observe(doc.body);
+    }
   }
 
   function autoInit() {
