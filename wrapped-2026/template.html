@@ -175,7 +175,7 @@ const perLight=r=>r.kind==='national'?10:1;
 function o(r){return `<option value="${r.kind}:${r.slug}">${esc(r.name)}</option>`}
 // Inside the ncsy.org page, links point back to it. Opened directly, they point here.
 const onNcsy=window!==top&&/^https:\/\/(www\.)?ncsy\.org\//.test(document.referrer);
-function link(){return onNcsy?'https://ncsy.org/ncsy-wrapped/?beta=1'+(rec.kind==='national'?'':(rec.kind==='chapter'?'&chapter=':'&scope=region&region=')+rec.slug):location.href.split('#')[0]+'#play='+rec.kind+':'+rec.slug}
+function link(){return onNcsy?'https://ncsy.org/wrapped2026/?beta=1'+(rec.kind==='national'?'':(rec.kind==='chapter'?'&chapter=':'&scope=region&region=')+rec.slug):location.href.split('#')[0]+'#play='+rec.kind+':'+rec.slug}
 
 /* ---------- stats, one list feeds image and story ---------- */
 function statList(){const r=rec,all={
