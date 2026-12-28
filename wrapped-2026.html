@@ -50,8 +50,12 @@ select,input[type=text]{border:1.5px solid var(--line);background:#fff;border-ra
 .acts .main{grid-column:1/-1;background:var(--ink);color:#fff;padding:14px}
 .say{min-height:1.5em;margin-top:9px;font-size:14px;color:var(--quiet)}
 .stagewrap{display:grid;place-items:center;padding:6px 16px 40px}
-.stage{position:relative;width:min(100%,410px);height:min(800px,calc(100dvh - 130px));min-height:600px;border-radius:26px;overflow:hidden;color:#fff;background:var(--night);user-select:none;touch-action:manipulation}
-body.public .top{display:none}
+.stage{position:relative;width:min(100%,410px);height:min(800px,calc(100dvh - 225px));min-height:600px;border-radius:26px;overflow:hidden;color:#fff;background:var(--night);user-select:none;touch-action:manipulation}
+.linkbox{width:min(100%,560px);margin-top:20px}
+.linkbox label{display:block;font-weight:800;font-size:17px;margin-bottom:7px}
+.linkbox div{display:flex;gap:9px}
+.linkbox button{border:0;background:var(--ink);color:#fff;border-radius:9px;padding:11px 18px;font-weight:700;cursor:pointer;white-space:nowrap}
+body.public .top,body.public .linkbox{display:none}
 body.public,html:has(body.public){background:var(--night)}
 body.public .stagewrap{padding:0}
 body.public .stage{height:100dvh;min-height:0}
@@ -146,6 +150,11 @@ body.public,html:has(body.public){background:var(--night)}
     <div id="scene" aria-live="polite"></div>
     <div class="nav"><button class="back" id="back">Back</button><button id="next">Next</button></div>
   </div>
+  <div class="linkbox">
+    <label for="slink" id="slabel"></label>
+    <div><input type="text" id="slink" readonly><button id="scopy">Copy link</button></div>
+    <p class="say" id="ssay" role="status">Anyone with this link can play it. No login needed.</p>
+  </div>
 </main>
 
 <script>
@@ -199,6 +208,7 @@ function load(key){
   const ks=kids(rec);$('#kids').innerHTML=ks.length?`<h2>${rec.kind==='national'?'Regions':'Chapters in '+esc(rec.name)}</h2><div>${ks.map(c=>`<button data-c="${c.kind}:${c.slug}">${esc(c.name)}</button>`).join('')}</div>`:'';
   tiles=statList().slice(0,6); while(tiles.length<6)tiles.push(blank());
   $('#mk-title').textContent=rec.kind==='national'?'The national image is ready to post':rec.name+(rec.kind==='region'?' region':'')+' is ready to post';
+  $('#slabel').textContent=`Share ${rec.kind==='national'?'the national':rec.name+"'s"} interactive story`;$('#slink').value=link();$('#ssay').textContent='Anyone with this link can play it. No login needed.';
   rows(); looks(); poster(); buildScenes(); go(0);
 }
 function rows(){
@@ -265,6 +275,8 @@ const caption=()=>{const t=tiles.find(t=>t.id==='teens'),n=t?shown(t):fmt(rec.te
 async function save(){const u=URL.createObjectURL(await blob()),a=document.createElement('a');a.href=u;a.download=rec.slug+'-wrapped.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);say('Image downloaded. Copy the caption next so people can open the story.')}
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);say(ok)}catch{prompt('Copy this:',t)}}
 $('#dl').onclick=save;
+$('#slink').onclick=e=>e.target.select();
+$('#scopy').onclick=async()=>{const i=$('#slink');i.select();let ok=true;try{await navigator.clipboard.writeText(i.value)}catch{ok=document.execCommand('copy')}$('#ssay').textContent=ok?'Link copied. Paste it anywhere.':'Link selected. Press Ctrl+C to copy it.'};
 $('#cap').onclick=()=>copy(caption(),'Caption copied. Paste it under your status image.');
 $('#stats').onclick=()=>copy(`${rec.name}, ${YEAR} (January 1 to December 27)\n`+tiles.map(t=>`${shown(t)} ${t.label}`).join('\n'),'Stats copied. Paste them into the Canva template.');
 
