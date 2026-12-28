@@ -6232,7 +6232,9 @@
     var region = getRegionParam(url);
     var chapter = getSearchValue(url, ["chapter"]);
     var slug = String(chapter || region || "").toLowerCase().replace(/[^a-z0-9-]/g, "");
-    return base + "wrapped-2026.html" + (slug ? "#play=" + (chapter ? "chapter" : "region") + ":" + slug : "");
+    var builder = parseBooleanFlag(getSearchValue(url, ["builder"])) === true;
+    var mode = builder ? "#builder" : slug ? "#play" : "";
+    return base + "wrapped-2026.html" + mode + (slug ? "=" + (chapter ? "chapter" : "region") + ":" + slug : "");
   }
 
   function start() {

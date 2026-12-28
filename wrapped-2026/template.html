@@ -32,8 +32,13 @@ select,input[type=text]{border:1.5px solid var(--line);background:#fff;border-ra
 .l-gold{background:linear-gradient(140deg,#120c38 30%,#4b2a86 70%,#c79a45)}
 .l-blue{background:linear-gradient(140deg,#04106b,#1740e6)}
 .l-dawn{background:linear-gradient(160deg,#3a1cb0,#e02c86 60%,#ff9a3d)}
-.row{display:grid;grid-template-columns:minmax(0,1.1fr) 92px minmax(0,1.2fr) auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
-.row .num{font-weight:800;font-stretch:115%;font-size:18px;text-align:right;padding-right:6px;font-variant-numeric:tabular-nums}
+.row{display:grid;grid-template-columns:minmax(0,1.1fr) 104px minmax(0,1.2fr) auto auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.row .num{font-weight:800;font-stretch:115%;font-size:17px;text-align:right;font-variant-numeric:tabular-nums}
+.row .num{border:1.5px solid var(--line)}
+.row .num::placeholder{color:var(--ink);opacity:1}
+.row .num.mine{border-color:#b45309;background:#fff7e8}
+.reset{border:0;background:none;padding:9px 4px;font-weight:700;font-size:14px;text-decoration:underline;cursor:pointer}
+.row .reset[hidden]{display:block!important;visibility:hidden}
 .photo{position:relative;border:1.5px dashed #a79fd0;border-radius:8px;padding:9px 11px;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
 .photo.on{border-style:solid;background:#fff}
 .photo input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
@@ -60,6 +65,7 @@ body.public .stage{height:100dvh}
 .copy p{font-size:18px;line-height:1.35;margin-top:12px;max-width:30ch;text-wrap:pretty}
 .copy .huge{font-size:clamp(76px,23vw,104px);line-height:.9;font-weight:900;font-stretch:122%;letter-spacing:-.045em}
 .copy .huge.long{font-size:clamp(60px,18vw,78px)}
+.copy .huge.xl{font-size:clamp(48px,15vw,62px)}
 .tag{position:absolute;z-index:2;transform:translate(-50%,0);text-align:center;font-weight:600;font-size:15px;line-height:1.15;pointer-events:none;width:140px}
 .tag b{display:block;font-size:32px;font-weight:900;font-stretch:118%;line-height:1}
 .tag.small{font-size:12px;width:92px}
@@ -77,7 +83,7 @@ body.public .stage{height:100dvh}
 .end button{padding:12px 18px}
 .fade{animation:f .5s both}@keyframes f{from{opacity:0}}
 @media(max-width:860px){.maker{grid-template-columns:minmax(0,1fr);gap:26px;padding-inline:18px}.preview{position:static;order:-1;max-width:330px;margin:auto}.top{padding:18px}.top select{min-width:0}.top .field,.modes{width:100%}.modes button{flex:1;padding-inline:8px}
-.row{grid-template-columns:minmax(0,1fr) auto;padding:12px 0}.row .num{padding:0}}
+.row{grid-template-columns:minmax(0,1fr) 122px;padding:12px 0}.photo{text-align:center}.row .reset{justify-self:start;padding-block:4px}.row .reset[hidden]{display:none!important}}
 body.public,html:has(body.public){background:var(--night)}
 @media(max-width:860px){.maker,.top{max-width:640px}}.pick{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:end}
 .bub{position:absolute;z-index:3;border:0;background:none;border-radius:50%;transform:translate(-50%,-50%);cursor:pointer;color:#fff;font-size:12px;font-weight:700;line-height:1.15;padding:0;display:grid;place-items:center}
@@ -95,14 +101,14 @@ body.public,html:has(body.public){background:var(--night)}
 </head>
 <body>
 <header class="top">
-  <div class="pick"><div class="modes" role="group" aria-label="Region or chapter"><button id="k-region">Region</button><button id="k-chapter">Chapter</button></div><label class="field"><span id="wholabel"></span><select id="who"></select></label></div>
+  <div class="pick"><div class="modes" role="group" aria-label="National, region or chapter"><button id="k-national">National</button><button id="k-region">Region</button><button id="k-chapter">Chapter</button></div><label class="field" id="whofield"><span id="wholabel"></span><select id="who"></select></label></div>
   <div class="modes"><button id="m-image">Status image</button><button id="m-story">Interactive story</button></div>
 </header>
 
 <main class="maker" id="maker">
   <section>
     <h1 id="mk-title"></h1>
-    <p class="lead">The numbers are already filled in. Swap any stat, reword a label, add your own photos, then post.</p>
+    <p class="lead">Our numbers are already filled in. Type over any of them to use your own, reword a label, add photos, then post. Your own numbers go on this image only. The interactive story keeps ours.</p>
     <b style="font-size:14px">Look</b>
     <div class="looks" id="looks">
       <button class="l-gold" data-look="gold">Midnight gold</button>
@@ -110,6 +116,7 @@ body.public,html:has(body.public){background:var(--night)}
       <button class="l-dawn" data-look="dawn">Sunrise</button>
     </div>
     <div id="rows"></div>
+    <button id="resetall" class="reset" hidden>Reset all numbers and labels</button>
     <div class="kids" id="kids"></div>
   </section>
   <aside class="preview">
@@ -144,18 +151,23 @@ const art={}; for(const k in ART){art[k]=new Image();art[k].src=ART[k]}
 const imgs={}; for(const k in LOGOS){imgs[k]=new Image();imgs[k].src=LOGOS[k]}
 
 /* ---------- picker ---------- */
-const regions=DATA.filter(r=>r.kind==='region'), chapters=DATA.filter(r=>r.kind==='chapter');
+const regions=DATA.filter(r=>r.kind==='region'), chapters=DATA.filter(r=>r.kind==='chapter'), national=DATA.find(r=>r.kind==='national');
 chapters.sort((a,b)=>a.name.localeCompare(b.name));regions.sort((a,b)=>a.name.localeCompare(b.name));
 function picker(kind){
   $('#who').innerHTML=kind==='region'?regions.map(o).join(''):[...new Set(chapters.map(c=>c.region))].sort().map(g=>`<optgroup label="${esc(g)}">${chapters.filter(c=>c.region===g).map(o).join('')}</optgroup>`).join('');
+  $('#whofield').hidden=kind==='national';$('#k-national').setAttribute('aria-pressed',kind==='national');
   $('#wholabel').textContent=kind==='region'?'Which region?':'Which chapter?';
   $('#k-region').setAttribute('aria-pressed',kind==='region');$('#k-chapter').setAttribute('aria-pressed',kind==='chapter');
 }
-const kids=r=>chapters.filter(c=>c.region===r.name).sort((a,b)=>b.teens-a.teens);
+// National opens into regions, a region opens into chapters.
+const kids=r=>(r.kind==='national'?[...regions]:r.kind==='region'?chapters.filter(c=>c.region===r.name):[]).sort((a,b)=>b.teens-a.teens);
+const inside=r=>r.kind==='national'?'regions':'chapters';
+// 56,000 lights would stall a phone, so nationally one light stands for ten teens.
+const perLight=r=>r.kind==='national'?10:1;
 function o(r){return `<option value="${r.kind}:${r.slug}">${esc(r.name)}</option>`}
 // Inside the ncsy.org page, links point back to it. Opened directly, they point here.
 const onNcsy=window!==top&&/^https:\/\/(www\.)?ncsy\.org\//.test(document.referrer);
-function link(){return onNcsy?'https://ncsy.org/ncsy-wrapped/?beta=1&'+(rec.kind==='chapter'?'chapter=':'scope=region&region=')+rec.slug:location.href.split('#')[0]+'#play='+rec.kind+':'+rec.slug}
+function link(){return onNcsy?'https://ncsy.org/ncsy-wrapped/?beta=1'+(rec.kind==='national'?'':(rec.kind==='chapter'?'&chapter=':'&scope=region&region=')+rec.slug):location.href.split('#')[0]+'#play='+rec.kind+':'+rec.slug}
 
 /* ---------- stats, one list feeds image and story ---------- */
 function statList(){const r=rec,all={
@@ -165,29 +177,38 @@ function statList(){const r=rec,all={
   learn:[r.learning,'learning sessions'],summer:[r.summer,'summer program teens'],prescon:[r.prescon,'teens at PresCon'],
   big:[r.bigN,'at our biggest event'],chap:[r.chapterCount,'chapters']};
   // JSU audiences lead with clubs, NCSY audiences with events and Shabbatons
-  const first=r.kind==='region'?(r.brand==='jsu'?['teens','visits','chap','clubs','clubSchools','fresh','back']:['teens','visits','chap','schools','events','shab','fresh','latte','back']):r.brand==='jsu'?['teens','visits','clubs','clubSchools','fresh','back']:['teens','visits','events','schools','fresh','shab','latte','back'];
+  const first=r.kind==='national'?['teens','visits','events','schools','clubs','fresh','back','shab']:r.kind==='region'?(r.brand==='jsu'?['teens','visits','chap','clubs','clubSchools','fresh','back']:['teens','visits','chap','schools','events','shab','fresh','latte','back']):r.brand==='jsu'?['teens','visits','clubs','clubSchools','fresh','back']:['teens','visits','events','schools','fresh','shab','latte','back'];
   return [...first,...Object.keys(all).filter(k=>!first.includes(k))].filter(k=>all[k][0]&&(typeof all[k][0]==='string'||all[k][0]>2))
-    .map(id=>({id,value:typeof all[id][0]==='number'?fmt(all[id][0]):all[id][0],label:all[id][1]}))}
+    .map(id=>({id,value:typeof all[id][0]==='number'?fmt(all[id][0]):all[id][0],label:all[id][1],base:all[id][1],own:''}))}
+const blank=()=>({id:'own',value:'',label:'',base:'',own:''});
+// Staff can type over a number. Empty means use ours.
+const shown=t=>{const v=t.own.trim();return v?(/^\d+$/.test(v)?fmt(+v):v):t.value};
+const changed=t=>!!t.own.trim()||t.label!==t.base;
 
 function load(key){
-  const [k,s]=key.split(':'); rec=DATA.find(r=>r.kind===k&&r.slug===s)||chapters[0];
+  const [k,s]=key.split(':'); rec=DATA.find(r=>r.kind===k&&r.slug===s)||national;
   picker(rec.kind);$('#who').value=rec.kind+':'+rec.slug;look=rec.brand==='jsu'?'blue':'gold'; photos={};
-  const ks=rec.kind==='region'?kids(rec):[];$('#kids').innerHTML=ks.length?`<h2>Chapters in ${esc(rec.name)}</h2><div>${ks.map(c=>`<button data-c="${c.slug}">${esc(c.name)}</button>`).join('')}</div>`:'';
-  tiles=statList().slice(0,6); while(tiles.length<6)tiles.push({id:'own',value:'',label:''});
-  $('#mk-title').textContent=rec.name+(rec.kind==='region'?' region':'')+' is ready to post';
+  const ks=kids(rec);$('#kids').innerHTML=ks.length?`<h2>${rec.kind==='national'?'Regions':'Chapters in '+esc(rec.name)}</h2><div>${ks.map(c=>`<button data-c="${c.kind}:${c.slug}">${esc(c.name)}</button>`).join('')}</div>`:'';
+  tiles=statList().slice(0,6); while(tiles.length<6)tiles.push(blank());
+  $('#mk-title').textContent=rec.kind==='national'?'The national image is ready to post':rec.name+(rec.kind==='region'?' region':'')+' is ready to post';
   rows(); looks(); poster(); buildScenes(); go(0);
 }
 function rows(){
   const all=statList();
   $('#rows').innerHTML=tiles.map((t,i)=>`<div class="row">
    <select data-i="${i}" data-f="id" aria-label="Stat ${i+1}">${all.map(s=>`<option value="${s.id}" ${s.id===t.id?'selected':''}>${esc(s.label)}</option>`).join('')}<option value="own" ${t.id==='own'?'selected':''}>Your own number</option></select>
-   ${t.id==='own'?`<input type="text" data-i="${i}" data-f="value" value="${esc(t.value)}" placeholder="42" aria-label="Number ${i+1}">`:`<span class="num">${t.value}</span>`}
+   <input type="text" class="num" data-i="${i}" data-f="own" value="${esc(t.own)}" placeholder="${t.value}" maxlength="9" aria-label="Number ${i+1}${t.value?', ours is '+t.value:''}">
    <input type="text" data-i="${i}" data-f="label" value="${esc(t.label)}" placeholder="What it counts" maxlength="28" aria-label="Label ${i+1}">
-   <label class="photo ${photos[i]?'on':''}">${photos[i]?'Change photo':'Add photo'}<input type="file" accept="image/*" data-i="${i}" aria-label="Photo for stat ${i+1}"></label></div>`).join('');
+   <label class="photo ${photos[i]?'on':''}">${photos[i]?'Change photo':'Add photo'}<input type="file" accept="image/*" data-i="${i}" aria-label="Photo for stat ${i+1}"></label><button class="reset" data-r="${i}" aria-label="Reset stat ${i+1}">Reset</button></div>`).join('');
+  marks();
 }
-$('#rows').addEventListener('input',e=>{const {i,f}=e.target.dataset;if(f==='value'||f==='label'){tiles[i][f]=e.target.value;poster()}});
+function marks(){tiles.forEach((t,i)=>{$(`[data-r="${i}"]`).hidden=!changed(t);$(`.num[data-i="${i}"]`).classList.toggle('mine',!!t.own.trim())});$('#resetall').hidden=!tiles.some(changed)}
+const reset=t=>{t.own='';t.label=t.base};
+$('#rows').addEventListener('input',e=>{const {i,f}=e.target.dataset;if(f==='own'||f==='label'){tiles[i][f]=e.target.value;marks();poster()}});
+$('#rows').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b){const i=b.dataset.r;reset(tiles[i]);rows();poster();$(`.num[data-i="${i}"]`).focus()}});
+$('#resetall').onclick=()=>{tiles.forEach(reset);rows();poster();$('.num').focus()};
 $('#rows').addEventListener('change',e=>{const {i,f}=e.target.dataset;
-  if(f==='id'){tiles[i]={...(statList().find(s=>s.id===e.target.value)||{id:'own',value:'',label:''})};rows();poster()}
+  if(f==='id'){tiles[i]={...(statList().find(s=>s.id===e.target.value)||blank())};rows();poster()}
   if(e.target.type==='file'&&e.target.files[0]){const im=new Image();im.onload=()=>{photos[i]=im;rows();poster()};im.src=URL.createObjectURL(e.target.files[0])}});
 $('#looks').addEventListener('click',e=>{const b=e.target.closest('button');if(b){look=b.dataset.look;looks();poster()}});
 function looks(){document.querySelectorAll('#looks button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.look===look))}
@@ -214,8 +235,8 @@ function poster(){
   }
   const T=(s,y,size,w,wd='normal',max=960,cx=W/2)=>{x.fillStyle='#fff';x.textAlign='center';x.fontStretch=wd;x.font=`${w} ${size}px Archivo, sans-serif`;const m=x.measureText(s).width;if(m>max){size*=max/m;x.font=`${w} ${size}px Archivo, sans-serif`}x.fillText(s,cx,y)};
   const dy=blue?-62:0;
-  if(rec.brand==='jsu'){x.save();x.beginPath();const q=blue?146:164,qy=blue?36:50;x.roundRect(W/2-q/2,qy,q,q,26);x.clip();x.drawImage(imgs.jsu,W/2-q/2,qy,q,q);x.restore()}
-  else{const lh=blue?150:189,lw=lh*1.932;x.drawImage(imgs.ncsy,0,235,966,500,W/2-lw/2,blue?34:42,lw,lh)}
+  if(blue||rec.brand==='jsu'){x.save();x.beginPath();const q=blue?146:164,qy=blue?36:50;x.roundRect(W/2-q/2,qy,q,q,26);x.clip();x.drawImage(imgs.jsu,W/2-q/2,qy,q,q);x.restore()}
+  else{const lh=blue?150:189,lw=lh*726/518;x.drawImage(imgs.ncsy,120,264,726,518,W/2-lw/2,blue?34:42,lw,lh)}
   x.fontStretch='expanded';x.font='850 112px Archivo, sans-serif';const a=x.measureText(YEAR).width;x.fontStretch='normal';x.font='250 112px Archivo, sans-serif';const w=x.measureText(' WRAPPED').width,l=(W-a-w)/2;
   x.fillStyle='#fff';x.textAlign='left';x.fillText(' WRAPPED',l+a,356+dy);x.fontStretch='expanded';x.font='850 112px Archivo, sans-serif';x.fillText(YEAR,l,356+dy);
   T(rec.name.toUpperCase(),446+dy,62,650,'expanded',900);
@@ -225,19 +246,19 @@ function poster(){
     T(w.slice(0,best).join(' '),y-size*.12,size*.88,350,'normal',max,cx);T(w.slice(best).join(' '),y+size*.76,size*.88,350,'normal',max,cx)};
   tiles.forEach((t,i)=>{const X=cols[i%2],Y=tops[i/2|0],cx=X+cw/2,p=photos[i]||(ok(art['photo-'+t.id])&&art['photo-'+t.id]),lab=t.label.toUpperCase(),o=(ch-393)/2;
     if(p){const q=104,m=Math.min(p.width,p.height);x.save();x.beginPath();x.arc(cx,Y+o+122,q,0,7);x.clip();x.drawImage(p,(p.width-m)/2,(p.height-m)/2,m,m,cx-q,Y+o+122-q,q*2,q*2);x.restore();
-      T(t.value||'',Y+o+316,102,850,'expanded',cw-44,cx);T(lab,Y+o+368,40,350,'normal',cw-40,cx)}
-    else{T(t.value||'',Y+o+222,142,850,'expanded',cw-48,cx);lab2(lab,Y+o+288,42,cw-44,cx)}});
+      T(shown(t),Y+o+316,102,850,'expanded',cw-44,cx);T(lab,Y+o+368,40,350,'normal',cw-40,cx)}
+    else{T(shown(t),Y+o+222,142,850,'expanded',cw-48,cx);lab2(lab,Y+o+288,42,cw-44,cx)}});
   T('AND WE\u2019RE ON TO 2027...',blue?1835:1852,46,350);
   T('Play our interactive Wrapped',blue?1886:1898,34,650);
 }
 const say=t=>{$('#say').textContent=t};
 const blob=()=>new Promise(r=>$('#poster').toBlob(r,'image/png'));
-const caption=()=>`${rec.name}, wrapped. Every light is one of our ${fmt(rec.teens)} teens. Play it here: ${link()}`;
+const caption=()=>{const t=tiles.find(t=>t.id==='teens'),n=t?shown(t):fmt(rec.teens);return `${rec.name}, wrapped. ${rec.kind==='national'?`${n} teens, one bright year.`:`Every light is one of our ${n} teens.`} Play it here: ${link()}`};
 async function save(){const u=URL.createObjectURL(await blob()),a=document.createElement('a');a.href=u;a.download=rec.slug+'-wrapped.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);say('Image downloaded. Copy the caption next so people can open the story.')}
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);say(ok)}catch{prompt('Copy this:',t)}}
 $('#dl').onclick=save;
 $('#cap').onclick=()=>copy(caption(),'Caption copied. Paste it under your status image.');
-$('#stats').onclick=()=>copy(`${rec.name}, ${YEAR} (January 1 to December 27)\n`+tiles.map(t=>`${t.value} ${t.label}`).join('\n'),'Stats copied. Paste them into the Canva template.');
+$('#stats').onclick=()=>copy(`${rec.name}, ${YEAR} (January 1 to December 27)\n`+tiles.map(t=>`${shown(t)} ${t.label}`).join('\n'),'Stats copied. Paste them into the Canva template.');
 
 /* ---------- interactive story ---------- */
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -263,12 +284,12 @@ function shouts(r){
   return [['fresh',c=>c.fresh/c.teens,c=>pct(c.fresh/c.teens)+' of their teens were new faces'],['back',c=>c.repeat,c=>pct(c.repeat)+' connected more than once'],['deep',c=>c.visits/c.teens,c=>'About '+Math.round(c.visits/c.teens)+' moments of connection per teen']]
     .map(([k,by,line])=>{const c=pool.filter(c=>!used.has(c)).sort((a,b)=>by(b)-by(a))[0];if(!c)return null;used.add(c);return{c,line:line(c)}}).filter(Boolean);
 }
-let cameFrom=null;
+let trail=[]; // where Back goes: national, then region
 function buildScenes(){
   const r=rec,s=[];
   s.push({k:'cover'}); s.push({k:'guess'});
   if(r.months)s.push({k:'months'});
-  if(r.kind==='region'&&kids(r).length>1){s.push({k:'chapters'});if(shouts(r).length===3)s.push({k:'shouts'})}
+  if(kids(r).length>1){s.push({k:'chapters'});if(shouts(r).length===3)s.push({k:'shouts'})}
   if(r.fresh&&r.fresh<r.teens)s.push({k:'new'});
   if(r.repeat>0&&r.repeat<1)s.push({k:'back'});
   if(r.bigN&&r.bigName&&r.bigN<=r.teens)s.push({k:'room'});
@@ -283,22 +304,22 @@ function go(i){
   const sky=SKY[k==='end'?6:Math.min(5,Math.round(at*5/Math.max(1,scenes.length-2)))];
   const A=$('#skyA'),B=$('#skyB');A.style.background=B.style.background||sky;B.style.transition='none';B.style.opacity=0;B.style.background=sky;B.offsetWidth;B.style.transition='';B.style.opacity=1;
   $('#back').style.visibility=at?'visible':'hidden';$('#next').style.visibility=k==='end'||(k==='guess'&&r.guess==null)?'hidden':'visible';
-  const H=(h,p='')=>`<div class="copy fade"><h2>${h}</h2>${p?`<p>${p}</p>`:''}</div>`,big=(n,h,p='')=>`<div class="copy fade"><div class="huge ${String(n).length>4?'long':''}">${n}</div><h2 style="font-size:28px;margin-top:10px">${h}</h2>${p?`<p>${p}</p>`:''}</div>`;
+  const H=(h,p='')=>`<div class="copy fade"><h2>${h}</h2>${p?`<p>${p}</p>`:''}</div>`,big=(n,h,p='')=>`<div class="copy fade"><div class="huge ${String(n).length>6?'xl':String(n).length>4?'long':''}">${n}</div><h2 style="font-size:28px;margin-top:10px">${h}</h2>${p?`<p>${p}</p>`:''}</div>`;
   const N=esc(r.name),pct=Math.round(r.repeat*100);
-  if(k==='cover')el.innerHTML=H(`${N}, this is your year in lights`,r.kind==='region'&&kids(r).length>1?`${fmt(r.teens)} teens. ${kids(r).length} chapters. One light for every teen.`:`Each one is a real teen. There are ${fmt(r.teens)}.`);
+  if(k==='cover')el.innerHTML=H(`${N}, this is your year in lights`,r.kind==='national'?`${fmt(r.teens)} teens. ${kids(r).length} regions. One light for every ten teens.`:r.kind==='region'&&kids(r).length>1?`${fmt(r.teens)} teens. ${kids(r).length} chapters. One light for every teen.`:`Each one is a real teen. There are ${fmt(r.teens)}.`);
   if(k==='guess'){
     if(r.guess==null){const half=Math.max(r.step,Math.round(r.cap/2/r.step)*r.step);el.innerHTML=H('How many moments of connection this year?')+`<div class="ask fade"><output id="gv">${fmt(half)}</output><input id="gs" type="range" min="${r.step}" max="${r.cap}" step="${r.step}" value="${half}" aria-label="Your guess"><button id="gb">Lock in my guess</button></div>`;
       $('#gs').oninput=()=>$('#gv').textContent=fmt(+$('#gs').value);$('#gb').onclick=()=>{r.guess=+$('#gs').value;go(at);burst=1}}
     else{const avg=r.visits/r.teens;el.innerHTML=big(fmt(r.visits),guessLine(r.visits,r.guess),`You guessed ${fmt(r.guess)}. ${avg>=1.95?`That's about ${Math.round(avg)} moments for every teen.`:`Across ${fmt(r.events)} events.`}`)}}
   if(k==='months'){const m=r.months.indexOf(Math.max(...r.months));el.innerHTML=H('The lights came on all year',`Each teen appears in the month we first connected in ${YEAR}. ${MONTHS[m]} switched on the most.`)}
-  if(k==='shouts')el.innerHTML=H('Three chapters, three reasons to cheer')+`<div class="shouts fade">${shouts(r).map(s=>`<div><b>${esc(s.c.name)}</b><span>${s.line}</span></div>`).join('')}</div>`;
-  if(k==='chapters')el.innerHTML=H(`${kids(r).length} chapters, one ${N}`,'Bigger circles, more teens. Tap one.');
+  if(k==='shouts')el.innerHTML=H(`Three ${inside(r)}, three reasons to cheer`)+`<div class="shouts fade">${shouts(r).map(s=>`<div><b>${esc(s.c.name)}</b><span>${s.line}</span></div>`).join('')}</div>`;
+  if(k==='chapters')el.innerHTML=H(r.kind==='national'?`${kids(r).length} regions, one big year`:`${kids(r).length} chapters, one ${N}`,'Bigger circles, more teens. Tap one.');
   if(k==='new')el.innerHTML=H(`${fmt(r.fresh)} of them are new faces this year`);
   if(k==='back')el.innerHTML=big(pct+'%','connected more than once','One moment is a start. The next ones are belonging.');
   if(k==='room')el.innerHTML=big(fmt(r.bigN),'at one event',esc(r.bigName));
   if(k==='wide')el.innerHTML=H(`You're one glow in a much bigger sky`,`${fmt(r.wider)} teens ${r.kind==='chapter'?'across '+esc(r.region):'across NCSY and JSU'}. The gold ones are yours.`);
-  if(k==='end'){poster();el.innerHTML=`<div class="end fade"><h2>Pass the light on</h2><img alt="Your Wrapped image" src="${$('#poster').toDataURL('image/jpeg',.85)}"><div class="two"><button id="sh">Share</button><button id="rp" style="background:#ffffff2e;color:#fff">${cameFrom&&cameFrom!==r?`Back to ${esc(cameFrom.name)}`:'Play again'}</button></div></div>`;
-    $('#rp').onclick=()=>{if(cameFrom&&cameFrom!==r){const f=cameFrom;cameFrom=null;load('region:'+f.slug);go(scenes.findIndex(s=>s.k==='chapters'))}else{r.guess=null;go(0)}};
+  if(k==='end'){poster();el.innerHTML=`<div class="end fade"><h2>Pass the light on</h2><img alt="Your Wrapped image" src="${$('#poster').toDataURL('image/jpeg',.85)}"><div class="two"><button id="sh">Share</button><button id="rp" style="background:#ffffff2e;color:#fff">${trail.length?`Back to ${esc(trail[trail.length-1].name)}`:'Play again'}</button></div></div>`;
+    $('#rp').onclick=()=>{if(trail.length){const f=trail.pop();load(f.kind+':'+f.slug);go(scenes.findIndex(s=>s.k==='chapters'))}else{r.guess=null;go(0)}};
     $('#sh').onclick=async()=>{const f=new File([await blob()],r.slug+'-wrapped.png',{type:'image/png'}),d={files:[f],text:caption()};if(navigator.canShare&&navigator.canShare(d)){try{await navigator.share(d)}catch{}}else{save();copy(caption(),'Image downloaded and caption copied.')}}}
   arrange(k);
 }
@@ -317,7 +338,7 @@ const disc=(n,a,b,R)=>fill(n,(x,y)=>(x-a)**2+(y-b)**2<=R*R,a-R,b-R,2*R,2*R);
 function size(){const b=$('#stage').getBoundingClientRect();if(!b.width)return false;const d=Math.min(2,devicePixelRatio||1);vw=b.width;vh=b.height;cv.width=vw*d;cv.height=vh*d;cx.setTransform(d,0,0,d,0,0);return true}
 function tag(x,y,h,cls=''){const e=document.createElement('div');e.className='tag fade '+cls;e.style.left=x+'px';e.style.top=y+'px';e.innerHTML=h;$('#scene').append(e)}
 function arrange(k){
-  if(!size())return;const n=rec.teens,r=rng(n);
+  if(!size())return;const S=perLight(rec),n=Math.round(rec.teens/S),r=rng(n);
   if(P.length!==n)P=Array.from({length:n},(_,i)=>({x:r()*vw,y:r()*vh,ph:r()*7,d:r()*350,c:0,a:1}));
   let t=[];extraT=0;const mid=vw/2,body=vh*.6;
   const put=(pts,c=0,a=1,from=0)=>pts.forEach((p,i)=>t[from+i]=[p[0],p[1],p[2],c,a]);
@@ -327,13 +348,13 @@ function arrange(k){
     const b=cs.map((c,i)=>({c,R:Math.max(9,Math.sqrt(c.teens/tot*area*.5/Math.PI)),x:mid+Math.cos(i*2.4)*i*9,y:body+Math.sin(i*2.4)*i*9}));
     for(let q=0;q<500;q++){for(const a of b){a.x+=(mid-a.x)*.004;a.y+=(body-a.y)*.004}for(const a of b)for(const c of b)if(a!==c){const dx=c.x-a.x,dy=c.y-a.y,D=Math.hypot(dx,dy)||1,m=a.R+c.R+9-D;if(m>0){a.x-=dx/D*m/2;a.y-=dy/D*m/2;c.x+=dx/D*m/2;c.y+=dy/D*m/2}}for(const a of b){a.x=Math.max(a.R+10,Math.min(vw-a.R-10,a.x));a.y=Math.max(vh*.33+a.R,Math.min(vh*.88-a.R,a.y))}}
     let from=0;b.forEach((a,i)=>{const m=i===b.length-1?n-from:Math.min(n-from,Math.round(n*a.c.teens/tot));put(disc(m,a.x,a.y,a.R),i%2,1,from);from+=m;const e=document.createElement('button');e.className='bub fade';e.style.cssText=`left:${a.x}px;top:${a.y}px;width:${Math.max(28,a.R*2)}px;height:${Math.max(28,a.R*2)}px`;e.setAttribute('aria-label',a.c.name);e.setAttribute('aria-pressed',false);if(a.R>36)e.innerHTML=`<span>${esc(a.c.name)}</span>`;
-      e.onclick=()=>{document.querySelectorAll('.bub').forEach(q=>q.setAttribute('aria-pressed',q===e));$('#scene .copy').innerHTML=`<h2 style="font-size:27px">${esc(a.c.name)}</h2><p style="margin-top:6px">${fmt(a.c.teens)} teens, ${fmt(a.c.visits)} moments of connection</p><button class="go">See their Wrapped</button>`;$('#scene .go').onclick=()=>{const f=rec;load('chapter:'+a.c.slug);cameFrom=f}};$('#scene').append(e)})}
-  if(k==='months'){const top=$('#scene .copy').getBoundingClientRect().bottom-$('#stage').getBoundingClientRect().top+18,base=vh*.82,col=(vw-36)/12,M=Math.max(...rec.months);let s=col*.8,per=1;for(;s>.4;s*=.97){per=Math.max(1,Math.floor(col*.84/s));if(Math.ceil(M/per)*s<=base-top)break}
-    let q=0;rec.months.forEach((c,m)=>{const x0=18+col*m+(col-(per-1)*s)/2;for(let i=0;i<c;i++)t[q++]=[x0+(i%per)*s,base-(i/per|0)*s,s,m%2,1];tag(18+col*(m+.5),base+12,MONTHS[m][0],'mo')})}
+      e.onclick=()=>{document.querySelectorAll('.bub').forEach(q=>q.setAttribute('aria-pressed',q===e));$('#scene .copy').innerHTML=`<h2 style="font-size:27px">${esc(a.c.name)}</h2><p style="margin-top:6px">${fmt(a.c.teens)} teens, ${fmt(a.c.visits)} moments of connection</p><button class="go">See their Wrapped</button>`;$('#scene .go').onclick=()=>{trail.push(rec);load(a.c.kind+':'+a.c.slug)}};$('#scene').append(e)})}
+  if(k==='months'){const top=$('#scene .copy').getBoundingClientRect().bottom-$('#stage').getBoundingClientRect().top+18,base=vh*.82,col=(vw-36)/12,ms=rec.months.map(c=>Math.round(c/S)),M=Math.max(...ms);let s=col*.8,per=1;for(;s>.4;s*=.97){per=Math.max(1,Math.floor(col*.84/s));if(Math.ceil(M/per)*s<=base-top)break}
+    let q=0;ms.forEach((c,m)=>{const x0=18+col*m+(col-(per-1)*s)/2;for(let i=0;i<c;i++)t[q++]=[x0+(i%per)*s,base-(i/per|0)*s,s,m%2,1];tag(18+col*(m+.5),base+12,MONTHS[m][0],'mo')})}
   if(k==='shouts')for(let i=0;i<n;i++)t[i]=[r()*vw,r()*vh,5,i%2,.14];
-  if(k==='new'){const f=rec.fresh,b=n-f,q=Math.sqrt(f)+Math.sqrt(b),R=(vw-70)/2,r1=R*Math.sqrt(f)/q,r2=R*Math.sqrt(b)/q,x1=25+r1,x2=vw-25-r2,y=vh*.5,m=Math.max(r1,r2);put(disc(f,x1,y,r1),0,1);put(disc(b,x2,y,r2),1,.9,f);const cl=v=>Math.max(75,Math.min(vw-75,v));tag(cl(x1),y+m+16,`<b style="color:#ffd27a">${fmt(f)}</b>new this year`);tag(cl(x2),y+m+16,`<b>${fmt(b)}</b>already family`)}
+  if(k==='new'){const f=Math.round(rec.fresh/S),b=n-f,q=Math.sqrt(f)+Math.sqrt(b),R=(vw-70)/2,r1=R*Math.sqrt(f)/q,r2=R*Math.sqrt(b)/q,x1=25+r1,x2=vw-25-r2,y=vh*.5,m=Math.max(r1,r2);put(disc(f,x1,y,r1),0,1);put(disc(b,x2,y,r2),1,.9,f);const cl=v=>Math.max(75,Math.min(vw-75,v));tag(cl(x1),y+m+16,`<b style="color:#ffd27a">${fmt(rec.fresh)}</b>new this year`);tag(cl(x2),y+m+16,`<b>${fmt(rec.teens-rec.fresh)}</b>already family`)}
   if(k==='back'){const m=Math.round(n*rec.repeat);put(disc(m,mid,vh*.62,vw*.35));for(let i=m;i<n;i++){const a=r()*6.28,R=vw*(.4+r()*.2);t[i]=[mid+Math.cos(a)*R,vh*.62+Math.sin(a)*R,6,1,.35]}}
-  if(k==='room'){const m=rec.bigN;put(fill(m,()=>true,vw*.2,vh*.5,vw*.6,vh*.28));for(let i=m;i<n;i++)t[i]=[r()*vw,vh*(.42+r()*.58),5,1,.16]}
+  if(k==='room'){const m=Math.round(rec.bigN/S);put(fill(m,()=>true,vw*.2,vh*.5,vw*.6,vh*.28));for(let i=m;i<n;i++)t[i]=[r()*vw,vh*(.42+r()*.58),5,1,.16]}
   if(k==='wide'){const tot=rec.wider,R=Math.min(vw*.46,vh*.31),rr=R*Math.sqrt(n/tot),yy=vh*.6;put(disc(n,mid,yy,rr));
     extra=document.createElement('canvas');extra.width=vw*2;extra.height=vh*2;const g=extra.getContext('2d');g.scale(2,2);g.fillStyle='#ffe9f6';const pts=fill(tot-n,(x,y)=>{const d=(x-mid)**2+(y-yy)**2;return d<=R*R&&d>(rr+2)**2},mid-R,yy-R,2*R,2*R),z=Math.max(.35,Math.min(2,(pts[0]||[0,0,2])[2]*.28));pts.forEach(p=>{g.globalAlpha=.35+r()*.5;g.beginPath();g.arc(p[0],p[1],z,0,7);g.fill()});extraT=1}
   if(k==='end')for(let i=0;i<n;i++)t[i]=[r()*vw,r()*vh,5,0,.4];
@@ -356,13 +377,15 @@ addEventListener('resize',()=>{if(!$('#story').hidden)go(at)});
 /* ---------- modes ---------- */
 function mode(m){$('#maker').hidden=m!=='image';$('#story').hidden=m==='image';$('#m-image').setAttribute('aria-pressed',m==='image');$('#m-story').setAttribute('aria-pressed',m!=='image');if(m!=='image'){P=[];go(0)}else poster()}
 $('#m-image').onclick=()=>mode('image');$('#m-story').onclick=()=>mode('story');
-$('#who').onchange=e=>{cameFrom=null;load(e.target.value)};
-$('#k-region').onclick=()=>{if(rec.kind!=='region'){cameFrom=null;load('region:'+(regions.find(r=>r.name===rec.region)||regions[0]).slug)}};
-$('#k-chapter').onclick=()=>{if(rec.kind!=='chapter')load('chapter:'+(kids(rec)[0]||chapters[0]).slug)};
-$('#kids').onclick=e=>{const b=e.target.closest('button');if(b){load('chapter:'+b.dataset.c);scrollTo(0,0)}};
+$('#who').onchange=e=>{trail=[];load(e.target.value)};
+$('#k-national').onclick=()=>{trail=[];load('national:national')};
+$('#k-region').onclick=()=>{if(rec.kind!=='region'){trail=[];load('region:'+(regions.find(r=>r.name===rec.region)||regions[0]).slug)}};
+$('#k-chapter').onclick=()=>{if(rec.kind!=='chapter'){trail=[];load('chapter:'+((rec.kind==='region'&&kids(rec)[0])||chapters[0]).slug)}};
+$('#kids').onclick=e=>{const b=e.target.closest('button');if(b){trail=[];load(b.dataset.c);scrollTo(0,0)}};
 const known=m=>m&&DATA.some(r=>r.kind===m[1]&&r.slug===m[2])?m:null;
-const pub=known(location.hash.match(/^#play=(chapter|region):([\w-]+)/)),pick=known(location.hash.match(/^#(chapter|region):([\w-]+)/));
-load(pub?pub[1]+':'+pub[2]:pick?pick[1]+':'+pick[2]:'region:southern');
+// The national story is the front door. #builder opens the image maker, #builder=chapter:slug opens it on one chapter.
+const building=/^#builder\b/.test(location.hash),pick=known(location.hash.match(/^#(?:play|builder)=(chapter|region):([\w-]+)/)),pub=!building;
+load(pick?pick[1]+':'+pick[2]:'national:national');
 if(pub)document.body.classList.add('public');mode(pub?'story':'image');
 Promise.all([document.fonts.load('900 40px Archivo'),document.fonts.load('400 40px Archivo'),...Object.values(imgs).concat(Object.values(art)).map(i=>i.decode())]).catch(()=>{}).then(poster);
 </script>

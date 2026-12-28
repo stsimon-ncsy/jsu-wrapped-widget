@@ -3948,6 +3948,10 @@ function runBetaSwitchSmoke() {
     ["https://ncsy.org/ncsy-wrapped/?beta=1", "https://example.org/w/wrapped-2026.html"],
     ["https://ncsy.org/ncsy-wrapped/?beta=1&chapter=baltimore", "https://example.org/w/wrapped-2026.html#play=chapter:baltimore"],
     ["https://ncsy.org/ncsy-wrapped/?beta=1&scope=region&region=southern", "https://example.org/w/wrapped-2026.html#play=region:southern"],
+    ["https://ncsy.org/ncsy-wrapped/?builder=1", ""],
+    ["https://ncsy.org/ncsy-wrapped/?beta=1&builder=1", "https://example.org/w/wrapped-2026.html#builder"],
+    ["https://ncsy.org/ncsy-wrapped/?beta=1&builder=1&chapter=baltimore", "https://example.org/w/wrapped-2026.html#builder=chapter:baltimore"],
+    ["https://ncsy.org/ncsy-wrapped/?beta=1&builder=1&scope=region&region=southern", "https://example.org/w/wrapped-2026.html#builder=region:southern"],
     ["https://ncsy.org/ncsy-wrapped/?beta=1&chapter=%22%3E%3Cb%3E", "https://example.org/w/wrapped-2026.html#play=chapter:b"]
   ];
 
