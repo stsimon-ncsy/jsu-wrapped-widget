@@ -222,14 +222,14 @@ const blank=()=>({id:'own',value:'',label:'',base:'',own:''});
 const shown=t=>{const v=t.own.trim();return v?(/^\d+$/.test(v)?fmt(+v):v):t.value};
 const changed=t=>!!t.own.trim()||t.label!==t.base;
 
-function load(key){
+function load(key,card){
   const [k,s]=key.split(':'); rec=DATA.find(r=>r.kind===k&&r.slug===s)||national;
   picker(rec.kind);$('#who').value=rec.kind+':'+rec.slug;look=rec.brand==='jsu'?'blue':'gold'; photos={};
   const ks=kids(rec);$('#kids').innerHTML=ks.length?`<h2>${rec.kind==='national'?'Regions':'Chapters in '+esc(rec.name)}</h2><div>${ks.map(c=>`<button data-c="${c.kind}:${c.slug}">${esc(c.name)}</button>`).join('')}</div>`:'';
   tiles=statList().slice(0,6); while(tiles.length<6)tiles.push(blank());
   $('#mk-title').textContent=rec.kind==='national'?'The national image is ready to post':rec.name+(rec.kind==='region'?' region':'')+' is ready to post';
   $('#slabel').textContent=`Share ${rec.kind==='national'?'the national':rec.name+"'s"} interactive story`;$('#slink').value=link();$('#ssay').textContent='Anyone with this link can play it. No login needed.';
-  rows(); looks(); poster(); buildScenes(); go(0);
+  rows(); looks(); poster(); buildScenes(); go(Math.max(0,scenes.findIndex(s=>s.k===card)));
 }
 function rows(){
   const all=statList();
@@ -364,7 +364,7 @@ function go(i){
   if(k==='room')el.innerHTML=big(fmt(r.bigN),'at one event',esc(r.bigName));
   if(k==='wide')el.innerHTML=H(`You're one glow in a much bigger sky`,`${fmt(r.wider)} teens ${r.kind==='chapter'?'across '+esc(r.region):'across NCSY and JSU'}. The gold ones are yours.`);
   if(k==='end'){poster();el.innerHTML=`<div class="end fade"><h2>Pass the light on</h2><img alt="Your Wrapped image" src="${$('#poster').toDataURL('image/jpeg',.85)}"><div class="two"><button id="sh">Share</button><button id="rp" style="background:#ffffff2e;color:#fff">${trail.length?`Back to ${esc(trail[trail.length-1].name)}`:'Play again'}</button></div></div>`;
-    $('#rp').onclick=()=>{if(trail.length){const f=trail.pop();load(f.kind+':'+f.slug);go(scenes.findIndex(s=>s.k==='chapters'))}else{r.guess=null;go(0)}};
+    $('#rp').onclick=()=>{if(trail.length){const f=trail.pop();load(f.kind+':'+f.slug,'chapters')}else{r.guess=null;go(0)}};
     $('#sh').onclick=async()=>{track('share_click','end');const f=new File([await blob()],r.slug+'-wrapped.png',{type:'image/png'}),d={files:[f],text:caption()};if(navigator.canShare&&navigator.canShare(d)){try{await navigator.share(d)}catch{}}else{save();copy(caption(),'Image downloaded and caption copied.')}}}
   arrange(k);trackCard(k);
 }
