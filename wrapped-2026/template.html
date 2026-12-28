@@ -58,7 +58,24 @@ select,input[type=text]{border:1.5px solid var(--line);background:#fff;border-ra
 .linkbox label{display:block;font-weight:800;font-size:17px;margin-bottom:7px}
 .linkbox div{display:flex;gap:9px}
 .linkbox button{border:0;background:var(--ink);color:#fff;border-radius:9px;padding:11px 18px;font-weight:700;cursor:pointer;white-space:nowrap}
-body.public .top,body.public .linkbox{display:none}
+.studio{display:grid;gap:20px 44px;justify-items:center;width:100%}
+.editor{width:min(100%,560px)}
+.editor h2{font-size:22px;line-height:1.2;font-weight:800;margin-bottom:4px}
+.editor h3{font-size:18px;font-weight:800;margin:26px 0 2px}
+.editor .hint{color:var(--quiet);font-size:15px;margin-bottom:14px;max-width:56ch}
+.editor label{display:grid;gap:5px;font-weight:600;font-size:14px;margin-bottom:12px}
+.editor textarea,.editor input{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:9px 11px;width:100%;font:inherit;font-size:16px;font-weight:400;resize:vertical}
+.editor ::placeholder{color:var(--quiet);opacity:1}
+.editor .mine{border-color:#b45309;background:#fff7e8}
+.editor input.n{max-width:170px;font-weight:800;font-variant-numeric:tabular-nums}
+.editor .bad{color:#a11212;font-weight:600;font-size:15px;margin-bottom:12px}
+.editor .send{border:0;background:var(--ink);color:#fff;border-radius:9px;padding:13px 22px;font-weight:700;cursor:pointer}
+.editor .send:disabled{opacity:.45;cursor:not-allowed}
+.editor .trap{position:absolute;left:-9999px}
+.editor details{margin:4px 0 14px}.editor summary{cursor:pointer;font-weight:700;font-size:15px;margin-bottom:10px}
+@media(min-width:960px){.studio.on{grid-template-columns:410px minmax(0,460px);justify-content:center;align-items:start}.studio.on .linkbox{grid-column:1;width:100%;margin-top:0}.studio.on .editor{grid-column:2;grid-row:1/span 2}}
+body.public .top,body.public .linkbox,body.public .editor{display:none}
+body.public .studio{gap:0}
 body.public,html:has(body.public){background:var(--night)}
 body.public .stagewrap{padding:0}
 body.public .stage{height:100dvh;min-height:0}
@@ -123,14 +140,14 @@ body.public,html:has(body.public){background:var(--night)}
 <main class="maker" id="maker">
   <section>
     <h1 id="mk-title"></h1>
-    <p class="lead">Our numbers are already filled in. Type over any of them to use your own, reword a label, add photos, then post. Your own numbers go on this image only. The interactive story keeps ours.</p>
+    <p class="lead">Our numbers are already filled in. Type over any of them to use your own, reword a label, add photos, then post. Your own numbers go on this image only. <span id="lead2">The interactive story keeps ours.</span></p>
     <b style="font-size:14px">Look</b>
     <div class="looks" id="looks">
       <button class="l-gold" data-look="gold">Midnight gold</button>
       <button class="l-blue" data-look="blue">JSU blue</button>
       <button class="l-dawn" data-look="dawn">Sunrise</button>
     </div>
-    <p class="note"><b>Your changes aren't saved.</b> If you reload the page, or switch region or chapter, your numbers, labels and photos are cleared. Download your image before you leave.</p>
+    <p class="note"><b>Your changes aren't saved.</b> If you reload the page, or switch region or chapter, the numbers, labels and photos on this image are cleared. Download your image before you leave.</p>
     <div id="rows"></div>
     <button id="resetall" class="reset" hidden>Reset all numbers and labels</button>
     <div class="kids" id="kids"></div>
@@ -146,7 +163,7 @@ body.public,html:has(body.public){background:var(--night)}
   </aside>
 </main>
 
-<main class="stagewrap" id="story" hidden>
+<main class="stagewrap" id="story" hidden><div class="studio" id="studio">
   <div class="stage" id="stage">
     <div class="sky" id="skyA"></div><div class="sky" id="skyB"></div>
     <canvas id="lights" aria-hidden="true"></canvas>
@@ -159,14 +176,40 @@ body.public,html:has(body.public){background:var(--night)}
     <div><input type="text" id="slink" readonly><button id="scopy">Copy link</button></div>
     <p class="say" id="ssay" role="status">Anyone with this link can play it. No login needed.</p>
   </div>
-</main>
+  <section class="editor" id="editor" aria-label="Edit this story" hidden>
+    <p class="note" id="estate" role="status"></p>
+    <h2 id="etitle"></h2>
+    <p class="hint">Leave a box empty to keep ours. The story updates as you type. Use Next to move to another screen.</p>
+    <div id="efields"></div>
+    <p class="bad" id="ebad" role="alert" hidden></p>
+    <button class="reset" id="ereset">Clear my edits</button>
+    <form id="esend">
+      <h3>Send for approval</h3>
+      <p class="hint">This sends every screen you changed. Your story link shows the new version once it's approved.</p>
+      <label>Your name<input id="ename" autocomplete="name" maxlength="80" required></label>
+      <label>Your email<input id="eemail" type="email" autocomplete="email" maxlength="120" required></label>
+      <label>Note for the approver (optional)<input id="enote" maxlength="500"></label>
+      <div class="trap" aria-hidden="true"><input id="ewebsite" tabindex="-1" autocomplete="off"></div>
+      <button class="send" id="ego">Send for approval</button>
+      <p class="say" id="esay" role="status"></p>
+    </form>
+  </section>
+</div></main>
 
 <script>
+/*RULES*/
+const EDITS_URL=/*EDITS_URL*/;
 const DATA=/*DATA*/, LOGOS=/*LOGOS*/, ART=/*ART*/;
 const $=s=>document.querySelector(s), fmt=n=>Math.round(n).toLocaleString('en-US');
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const YEAR='2026';
+// Our own numbers stay in OURS. Approved edits (live) and, in the builder, unsent ones (drafts) go on top.
+const keyOf=r=>r.kind+':'+r.slug,OURS=new Map(DATA.map(r=>[keyOf(r),{...r}])),NONE={v:0,n:{},t:{}};
+let live={}, drafts={};
+function put(key){const ours=OURS.get(key),r=DATA.find(r=>keyOf(r)===key),e=drafts[key]||live[key]||NONE,ok=checkEdits(ours,e);
+  // a bad draft keeps the last good story on screen
+  if(!ok.errors.length)Object.assign(r,ours,applyEdits(ours,ok.edits));else if(!r.t)r.t={};return ok}
 let rec, look, tiles, photos={}, scenes=[], at=0;
 const art={}; for(const k in ART){art[k]=new Image();art[k].src=ART[k]}
 const imgs={}; for(const k in LOGOS){imgs[k]=new Image();imgs[k].src=LOGOS[k]}
@@ -223,13 +266,13 @@ const shown=t=>{const v=t.own.trim();return v?(/^\d+$/.test(v)?fmt(+v):v):t.valu
 const changed=t=>!!t.own.trim()||t.label!==t.base;
 
 function load(key,card){
-  const [k,s]=key.split(':'); rec=DATA.find(r=>r.kind===k&&r.slug===s)||national;
+  put(key);const [k,s]=key.split(':'); rec=DATA.find(r=>r.kind===k&&r.slug===s)||national;
   picker(rec.kind);$('#who').value=rec.kind+':'+rec.slug;look=rec.brand==='jsu'?'blue':'gold'; photos={};
   const ks=kids(rec);$('#kids').innerHTML=ks.length?`<h2>${rec.kind==='national'?'Regions':'Chapters in '+esc(rec.name)}</h2><div>${ks.map(c=>`<button data-c="${c.kind}:${c.slug}">${esc(c.name)}</button>`).join('')}</div>`:'';
   tiles=statList().slice(0,6); while(tiles.length<6)tiles.push(blank());
   $('#mk-title').textContent=rec.kind==='national'?'The national image is ready to post':rec.name+(rec.kind==='region'?' region':'')+' is ready to post';
   $('#slabel').textContent=`Share ${rec.kind==='national'?'the national':rec.name+"'s"} interactive story`;$('#slink').value=link();$('#ssay').textContent='Anyone with this link can play it. No login needed.';
-  rows(); looks(); poster(); buildScenes(); go(Math.max(0,scenes.findIndex(s=>s.k===card)));
+  esent=null;lastScreen='';rows(); looks(); poster(); buildScenes(); go(Math.max(0,scenes.findIndex(s=>s.k===card)));checkSent();
 }
 function rows(){
   const all=statList();
@@ -326,7 +369,10 @@ function shouts(r){
     .map(([k,by,line])=>{const c=pool.filter(c=>!used.has(c)).sort((a,b)=>by(b)-by(a))[0];if(!c)return null;used.add(c);return{c,line:line(c)}}).filter(Boolean);
 }
 // What people came to. A chapter needs at least two kinds for the scene to say anything.
-const types=r=>[[r.clubs,'JSU club meetings'],[r.latte,'Latte & Learns'],r.shabbat?[r.shabbat,'Shabbat & Chag experiences']:[r.shab,'Shabbatons']].filter(t=>t[0]>2);
+const types=r=>[[r.clubs,'JSU club meetings','types.clubs'],[r.latte,'Latte & Learns','types.latte'],r.shabbat?[r.shabbat,'Shabbat & Chag experiences','types.shabbat']:[r.shab,'Shabbatons','types.shabbat']].filter(t=>t[0]>2);
+// Staff wording if there is any, otherwise ours. Ours is remembered so the editor can show it.
+const said={};
+const words=(id,ours)=>{said[id]=ours;return esc((rec.t&&rec.t[id])||ours)};
 let trail=[]; // where Back goes: national, then region
 function buildScenes(){
   const r=rec,s=[];
@@ -349,28 +395,28 @@ function go(i){
   const A=$('#skyA'),B=$('#skyB');A.style.background=B.style.background||sky;B.style.transition='none';B.style.opacity=0;B.style.background=sky;B.offsetWidth;B.style.transition='';B.style.opacity=1;
   $('#back').style.visibility=at?'visible':'hidden';$('#next').style.visibility=k==='end'||(k==='guess'&&r.guess==null)?'hidden':'visible';
   const H=(h,p='')=>`<div class="copy fade"><h2>${h}</h2>${p?`<p>${p}</p>`:''}</div>`,big=(n,h,p='')=>`<div class="copy fade"><div class="huge ${String(n).length>6?'xl':String(n).length>4?'long':''}">${n}</div><h2 style="font-size:28px;margin-top:10px">${h}</h2>${p?`<p>${p}</p>`:''}</div>`;
-  const N=esc(r.name),pct=Math.round(r.repeat*100);
-  if(k==='cover')el.innerHTML=H(`${N}, this is your year in lights`,r.kind==='national'?`${fmt(r.teens)} teens. ${kids(r).length} regions. One light for every ten teens.`:r.kind==='region'&&kids(r).length>1?`${fmt(r.teens)} teens. ${kids(r).length} chapters. One light for every teen.`:`Each one is a real teen. There are ${fmt(r.teens)}.`);
+  const N=r.name,pct=Math.round(r.repeat*100);
+  if(k==='cover')el.innerHTML=H(words('cover.h',`${N}, this is your year in lights`),words('cover.p',r.kind==='national'?`${fmt(r.teens)} teens. ${kids(r).length} regions. One light for every ten teens.`:r.kind==='region'&&kids(r).length>1?`${fmt(r.teens)} teens. ${kids(r).length} chapters. One light for every teen.`:`Each one is a real teen. There are ${fmt(r.teens)}.`));
   if(k==='guess'){
-    if(r.guess==null){const half=Math.max(r.step,Math.round(r.cap/2/r.step)*r.step);el.innerHTML=H('How many moments of connection this year?')+`<div class="ask fade"><output id="gv">${fmt(half)}</output><input id="gs" type="range" min="${r.step}" max="${r.cap}" step="${r.step}" value="${half}" aria-label="Your guess"><button id="gb">Lock in my guess</button></div>`;
+    if(r.guess==null){const half=Math.max(r.step,Math.round(r.cap/2/r.step)*r.step);el.innerHTML=H(words('guess.h','How many moments of connection this year?'))+`<div class="ask fade"><output id="gv">${fmt(half)}</output><input id="gs" type="range" min="${r.step}" max="${r.cap}" step="${r.step}" value="${half}" aria-label="Your guess"><button id="gb">Lock in my guess</button></div>`;
       $('#gs').oninput=()=>$('#gv').textContent=fmt(+$('#gs').value);$('#gb').onclick=()=>{r.guess=+$('#gs').value;track('guess',k);go(at);burst=1}}
     else{const avg=r.visits/r.teens;el.innerHTML=big(fmt(r.visits),guessLine(r.visits,r.guess),`You guessed ${fmt(r.guess)}. ${avg>=1.95?`That's about ${Math.round(avg)} moments for every teen.`:`Across ${fmt(r.events)} events.`}`)}}
-  if(k==='months'){const m=r.months.indexOf(Math.max(...r.months));el.innerHTML=H('The lights came on all year',`Each teen appears in the month we first connected in ${YEAR}. ${MONTHS[m]} switched on the most.`)}
-  if(k==='types')el.innerHTML=H('What brought us together')+`<div class="shouts types fade">${types(r).map(t=>`<div><b>${fmt(t[0])}</b><span>${esc(t[1])}</span></div>`).join('')}</div>`;
-  if(k==='shouts')el.innerHTML=H(`Three ${inside(r)}, three reasons to cheer`)+`<div class="shouts fade">${shouts(r).map(s=>`<div><b>${esc(s.c.name)}</b><span>${s.line}</span></div>`).join('')}</div>`;
-  if(k==='chapters')el.innerHTML=H(r.kind==='national'?`${kids(r).length} regions, one big year`:`${kids(r).length} chapters, one ${N}`,'Bigger circles, more teens. Tap one.');
-  if(k==='new')el.innerHTML=H(`${fmt(r.fresh)} of them are new faces this year`);
-  if(k==='back')el.innerHTML=big(pct+'%','connected more than once','One moment is a start. The next ones are belonging.');
-  if(k==='room')el.innerHTML=big(fmt(r.bigN),'at one event',esc(r.bigName));
-  if(k==='wide')el.innerHTML=H(`You're one glow in a much bigger sky`,`${fmt(r.wider)} teens ${r.kind==='chapter'?'across '+esc(r.region):'across NCSY and JSU'}. The gold ones are yours.`);
-  if(k==='end'){poster();el.innerHTML=`<div class="end fade"><h2>Pass the light on</h2><img alt="Your Wrapped image" src="${$('#poster').toDataURL('image/jpeg',.85)}"><div class="two"><button id="sh">Share</button><button id="rp" style="background:#ffffff2e;color:#fff">${trail.length?`Back to ${esc(trail[trail.length-1].name)}`:'Play again'}</button></div></div>`;
+  if(k==='months'){const m=r.months.indexOf(Math.max(...r.months));el.innerHTML=H(words('months.h','The lights came on all year'),words('months.p',`Each teen appears in the month we first connected in ${YEAR}. ${MONTHS[m]} switched on the most.`))}
+  if(k==='types')el.innerHTML=H(words('types.h','What brought us together'))+`<div class="shouts types fade">${types(r).map(t=>`<div><b>${fmt(t[0])}</b><span>${words(t[2],t[1])}</span></div>`).join('')}</div>`;
+  if(k==='shouts')el.innerHTML=H(words('shouts.h',`Three ${inside(r)}, three reasons to cheer`))+`<div class="shouts fade">${shouts(r).map(s=>`<div><b>${esc(s.c.name)}</b><span>${s.line}</span></div>`).join('')}</div>`;
+  if(k==='chapters')el.innerHTML=H(words('chapters.h',r.kind==='national'?`${kids(r).length} regions, one big year`:`${kids(r).length} chapters, one ${N}`),'Bigger circles, more teens. Tap one.');
+  if(k==='new')el.innerHTML=H(words('new.h',`${fmt(r.fresh)} of them are new faces this year`));
+  if(k==='back')el.innerHTML=big(pct+'%',words('back.h','connected more than once'),words('back.p','One moment is a start. The next ones are belonging.'));
+  if(k==='room')el.innerHTML=big(fmt(r.bigN),words('room.h','at one event'),esc(r.bigName));
+  if(k==='wide')el.innerHTML=H(words('wide.h',`You're one glow in a much bigger sky`),words('wide.p',`${fmt(r.wider)} teens ${r.kind==='chapter'?'across '+r.region:'across NCSY and JSU'}. The gold ones are yours.`));
+  if(k==='end'){poster();el.innerHTML=`<div class="end fade"><h2>${words('end.h','Pass the light on')}</h2><img alt="Your Wrapped image" src="${$('#poster').toDataURL('image/jpeg',.85)}"><div class="two"><button id="sh">Share</button><button id="rp" style="background:#ffffff2e;color:#fff">${trail.length?`Back to ${esc(trail[trail.length-1].name)}`:'Play again'}</button></div></div>`;
     $('#rp').onclick=()=>{if(trail.length){const f=trail.pop();load(f.kind+':'+f.slug,'chapters')}else{r.guess=null;go(0)}};
     $('#sh').onclick=async()=>{track('share_click','end');const f=new File([await blob()],r.slug+'-wrapped.png',{type:'image/png'}),d={files:[f],text:caption()};if(navigator.canShare&&navigator.canShare(d)){try{await navigator.share(d)}catch{}}else{save();copy(caption(),'Image downloaded and caption copied.')}}}
-  arrange(k);trackCard(k);
+  arrange(k);trackCard(k);editor(k);
 }
 $('#next').onclick=()=>go(at+1);$('#back').onclick=()=>go(at-1);
 $('#stage').addEventListener('click',e=>{if(e.target.closest('button,input,.end,.ask')||scenes[at].k==='chapters'&&e.target.closest('.copy'))return;const b=$('#stage').getBoundingClientRect(),left=e.clientX-b.left<b.width*.3;if(!left&&$('#next').style.visibility==='hidden')return;go(at+(left?-1:1))});
-addEventListener('keydown',e=>{if($('#story').hidden||/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight'&&$('#next').style.visibility!=='hidden')go(at+1);if(e.key==='ArrowLeft')go(at-1)});
+addEventListener('keydown',e=>{if($('#story').hidden||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight'&&$('#next').style.visibility!=='hidden')go(at+1);if(e.key==='ArrowLeft')go(at-1)});
 
 /* ---------- the lights ---------- */
 let P=[],burst=0,extra=null,extraA=0,extraT=0,vw=0,vh=0,moveAt=0;
@@ -421,8 +467,74 @@ function frame(now){
 requestAnimationFrame(frame);
 addEventListener('resize',()=>{if(!$('#story').hidden)go(at)});
 
+/* ---------- editing the story (builder only) ---------- */
+let lastScreen='',esent=null,redraw=0;
+const store={get(k){try{return JSON.parse(localStorage.getItem('wrapped26:'+k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem('wrapped26:'+k):localStorage.setItem('wrapped26:'+k,JSON.stringify(v))}catch{}}};
+const FIELDS={cover:['teens','cover.h','cover.p'],guess:['visits','guess.h'],types:['types.h','clubs','types.clubs','latte','types.latte','shabbat','types.shabbat'],months:['months.h','months.p'],chapters:['chapters.h'],shouts:['shouts.h'],new:['fresh','new.h'],back:['repeat','back.h','back.p'],room:['bigN','room.h','room.name'],wide:['wide.h','wide.p'],end:['end.h']};
+const same=(a,b)=>{const f=e=>JSON.stringify([e.n,e.t].map(o=>Object.entries(o||{}).sort()));return f(a)===f(b)};
+const canEdit=()=>!pub&&!!EDITS_URL;
+function field(id){
+  const key=keyOf(rec),ours=OURS.get(key),d=drafts[key]||live[key]||NONE;
+  if(NUMBERS[id]){const base=id==='repeat'?Math.round(ours.repeat*100):ours[id],v=d.n[id];return `<label>${esc(NUMBERS[id])}<input class="n ${v!=null?'mine':''}" inputmode="numeric" data-n="${id}" maxlength="9" value="${v!=null?esc(v):''}" placeholder="${base?fmt(base):'None yet'}"></label>`}
+  const v=d.t[id]||'',base=id==='room.name'?ours.bigName||'What was it called?':said[id]||'What it counts';
+  return `<label>${esc(TEXTS[id][0])}<textarea class="${v?'mine':''}" data-t="${id}" rows="${TEXTS[id][1]>80?3:2}" maxlength="${TEXTS[id][1]}" placeholder="${esc(base)}">${esc(v)}</textarea></label>`}
+function editor(k){
+  if(!canEdit()||$('#story').hidden)return;
+  $('#etitle').textContent=`Edit this screen (${at+1} of ${scenes.length})`;
+  const screen=keyOf(rec)+k;if(screen===lastScreen)return;lastScreen=screen;
+  const has=x=>scenes.some(s=>s.k===x);
+  $('#efields').innerHTML=(FIELDS[k]||[]).map(field).join('')+(k==='cover'&&!has('room')?`<details><summary>Add a screen for your biggest event</summary>${field('bigN')+field('room.name')}</details>`:'');
+  state();
+}
+function state(){
+  const key=keyOf(rec),d=drafts[key],l=live[key]||NONE,ok=d?checkEdits(OURS.get(key),d):{errors:[],edits:l},e=ok.errors.length?d:ok.edits,dirty=!!d&&!same(e,l),sent=store.get('sent:'+key),mine=sent&&d&&same(sent.edits,e);
+  $('#ebad').hidden=!ok.errors.length;$('#ebad').textContent=ok.errors[0]||'';
+  $('#ereset').hidden=!dirty;$('#ego').disabled=!dirty||!!ok.errors.length||(mine&&sent.status==='pending');
+  const who=rec.kind==='national'?'The national story':rec.name+"'s story";
+  const old=dirty&&d.v!==l.v;
+  $('#estate').innerHTML=mine&&sent.status==='pending'?'<b>Waiting for approval.</b> The link still shows the current version. Check back here to see when it goes live.'
+    :dirty&&mine&&sent.status==='rejected'?'<b>Your last edits were not published.</b> '+(sent.reply?esc(sent.reply):'You can change them and send again.')
+    :dirty?`<b>Only you can see these edits.</b> They're kept in this browser. Send them for approval to update the story for everyone.${old?' A newer version has gone live since you started. <button class="reset" id="efresh">Start again from the live version</button>':''}`
+    :sent&&sent.status==='approved'&&l.v?`<b>Your edits are live.</b> ${sent.reply?esc(sent.reply):''}`
+    :l.v&&(Object.keys(l.n).length||Object.keys(l.t).length)?`<b>${esc(who)} has staff edits.</b> This is the version everyone sees now.`:`<b>${esc(who)} uses our numbers and wording.</b> Change anything you like, then send it for approval.`;
+  const f=$('#efresh');if(f)f.onclick=clearEdits;
+}
+function refresh(){const k=scenes[at].k,g=rec.guess;put(keyOf(rec));buildScenes();if(g!=null&&k==='guess')rec.guess=Math.min(g,rec.cap);rec.t=rec.t||{};
+  const i=scenes.findIndex(s=>s.k===k);go(i<0?Math.min(at,scenes.length-1):i);const all=statList();tiles=tiles.map(t=>{const s=all.find(s=>s.id===t.id);return s?{...t,value:s.value}:t});rows();poster()}
+function clearEdits(){const key=keyOf(rec);delete drafts[key];store.set('draft:'+key,null);lastScreen='';refresh();$('#esay').textContent='Your edits were cleared.'}
+$('#efields').addEventListener('input',e=>{
+  const {n,t}=e.target.dataset,key=keyOf(rec),l=live[key]||NONE,d=drafts[key]||(drafts[key]={v:l.v,n:{...l.n},t:{...l.t}}),v=e.target.value.trim();
+  if(n){const x=v.replace(/[,%\s]/g,'');if(!x)delete d.n[n];else d.n[n]=/^\d+$/.test(x)?+x:v}
+  if(t){if(v)d.t[t]=e.target.value;else delete d.t[t]}
+  e.target.classList.toggle('mine',!!v);
+  if(same(d,l))delete drafts[key];
+  store.set('draft:'+key,drafts[key]||null);$('#esay').textContent='';state();
+  clearTimeout(redraw);redraw=setTimeout(()=>{if(keyOf(rec)===key&&!checkEdits(OURS.get(key),drafts[key]||l).errors.length)refresh()},350);
+});
+$('#ereset').onclick=clearEdits;
+$('#esend').onsubmit=async e=>{
+  e.preventDefault();const key=keyOf(rec),d=drafts[key];if(!d||$('#ego').disabled)return;
+  const edits=checkEdits(OURS.get(key),d).edits,by={name:$('#ename').value,email:$('#eemail').value};
+  $('#ego').disabled=true;$('#esay').textContent='Sending…';let out={};
+  try{const r=await fetch(EDITS_URL+'/submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({story:key,base:d.v,edits,...by,note:$('#enote').value,website:$('#ewebsite').value})});out=await r.json()}catch{out={error:"We couldn't send that. Check your connection and try again. Your edits are still here."}}
+  if(out.id){store.set('sent:'+key,{id:out.id,edits,status:'pending'});store.set('by',by);track('edit_submit')}
+  if(keyOf(rec)===key){$('#esay').textContent=out.id?'Sent. You can close this page.':out.error||'Something went wrong. Try again.';if(out.id)$('#enote').value='';state()}
+};
+// Has the approver answered yet?
+async function checkSent(){
+  const key=keyOf(rec),sent=store.get('sent:'+key);if(!canEdit()||esent===key||!sent||sent.status!=='pending')return;esent=key;
+  try{const r=await(await fetch(EDITS_URL+'/status/'+sent.id)).json();if(!r.status||r.status==='pending')return;
+    store.set('sent:'+key,{...sent,...r});
+    if(r.status==='approved'){live=await getLive()||live;const d=drafts[key],e=d&&checkEdits(OURS.get(key),d).edits;if(d&&same(e,sent.edits)&&same(e,live[key]||NONE)){delete drafts[key];store.set('draft:'+key,null)}}
+    if(keyOf(rec)===key){lastScreen='';refresh()}}catch{}
+}
+async function getLive(){
+  try{const r=await fetch(EDITS_URL+'/edits',{signal:AbortSignal.timeout(2500),cache:pub?'default':'no-store'});if(!r.ok)return null;const all=await r.json(),out={};
+    for(const k in all)if(OURS.has(k)){const c=checkEdits(OURS.get(k),all[k]);if(!c.errors.length)out[k]={v:all[k].v,...c.edits}}return out}catch{return null}
+}
+
 /* ---------- modes ---------- */
-function mode(m){$('#maker').hidden=m!=='image';$('#story').hidden=m==='image';$('#m-image').setAttribute('aria-pressed',m==='image');$('#m-story').setAttribute('aria-pressed',m!=='image');if(m!=='image'){P=[];go(0)}else poster()}
+function mode(m){$('#maker').hidden=m!=='image';$('#story').hidden=m==='image';$('#m-image').setAttribute('aria-pressed',m==='image');$('#m-story').setAttribute('aria-pressed',m!=='image');if(m!=='image'){P=[];lastScreen='';go(0);checkSent()}else poster()}
 $('#m-image').onclick=()=>mode('image');$('#m-story').onclick=()=>mode('story');
 $('#who').onchange=e=>{trail=[];load(e.target.value)};
 $('#k-national').onclick=()=>{trail=[];load('national:national')};
@@ -432,9 +544,23 @@ $('#kids').onclick=e=>{const b=e.target.closest('button');if(b){trail=[];load(b.
 const known=m=>m&&DATA.some(r=>r.kind===m[1]&&r.slug===m[2])?m:null;
 // The national story is the front door. #builder opens the image maker, #builder=chapter:slug opens it on one chapter.
 const building=/^#builder\b/.test(location.hash),pick=known(location.hash.match(/^#(?:play|builder)=(chapter|region):([\w-]+)/)),pub=!building;
+if(pub)document.body.classList.add('public');
+async function start(){
+// Approved edits first. If the service is slow or down, the story plays with our own numbers.
+if(EDITS_URL){
+  live=await getLive()||{};
+  const draft=location.hash.match(/&draft=([0-9a-f-]{36})$/);
+  if(draft)try{const d=await(await fetch(EDITS_URL+'/draft/'+draft[1])).json();if(OURS.has(d.story))live[d.story]={v:0,n:d.n,t:d.t}}catch{}
+  if(!pub){for(const k of OURS.keys()){const d=store.get('draft:'+k);if(d&&d.n&&d.t)drafts[k]=d}
+    $('#editor').hidden=false;$('#studio').classList.add('on');$('#lead2').textContent='To change the interactive story too, open Interactive story and send your edits for approval.';
+    const by=store.get('by');if(by){$('#ename').value=by.name||'';$('#eemail').value=by.email||''}}
+  for(const k of new Set([...Object.keys(live),...Object.keys(drafts)]))put(k);
+}
 load(pick?pick[1]+':'+pick[2]:'national:national');
-if(pub)document.body.classList.add('public');if(!pub)track('builder_open');mode(pub?'story':'image');
+if(!pub)track('builder_open');mode(pub?'story':'image');
 Promise.all([document.fonts.load('900 40px Archivo'),document.fonts.load('400 40px Archivo'),...Object.values(imgs).concat(Object.values(art)).map(i=>i.decode())]).catch(()=>{}).then(poster);
+}
+start();
 </script>
 </body>
 </html>

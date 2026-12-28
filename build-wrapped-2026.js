@@ -40,7 +40,11 @@ const logos = {
   ncsy: dataUri(path.join(__dirname, "assets", "ncsy-logo.png")),
   jsu: dataUri(path.join(__dirname, "assets", "jsu-logo.png"))
 };
+const settings = JSON.parse(fs.readFileSync(path.join(DIR, "settings.json"), "utf8"));
+const rules = fs.readFileSync(path.join(DIR, "edits.js"), "utf8").replace(/^export /gm, "");
 const html = fs.readFileSync(path.join(DIR, "template.html"), "utf8")
+  .replace("/*RULES*/", () => rules)
+  .replace("/*EDITS_URL*/", () => json(settings.editsUrl || ""))
   .replace("/*DATA*/", () => json(records))
   .replace("/*ART*/", () => json(art))
   .replace("/*LOGOS*/", () => json(logos));

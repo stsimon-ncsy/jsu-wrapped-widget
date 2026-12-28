@@ -1,0 +1,17 @@
+{
+  "name": "wrapped-edits",
+  "main": "worker.js",
+  "compatibility_date": "2026-06-24",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  // APPROVER_EMAILS is a secret, so it is not here. See README.md.
+  "vars": { "SELF_URL": "https://wrapped-edits.shuttle1986.workers.dev", "STORY_URL": "https://stsimon-ncsy.github.io/jsu-wrapped-widget/wrapped-2026.html" },
+  "send_email": [{ "name": "EMAIL" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "wrapped-edits", "database_id": "ec0beec3-c6e4-4f41-84db-68e5f5d9bfb3", "migrations_dir": "migrations" }],
+  "ratelimits": [
+    { "name": "LIMIT", "namespace_id": "2601", "simple": { "limit": 5, "period": 60 } },
+    { "name": "LOGIN_LIMIT", "namespace_id": "2602", "simple": { "limit": 2, "period": 60 } }
+  ],
+  "triggers": { "crons": ["0 14 * * *"] }
+}
