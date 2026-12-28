@@ -6231,10 +6231,11 @@
     var base = getAssetBase(target, {}).replace(/assets\/?(\?.*)?$/, "");
     var region = getRegionParam(url);
     var chapter = getSearchValue(url, ["chapter"]);
-    var slug = String(chapter || region || "").toLowerCase().replace(/[^a-z0-9-]/g, "");
+    var custom = getSearchValue(url, ["custom"]);
+    var slug = String(custom || chapter || region || "").toLowerCase().replace(/[^a-z0-9-]/g, "");
     var builder = parseBooleanFlag(getSearchValue(url, ["builder"])) === true;
     var mode = builder ? "#builder" : slug ? "#play" : "";
-    return base + "wrapped-2026.html" + mode + (slug ? "=" + (chapter ? "chapter" : "region") + ":" + slug : "");
+    return base + "wrapped-2026.html" + mode + (slug ? "=" + (custom ? "custom" : chapter ? "chapter" : "region") + ":" + slug : "");
   }
 
   // The beta story runs in a frame that Tag Manager cannot see, so it hands its events up to this page.

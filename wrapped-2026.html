@@ -67,13 +67,28 @@ select,input[type=text]{border:1.5px solid var(--line);background:#fff;border-ra
 .editor textarea,.editor input{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:9px 11px;width:100%;font:inherit;font-size:16px;font-weight:400;resize:vertical}
 .editor ::placeholder{color:var(--quiet);opacity:1}
 .editor .mine{border-color:#b45309;background:#fff7e8}
+.more{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:0 16px;align-items:end}.more .wide{grid-column:1/-1}
 .editor input.n{max-width:170px;font-weight:800;font-variant-numeric:tabular-nums}
 .editor .bad{color:#a11212;font-weight:600;font-size:15px;margin-bottom:12px}
 .editor .send{border:0;background:var(--ink);color:#fff;border-radius:9px;padding:13px 22px;font-weight:700;cursor:pointer}
-.editor .send:disabled{opacity:.45;cursor:not-allowed}
+.editor .send[aria-disabled=true]{background:#cbc6e0;color:#514b75;cursor:not-allowed}
 .editor .trap{position:absolute;left:-9999px}
+.editor label>span,.shot b{display:flex;gap:8px;align-items:baseline}
+.must,.maybe{font-style:normal;font-weight:700;font-size:12px;color:#a11212}.maybe{color:var(--quiet);font-weight:500}
+.editor [aria-invalid]{border-color:#a11212;box-shadow:0 0 0 1px #a11212}
+.shot{margin-bottom:14px;font-size:14px}.shot div{display:flex;gap:14px;align-items:center;margin:5px 0 8px}.shot .photo{display:block;margin:0}.shot .photo input{padding:0;border:0}
+.editor input[type=range]{padding:0;border:0;accent-color:var(--ink)}
+.todo{border:1.5px solid #a11212;background:#fff;border-radius:9px;padding:11px 14px;margin-bottom:16px}.todo.calm{border-color:var(--line)}.todo b{display:block;margin-bottom:4px}.todo ul{margin:0;padding-left:20px}.todo button{border:0;background:none;padding:4px 0;text-align:left;text-decoration:underline;cursor:pointer;color:#a11212;font-weight:600}
+.editor .tick{display:flex;gap:10px;align-items:start;font-size:15px}.editor .tick input{width:20px;height:20px;flex:none;margin-top:1px}
+.add{border:1.5px solid var(--ink);background:none;border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer;margin:0 12px 10px 0}
+.new{display:flex;gap:9px;align-items:end}.new button{border:0;background:var(--ink);color:#fff;border-radius:8px;padding:11px 16px;font-weight:700;cursor:pointer;white-space:nowrap}
+.none{max-width:1120px;margin:auto;padding:20px 28px 80px}.none h1{font-size:30px;line-height:1.12;font-weight:800;font-stretch:112%;margin-bottom:8px}.none p{max-width:56ch;color:var(--quiet)}
+.pic,.scrim{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s;pointer-events:none}.pic{object-fit:cover}
+.scrim{background:linear-gradient(#120c38f5,#120c38cc 34%,#120c3826 64%,#120c38b8)}.dense .scrim{background:#120c38bf}
+.has .pic,.has .scrim{opacity:1}
+.sorry{position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:10px;color:#fff;padding:24px;background:var(--night)}
 .editor details{margin:4px 0 14px}.editor summary{cursor:pointer;font-weight:700;font-size:15px;margin-bottom:10px}
-@media(min-width:960px){.studio.on{grid-template-columns:410px minmax(0,460px);justify-content:center;align-items:start}.studio.on .linkbox{grid-column:1;width:100%;margin-top:0}.studio.on .editor{grid-column:2;grid-row:1/span 2}}
+@media(min-width:960px){.studio.on{grid-template-columns:410px minmax(0,460px);justify-content:center;align-items:start;grid-template-rows:auto 1fr}.studio.on .linkbox{grid-column:1;width:100%;margin-top:0}.studio.on .editor{grid-column:2;grid-row:1/span 2}}
 body.public .top,body.public .linkbox,body.public .editor{display:none}
 body.public .studio{gap:0}
 body.public,html:has(body.public){background:var(--night)}
@@ -133,9 +148,11 @@ body.public,html:has(body.public){background:var(--night)}
 </head>
 <body>
 <header class="top">
-  <div class="pick"><div class="modes" role="group" aria-label="National, region or chapter"><button id="k-national">National</button><button id="k-region">Region</button><button id="k-chapter">Chapter</button></div><label class="field" id="whofield"><span id="wholabel"></span><select id="who"></select></label></div>
+  <div class="pick"><div class="modes" role="group" aria-label="National, region or chapter"><button id="k-national">National</button><button id="k-region">Region</button><button id="k-chapter">Chapter</button><button id="k-custom" hidden>Custom</button></div><label class="field" id="whofield"><span id="wholabel"></span><select id="who"></select></label><form class="new" id="newform" hidden><label class="field">Start a new one<input type="text" id="newname" maxlength="40" placeholder="e.g. Latte &amp; Learn"></label><button>Start</button></form></div>
   <div class="modes"><button id="m-image">Status image</button><button id="m-story">Interactive story</button></div>
 </header>
+
+<main class="none" id="none" hidden><h1>Make a Wrapped for anything</h1><p>A program, an event, a summer trip. Name it above, type in your numbers, add photos, then send it for approval. Once it's approved, it gets its own link.</p></main>
 
 <main class="maker" id="maker">
   <section>
@@ -166,6 +183,7 @@ body.public,html:has(body.public){background:var(--night)}
 <main class="stagewrap" id="story" hidden><div class="studio" id="studio">
   <div class="stage" id="stage">
     <div class="sky" id="skyA"></div><div class="sky" id="skyB"></div>
+    <img class="pic" id="pic" alt=""><div class="scrim"></div>
     <canvas id="lights" aria-hidden="true"></canvas>
     <div class="bars" id="bars"></div>
     <div id="scene" aria-live="polite"></div>
@@ -179,16 +197,18 @@ body.public,html:has(body.public){background:var(--night)}
   <section class="editor" id="editor" aria-label="Edit this story" hidden>
     <p class="note" id="estate" role="status"></p>
     <h2 id="etitle"></h2>
-    <p class="hint">Leave a box empty to keep ours. The story updates as you type. Use Next to move to another screen.</p>
+    <p class="hint"><span id="ehint"></span> The story updates as you type. Use Next to move to another screen.</p>
     <div id="efields"></div>
-    <p class="bad" id="ebad" role="alert" hidden></p>
-    <button class="reset" id="ereset">Clear my edits</button>
-    <form id="esend">
+    <button type="button" class="add" id="eadd">Add your own screen after this one</button>
+    <button type="button" class="reset" id="ereset">Clear my edits</button>
+    <form id="esend" novalidate>
       <h3>Send for approval</h3>
       <p class="hint">This sends every screen you changed. Your story link shows the new version once it's approved.</p>
-      <label>Your name<input id="ename" autocomplete="name" maxlength="80" required></label>
-      <label>Your email<input id="eemail" type="email" autocomplete="email" maxlength="120" required></label>
-      <label>Note for the approver (optional)<input id="enote" maxlength="500"></label>
+      <div class="todo" id="etodo" hidden><b>Still needed before you can send</b><ul></ul></div>
+      <label class="tick" id="epermbox" hidden><input type="checkbox" id="eperm">I have permission to share the people in these photos.</label>
+      <label><span>Your name<i class="must">Required</i></span><input id="ename" autocomplete="name" maxlength="80" required></label>
+      <label><span>Your email<i class="must">Required</i></span><input id="eemail" type="email" autocomplete="email" maxlength="120" required></label>
+      <label><span>Note for the approver<i class="maybe">Optional</i></span><input id="enote" maxlength="500"></label>
       <div class="trap" aria-hidden="true"><input id="ewebsite" tabindex="-1" autocomplete="off"></div>
       <button class="send" id="ego">Send for approval</button>
       <p class="say" id="esay" role="status"></p>
@@ -198,7 +218,8 @@ body.public,html:has(body.public){background:var(--night)}
 
 <script>
 // Rules for staff edits. The builder (inlined by build-wrapped-2026.js) and edit-service both use this file.
-// An edit is {n:{number id: value}, t:{text id: words}} and only holds what differs from our own data.
+// An edit only holds what differs from our own data:
+//   n numbers, t words, p photos {screen: {id, at}}, c the staff's own screens, m name and logo (custom Wrappeds only)
 const NUMBERS = {
   teens: "Teens", visits: "Moments of connection", events: "Events", clubs: "JSU club meetings", latte: "Latte & Learns",
   shabbat: "Shabbat & Chag experiences", fresh: "New faces", repeat: "Connected more than once (%)", bigN: "Teens at your biggest event"
@@ -215,18 +236,27 @@ const TEXTS = {
   "wide.h": ["Bigger sky headline", 70], "wide.p": ["Bigger sky line", 140],
   "end.h": ["Last headline", 50]
 };
+const SCREENS = { cover: "Opening", guess: "Guess", types: "Event types", months: "Months", chapters: "Map", shouts: "Shout-outs", new: "New faces", back: "Came back", room: "Biggest event", wide: "Bigger sky" };
+// Screens where a picture sits well behind the words. The others are drawn with the lights.
+const PHOTO_SCREENS = ["cover", "types", "back", "room"];
+const OWN_SCREENS = ["c1", "c2", "c3"];
+const OWN_TEXT = { big: ["Big number or word", 8], h: ["Headline", 70], p: ["Smaller line", 140] };
+const isCustom = (key) => /^custom:[a-z0-9-]{3,48}$/.test(key);
+const blankStory = (slug) => ({ kind: "custom", slug, name: "", region: "", brand: "ncsy", teens: 0, events: 0, visits: 0, schools: 0, fresh: 0, clubs: 0, clubSchools: 0, latte: 0, shab: 0, learning: 0, summer: 0, prescon: 0, shabbat: 0, bigN: 0, bigName: "", repeat: 0, wider: 0, chapterCount: 0, months: null });
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const plain = (o) => o && typeof o === "object" && !Array.isArray(o) ? o : {};
+const tidy = (v) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]+/g, " ").replace(/\s+/g, " ").trim();
 
 // The story after edits. Our own record is never changed.
 function applyEdits(ours, edits) {
-  const n = plain(edits && edits.n), t = plain(edits && edits.t), r = { ...ours, t };
+  const e = plain(edits), n = plain(e.n), t = plain(e.t), m = plain(e.m), r = { ...ours, t, p: plain(e.p), c: Array.isArray(e.c) ? e.c : [] };
   for (const k of Object.keys(NUMBERS)) if (own(n, k)) r[k] = k === "repeat" ? n[k] / 100 : n[k];
   if (own(n, "shabbat")) r.shab = Math.min(r.shab || 0, n.shabbat);
   if (t["room.name"]) r.bigName = t["room.name"];
+  if (ours.kind === "custom") { if (m.name) r.name = m.name; if (m.brand) r.brand = m.brand; }
   // The months still have to add up to the teens, so spread a new total in the same proportions.
   if (r.teens !== ours.teens && ours.months) {
-    const exact = ours.months.map((m) => m * r.teens / ours.teens);
+    const exact = ours.months.map((x) => x * r.teens / ours.teens);
     r.months = exact.map(Math.floor);
     let left = r.teens - r.months.reduce((a, b) => a + b, 0);
     exact.map((v, i) => [v - Math.floor(v), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left > 0) { r.months[i]++; left--; } });
@@ -234,33 +264,67 @@ function applyEdits(ours, edits) {
   return r;
 }
 
-// Returns clean edits plus plain-language problems. Anything equal to our own number is dropped.
+// Returns clean edits plus plain-language problems: {text, screen, field, missing}.
+// "missing" means unfinished, so the builder can still preview it. Anything else is wrong and is not shown.
 function checkEdits(ours, raw) {
-  const n = {}, t = {}, errors = [];
-  for (const [k, v] of Object.entries(plain(raw && raw.n))) {
-    if (!own(NUMBERS, k)) { errors.push("There is a number we do not recognize."); continue; }
-    if (!Number.isInteger(v) || v < 0 || v > 2000000) { errors.push(`${NUMBERS[k]} should be a whole number.`); continue; }
+  const e = plain(raw), n = {}, t = {}, p = {}, c = [], m = {}, errors = [], custom = ours.kind === "custom";
+  const bad = (text, screen, field, missing = false) => errors.push({ text, screen, field, missing });
+  const words = (v, label, max, screen, field) => {
+    const w = tidy(v);
+    if (w.length > max) bad(`${label} is too long. Keep it to ${max} characters.`, screen, field);
+    else if (/:\/\/|www\.|@\w/i.test(w)) bad(`${label} can't include links or email addresses.`, screen, field);
+    return w;
+  };
+  const numberScreen = { teens: "cover", visits: "guess", events: "guess", clubs: "types", latte: "types", shabbat: "types", fresh: "new", repeat: "back", bigN: "room" };
+  const at = (k) => custom ? "cover" : numberScreen[k];
+  for (const [k, v] of Object.entries(plain(e.n))) {
+    if (!own(NUMBERS, k)) { bad("There is a number we do not recognize.", "cover", ""); continue; }
+    if (!Number.isInteger(v) || v < 0 || v > 2000000) { bad(`${NUMBERS[k]} should be a whole number.`, at(k), `n:${k}`); continue; }
     if (v !== (k === "repeat" ? Math.round(ours.repeat * 100) : ours[k])) n[k] = v;
   }
-  for (const [k, v] of Object.entries(plain(raw && raw.t))) {
-    if (!own(TEXTS, k)) { errors.push("There is some wording we do not recognize."); continue; }
-    const words = String(v).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]+/g, " ").replace(/\s+/g, " ").trim();
-    if (!words) continue;
-    if (words.length > TEXTS[k][1]) errors.push(`${TEXTS[k][0]} is too long. Keep it to ${TEXTS[k][1]} characters.`);
-    else if (/:\/\/|www\.|@\w/i.test(words)) errors.push(`${TEXTS[k][0]} can't include links or email addresses.`);
-    else t[k] = words;
+  for (const [k, v] of Object.entries(plain(e.t))) {
+    if (!own(TEXTS, k)) { bad("There is some wording we do not recognize.", "cover", ""); continue; }
+    const w = words(v, TEXTS[k][0], TEXTS[k][1], custom && k === "room.name" ? "cover" : k.split(".")[0], `t:${k}`);
+    if (w) t[k] = w;
   }
-  if (!errors.length) {
+  for (const s of (Array.isArray(e.c) ? e.c : []).slice(0, OWN_SCREENS.length + 1)) {
+    const x = plain(s);
+    if (!OWN_SCREENS.includes(x.id) || c.some((o) => o.id === x.id)) { bad("There is a screen we do not recognize.", "cover", ""); continue; }
+    const o = { id: x.id, after: own(SCREENS, String(x.after)) ? x.after : "cover" };
+    for (const f of Object.keys(OWN_TEXT)) { const w = words(x[f], OWN_TEXT[f][0], OWN_TEXT[f][1], x.id, `c:${f}`); if (w) o[f] = w; }
+    if (!o.h) bad("Your own screen needs a headline.", x.id, "c:h", true);
+    c.push(o);
+  }
+  for (const [k, v] of Object.entries(plain(e.p))) {
+    const x = plain(v), known = PHOTO_SCREENS.includes(k) || c.some((o) => o.id === k);
+    if (!known) { if (!OWN_SCREENS.includes(k)) bad("There is a photo we do not recognize.", "cover", ""); continue; }
+    const pos = Number.isInteger(x.at) && x.at >= 0 && x.at <= 100 ? x.at : 50;
+    if (/^[0-9a-f-]{36}$/.test(x.id)) p[k] = { id: x.id, at: pos };
+    else if (/^data:image\/jpeg;base64,/.test(x.data)) p[k] = { data: x.data, at: pos }; // not sent yet, only in the builder
+    else bad("A photo did not load. Add it again.", k, "photo");
+  }
+  if (custom) {
+    const w = words(plain(e.m).name, "The name", 40, "cover", "m:name");
+    if (w) m.name = w; else bad("Give this Wrapped a name.", "cover", "m:name", true);
+    if (plain(e.m).brand === "jsu") m.brand = "jsu";
+  }
+  if (!errors.some((x) => !x.missing)) {
     const r = applyEdits(ours, { n, t });
-    if (r.teens < 3) errors.push("Teens should be at least 3.");
-    if (r.visits < r.teens) errors.push("Moments of connection can't be lower than teens.");
-    if (r.fresh > r.teens) errors.push("New faces can't be higher than teens.");
-    if (r.bigN > r.teens) errors.push("Teens at your biggest event can't be higher than all your teens.");
-    if (r.repeat > 1) errors.push("Connected more than once can't be over 100%.");
-    if (own(n, "bigN") && n.bigN > 0 && !r.bigName) errors.push("Add the name of your biggest event.");
-    if (t["room.name"] && !r.bigN) errors.push("Add how many teens were at your biggest event.");
+    if (custom && !own(n, "teens")) bad("Add how many teens took part.", "cover", "n:teens", true);
+    else if (r.teens < 3) bad("Teens should be at least 3.", "cover", "n:teens");
+    if (r.visits < r.teens && !(custom && !r.visits)) bad("Moments of connection can't be lower than teens.", at("visits"), "n:visits");
+    if (r.fresh > r.teens) bad("New faces can't be higher than teens.", at("fresh"), "n:fresh");
+    if (r.bigN > r.teens) bad("Teens at your biggest event can't be higher than all your teens.", at("bigN"), "n:bigN");
+    if (r.repeat > 1) bad("Connected more than once can't be over 100%.", at("repeat"), "n:repeat");
+    if (own(n, "bigN") && n.bigN > 0 && !r.bigName) bad("Add the name of your biggest event.", at("bigN"), "t:room.name", true);
+    if (t["room.name"] && !r.bigN) bad("Add how many teens were at your biggest event.", at("bigN"), "n:bigN", true);
   }
-  return { edits: { n, t }, errors: [...new Set(errors)] };
+  // Older saved edits have only n and t, so leave out what is empty.
+  const edits = { n, t };
+  if (Object.keys(p).length) edits.p = p;
+  if (c.length) edits.c = c;
+  if (Object.keys(m).length) edits.m = m;
+  return { edits, errors };
 }
 
 const EDITS_URL="https://wrapped-edits.shuttle1986.workers.dev";
@@ -272,9 +336,10 @@ const YEAR='2026';
 // Our own numbers stay in OURS. Approved edits (live) and, in the builder, unsent ones (drafts) go on top.
 const keyOf=r=>r.kind+':'+r.slug,OURS=new Map(DATA.map(r=>[keyOf(r),{...r}])),NONE={v:0,n:{},t:{}};
 let live={}, drafts={};
-function put(key){const ours=OURS.get(key),r=DATA.find(r=>keyOf(r)===key),e=drafts[key]||live[key]||NONE,ok=checkEdits(ours,e);
-  // a bad draft keeps the last good story on screen
-  if(!ok.errors.length)Object.assign(r,ours,applyEdits(ours,ok.edits));else if(!r.t)r.t={};return ok}
+function ensure(key){if(!OURS.has(key)&&isCustom(key)){const r=blankStory(key.slice(7));OURS.set(key,{...r});DATA.push(r)}}
+function put(key){ensure(key);const ours=OURS.get(key),r=DATA.find(r=>keyOf(r)===key),e=drafts[key]||live[key]||NONE,ok=checkEdits(ours,e);
+  // unfinished drafts still show, but a wrong number keeps the last good story on screen
+  if(!ok.errors.some(x=>!x.missing)){Object.assign(r,ours,applyEdits(ours,ok.edits));if(r.kind==='custom'){r.name=r.name||'Your Wrapped';r.wider=r.teens>2?national.teens:0}}else if(!r.t)Object.assign(r,{t:{},p:{},c:[]});return ok}
 let rec, look, tiles, photos={}, scenes=[], at=0;
 const art={}; for(const k in ART){art[k]=new Image();art[k].src=ART[k]}
 const imgs={}; for(const k in LOGOS){imgs[k]=new Image();imgs[k].src=LOGOS[k]}
@@ -286,22 +351,22 @@ const tracked=new Set();let lastCard='';
 function track(name,card){
   if(window===parent)return;
   parent.postMessage({jsuWrapped:{event:'jsu_wrapped_'+name,wrapped_mode:pub?rec.kind:'builder',year_label:YEAR,
-    chapter_name:rec.kind==='chapter'?rec.name:'(none)',region_name:rec.kind==='chapter'?rec.region:rec.kind==='region'?rec.name:'(none)',card_type:card||'(none)'}},'*');
+    chapter_name:rec.kind==='chapter'?rec.name:pub&&rec.kind==='custom'?'Custom: '+rec.name:'(none)',region_name:rec.kind==='chapter'?rec.region:rec.kind==='region'?rec.name:'(none)',card_type:card||'(none)'}},'*');
 }
 function trackOnce(name,card){const k=name+rec.kind+rec.slug;if(!tracked.has(k)){tracked.add(k);track(name,card)}}
 // go() also runs on resize and after a guess, so only a real change of screen counts.
 function trackCard(card){
   const k=rec.kind+rec.slug+card;if($('#story').hidden||k===lastCard)return;lastCard=k;
-  trackOnce('story_view',card);track('card_view',card);if(card==='end')trackOnce('story_complete',card);
+  trackOnce('story_view',card);track('card_view',isOwn(card)?'custom':card);if(card==='end')trackOnce('story_complete',card);
 }
 
 /* ---------- picker ---------- */
 const regions=DATA.filter(r=>r.kind==='region'), chapters=DATA.filter(r=>r.kind==='chapter'), national=DATA.find(r=>r.kind==='national');
 chapters.sort((a,b)=>a.name.localeCompare(b.name));regions.sort((a,b)=>a.name.localeCompare(b.name));
 function picker(kind){
-  $('#who').innerHTML=kind==='region'?regions.map(o).join(''):[...new Set(chapters.map(c=>c.region))].sort().map(g=>`<optgroup label="${esc(g)}">${chapters.filter(c=>c.region===g).map(o).join('')}</optgroup>`).join('');
-  $('#whofield').hidden=kind==='national';$('#k-national').setAttribute('aria-pressed',kind==='national');
-  $('#wholabel').textContent=kind==='region'?'Which region?':'Which chapter?';
+  $('#who').innerHTML=kind==='custom'?DATA.filter(r=>r.kind==='custom').map(o).join(''):kind==='region'?regions.map(o).join(''):[...new Set(chapters.map(c=>c.region))].sort().map(g=>`<optgroup label="${esc(g)}">${chapters.filter(c=>c.region===g).map(o).join('')}</optgroup>`).join('');
+  $('#none').hidden=true;$('#newform').hidden=kind!=='custom';$('#k-custom').setAttribute('aria-pressed',kind==='custom');$('#whofield').hidden=kind==='national'||kind==='custom'&&!DATA.some(r=>r.kind==='custom');$('#k-national').setAttribute('aria-pressed',kind==='national');
+  $('#wholabel').textContent=kind==='custom'?'Which one?':kind==='region'?'Which region?':'Which chapter?';
   $('#k-region').setAttribute('aria-pressed',kind==='region');$('#k-chapter').setAttribute('aria-pressed',kind==='chapter');
 }
 // National opens into regions, a region opens into chapters.
@@ -312,7 +377,7 @@ const perLight=r=>r.kind==='national'?10:1;
 function o(r){return `<option value="${r.kind}:${r.slug}">${esc(r.name)}</option>`}
 // Inside the ncsy.org page, links point back to it. Opened directly, they point here.
 const onNcsy=window!==top&&/^https:\/\/(www\.)?ncsy\.org\//.test(document.referrer);
-function link(){return onNcsy?'https://ncsy.org/wrapped2026/?beta=1'+(rec.kind==='national'?'':(rec.kind==='chapter'?'&chapter=':'&scope=region&region=')+rec.slug):location.href.split('#')[0]+'#play='+rec.kind+':'+rec.slug}
+function link(){return onNcsy?'https://ncsy.org/wrapped2026/?beta=1'+(rec.kind==='national'?'':({chapter:'&chapter=',custom:'&custom='}[rec.kind]||'&scope=region&region=')+rec.slug):location.href.split('#')[0]+'#play='+rec.kind+':'+rec.slug}
 
 /* ---------- stats, one list feeds image and story ---------- */
 function statList(){const r=rec,all={
@@ -335,9 +400,15 @@ function load(key,card){
   picker(rec.kind);$('#who').value=rec.kind+':'+rec.slug;look=rec.brand==='jsu'?'blue':'gold'; photos={};
   const ks=kids(rec);$('#kids').innerHTML=ks.length?`<h2>${rec.kind==='national'?'Regions':'Chapters in '+esc(rec.name)}</h2><div>${ks.map(c=>`<button data-c="${c.kind}:${c.slug}">${esc(c.name)}</button>`).join('')}</div>`:'';
   tiles=statList().slice(0,6); while(tiles.length<6)tiles.push(blank());
+  titles(); rowsAndStory(card);
+}
+function titles(){
+  if(rec.kind==='custom'){picker('custom');$('#who').value=keyOf(rec)}
   $('#mk-title').textContent=rec.kind==='national'?'The national image is ready to post':rec.name+(rec.kind==='region'?' region':'')+' is ready to post';
   $('#slabel').textContent=`Share ${rec.kind==='national'?'the national':rec.name+"'s"} interactive story`;$('#slink').value=link();$('#ssay').textContent='Anyone with this link can play it. No login needed.';
-  esent=null;lastScreen='';rows(); looks(); poster(); buildScenes(); go(Math.max(0,scenes.findIndex(s=>s.k===card)));checkSent();
+}
+function rowsAndStory(card){
+  esent=null;lastScreen='';tried=false;rows(); looks(); poster(); buildScenes(); go(Math.max(0,scenes.findIndex(s=>s.k===card)));checkSent();
 }
 function rows(){
   const all=statList();
@@ -441,7 +512,7 @@ const words=(id,ours)=>{said[id]=ours;return esc((rec.t&&rec.t[id])||ours)};
 let trail=[]; // where Back goes: national, then region
 function buildScenes(){
   const r=rec,s=[];
-  s.push({k:'cover'}); s.push({k:'guess'});
+  s.push({k:'cover'}); if(r.visits)s.push({k:'guess'});
   if(types(r).length>1)s.push({k:'types'});
   if(r.months)s.push({k:'months'});
   if(kids(r).length>1){s.push({k:'chapters'});if(shouts(r).length===3)s.push({k:'shouts'})}
@@ -449,10 +520,19 @@ function buildScenes(){
   if(r.repeat>0&&r.repeat<1)s.push({k:'back'});
   if(r.bigN&&r.bigName&&r.bigN<=r.teens)s.push({k:'room'});
   if(r.wider>r.teens)s.push({k:'wide'});
-  s.push({k:'end'}); scenes=s;
-  Object.assign(r,guessRange(r.visits));r.guess=null;
+  s.push({k:'end'});
+  // the staff's own screens, in the order they were added
+  for(const c of r.c||[]){let i=s.findIndex(x=>x.k===c.after);if(i<0)i=s.length-2;while(isOwn(s[i+1].k))i++;s.splice(i+1,0,{k:c.id})}
+  scenes=s;Object.values(r.p||{}).forEach(p=>{new Image().src=photoUrl(p)});
+  if(r.visits)Object.assign(r,guessRange(r.visits));r.guess=null;
   $('#bars').innerHTML=s.map(()=>'<i></i>').join('');
 }
+const photoUrl=p=>p.data||EDITS_URL+'/photo/'+p.id;
+function picture(k){
+  const p=(rec.p||{})[k],im=$('#pic'),st=$('#stage');st.classList.toggle('has',!!p);st.classList.toggle('dense',!!p&&k==='types');
+  if(p){const u=photoUrl(p);if(im.getAttribute('src')!==u)im.src=u;im.style.objectPosition=`${p.at}% ${p.at}%`}
+}
+$('#pic').onerror=()=>$('#stage').classList.remove('has');
 function go(i){
   at=Math.max(0,Math.min(scenes.length-1,i));const r=rec,k=scenes[at].k,el=$('#scene');
   [...$('#bars').children].forEach((b,j)=>b.classList.toggle('on',j<=at));
@@ -461,11 +541,12 @@ function go(i){
   $('#back').style.visibility=at?'visible':'hidden';$('#next').style.visibility=k==='end'||(k==='guess'&&r.guess==null)?'hidden':'visible';
   const H=(h,p='')=>`<div class="copy fade"><h2>${h}</h2>${p?`<p>${p}</p>`:''}</div>`,big=(n,h,p='')=>`<div class="copy fade"><div class="huge ${String(n).length>6?'xl':String(n).length>4?'long':''}">${n}</div><h2 style="font-size:28px;margin-top:10px">${h}</h2>${p?`<p>${p}</p>`:''}</div>`;
   const N=r.name,pct=Math.round(r.repeat*100);
+  if(isOwn(k)){const c=r.c.find(c=>c.id===k);el.innerHTML=c.big?big(esc(c.big),esc(c.h||'Your headline'),esc(c.p||'')):H(esc(c.h||'Your headline'),esc(c.p||''))}
   if(k==='cover')el.innerHTML=H(words('cover.h',`${N}, this is your year in lights`),words('cover.p',r.kind==='national'?`${fmt(r.teens)} teens. ${kids(r).length} regions. One light for every ten teens.`:r.kind==='region'&&kids(r).length>1?`${fmt(r.teens)} teens. ${kids(r).length} chapters. One light for every teen.`:`Each one is a real teen. There are ${fmt(r.teens)}.`));
   if(k==='guess'){
     if(r.guess==null){const half=Math.max(r.step,Math.round(r.cap/2/r.step)*r.step);el.innerHTML=H(words('guess.h','How many moments of connection this year?'))+`<div class="ask fade"><output id="gv">${fmt(half)}</output><input id="gs" type="range" min="${r.step}" max="${r.cap}" step="${r.step}" value="${half}" aria-label="Your guess"><button id="gb">Lock in my guess</button></div>`;
       $('#gs').oninput=()=>$('#gv').textContent=fmt(+$('#gs').value);$('#gb').onclick=()=>{r.guess=+$('#gs').value;track('guess',k);go(at);burst=1}}
-    else{const avg=r.visits/r.teens;el.innerHTML=big(fmt(r.visits),guessLine(r.visits,r.guess),`You guessed ${fmt(r.guess)}. ${avg>=1.95?`That's about ${Math.round(avg)} moments for every teen.`:`Across ${fmt(r.events)} events.`}`)}}
+    else{const avg=r.visits/r.teens;el.innerHTML=big(fmt(r.visits),guessLine(r.visits,r.guess),`You guessed ${fmt(r.guess)}. ${avg>=1.95?`That's about ${Math.round(avg)} moments for every teen.`:r.events?`Across ${fmt(r.events)} events.`:''}`)}}
   if(k==='months'){const m=r.months.indexOf(Math.max(...r.months));el.innerHTML=H(words('months.h','The lights came on all year'),words('months.p',`Each teen appears in the month we first connected in ${YEAR}. ${MONTHS[m]} switched on the most.`))}
   if(k==='types')el.innerHTML=H(words('types.h','What brought us together'))+`<div class="shouts types fade">${types(r).map(t=>`<div><b>${fmt(t[0])}</b><span>${words(t[2],t[1])}</span></div>`).join('')}</div>`;
   if(k==='shouts')el.innerHTML=H(words('shouts.h',`Three ${inside(r)}, three reasons to cheer`))+`<div class="shouts fade">${shouts(r).map(s=>`<div><b>${esc(s.c.name)}</b><span>${s.line}</span></div>`).join('')}</div>`;
@@ -477,7 +558,7 @@ function go(i){
   if(k==='end'){poster();el.innerHTML=`<div class="end fade"><h2>${words('end.h','Pass the light on')}</h2><img alt="Your Wrapped image" src="${$('#poster').toDataURL('image/jpeg',.85)}"><div class="two"><button id="sh">Share</button><button id="rp" style="background:#ffffff2e;color:#fff">${trail.length?`Back to ${esc(trail[trail.length-1].name)}`:'Play again'}</button></div></div>`;
     $('#rp').onclick=()=>{if(trail.length){const f=trail.pop();load(f.kind+':'+f.slug,'chapters')}else{r.guess=null;go(0)}};
     $('#sh').onclick=async()=>{track('share_click','end');const f=new File([await blob()],r.slug+'-wrapped.png',{type:'image/png'}),d={files:[f],text:caption()};if(navigator.canShare&&navigator.canShare(d)){try{await navigator.share(d)}catch{}}else{save();copy(caption(),'Image downloaded and caption copied.')}}}
-  arrange(k);trackCard(k);editor(k);
+  picture(k);arrange(k);trackCard(k);editor(k);
 }
 $('#next').onclick=()=>go(at+1);$('#back').onclick=()=>go(at-1);
 $('#stage').addEventListener('click',e=>{if(e.target.closest('button,input,.end,.ask')||scenes[at].k==='chapters'&&e.target.closest('.copy'))return;const b=$('#stage').getBoundingClientRect(),left=e.clientX-b.left<b.width*.3;if(!left&&$('#next').style.visibility==='hidden')return;go(at+(left?-1:1))});
@@ -500,6 +581,8 @@ function arrange(k){
   const box=$('#stage').getBoundingClientRect(),words=$('#scene .copy'),y0=(words?words.getBoundingClientRect().bottom-box.top:40)+12,y1=$('#next').getBoundingClientRect().top-box.top-10;
   let t=[];extraT=0;const mid=vw/2,za=Math.max(vh*.33,y0),body=(za+y1)/2;
   const put=(pts,c=0,a=1,from=0)=>pts.forEach((p,i)=>t[from+i]=[p[0],p[1],p[2],c,a]);
+  // behind a photo or on a staff screen the lights just drift
+  if(isOwn(k)||(rec.p||{})[k]){const dim=(rec.p||{})[k]?.13:.5;for(let i=0;i<n;i++)t[i]=[r()*vw,(rec.p||{})[k]?r()*vh:y0+r()*(vh-y0),5,i%2,dim];k='drift'}
   if(k==='cover'){const h=Math.min(vh*.56,y1-y0),s=h/451,fy=Math.max(y0,Math.min(vh*.3,y1-h)),ox=mid-493*s,oy=fy-274*s;put(fill(n,(x,y)=>hit.isPointInPath(flame,(x-ox)/s,(y-oy)/s),mid-111*s,fy,222*s,h))}
   if(k==='guess'){if(rec.guess==null){const g=$('#stage').getBoundingClientRect().top,a=$('#scene .copy').getBoundingClientRect().bottom-g,z=$('#scene .ask').getBoundingClientRect().top-g,R=Math.min(vw*.27,(z-a)/2-10);if(R>14)put(disc(n,mid,(a+z)/2,R),0,.75);else for(let i=0;i<n;i++)t[i]=[r()*vw,r()*vh,5,0,.12]}else put(fill(n,()=>true,24,Math.max(vh*.45,y0),vw-48,Math.min(vh*.4,y1-Math.max(vh*.45,y0))))}
   if(k==='chapters'){const cs=kids(rec),tot=cs.reduce((a,c)=>a+c.teens,0),area=(vw-20)*(y1-za);
@@ -533,94 +616,196 @@ requestAnimationFrame(frame);
 addEventListener('resize',()=>{if(!$('#story').hidden)go(at)});
 
 /* ---------- editing the story (builder only) ---------- */
-let lastScreen='',esent=null,redraw=0;
-const store={get(k){try{return JSON.parse(localStorage.getItem('wrapped26:'+k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem('wrapped26:'+k):localStorage.setItem('wrapped26:'+k,JSON.stringify(v))}catch{}}};
+let lastScreen='',esent=null,redraw=0,tried=false,kept=true,sending=false;
+const store={get(k){try{return JSON.parse(localStorage.getItem('wrapped26:'+k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem('wrapped26:'+k):localStorage.setItem('wrapped26:'+k,JSON.stringify(v));return true}catch{return false}}};
 const FIELDS={cover:['teens','cover.h','cover.p'],guess:['visits','guess.h'],types:['types.h','clubs','types.clubs','latte','types.latte','shabbat','types.shabbat'],months:['months.h','months.p'],chapters:['chapters.h'],shouts:['shouts.h'],new:['fresh','new.h'],back:['repeat','back.h','back.p'],room:['bigN','room.h','room.name'],wide:['wide.h','wide.p'],end:['end.h']};
-const same=(a,b)=>{const f=e=>JSON.stringify([e.n,e.t].map(o=>Object.entries(o||{}).sort()));return f(a)===f(b)};
-const canEdit=()=>!pub&&!!EDITS_URL;
-function field(id){
-  const key=keyOf(rec),ours=OURS.get(key),d=drafts[key]||live[key]||NONE;
-  if(NUMBERS[id]){const base=id==='repeat'?Math.round(ours.repeat*100):ours[id],v=d.n[id];return `<label>${esc(NUMBERS[id])}<input class="n ${v!=null?'mine':''}" inputmode="numeric" data-n="${id}" maxlength="9" value="${v!=null?esc(v):''}" placeholder="${base?fmt(base):'None yet'}"></label>`}
+const same=(a,b)=>{const s=o=>Object.entries(o||{}).sort((x,y)=>x[0]<y[0]?-1:1),f=e=>JSON.stringify([s(e.n),s(e.t),s(e.p).map(([k,v])=>[k,v.id||v.data,v.at]),(e.c||[]).map(s),s(e.m)]);return f(a)===f(b)};
+const canEdit=()=>!pub&&!!EDITS_URL,key=()=>keyOf(rec),current=()=>drafts[key()]||live[key()]||NONE,isOwn=k=>OWN_SCREENS.includes(k);
+const checked=()=>checkEdits(OURS.get(key()),current());
+// Every change goes through here: copy what is live into a draft, change it, keep it in this browser.
+function edit(change){
+  const k=key(),l=live[k]||NONE,d=drafts[k]||(drafts[k]=JSON.parse(JSON.stringify({v:l.v,n:l.n,t:l.t,p:l.p||{},c:l.c||[],m:l.m||{}})));
+  d.p=d.p||{};d.c=d.c||[];d.m=d.m||{};change(d);
+  if(rec.kind!=='custom'&&same(d,l))delete drafts[k];
+  kept=store.set('draft:'+k,drafts[k]||null);if(!sending)$('#esay').textContent='';
+}
+const must='<i class="must">Required</i>',maybe='<i class="maybe">Optional</i>';
+function field(id,tag=''){
+  const d=current(),ours=OURS.get(key());
+  if(NUMBERS[id]){const base=id==='repeat'?Math.round(ours.repeat*100):ours[id],v=d.n[id];return `<label><span>${esc(NUMBERS[id])}${tag}</span><input class="n ${v!=null?'mine':''}" inputmode="numeric" data-n="${id}" maxlength="9" value="${v!=null?esc(v):''}" placeholder="${base?fmt(base):'None yet'}"></label>`}
   const v=d.t[id]||'',base=id==='room.name'?ours.bigName||'What was it called?':said[id]||'What it counts';
-  return `<label>${esc(TEXTS[id][0])}<textarea class="${v?'mine':''}" data-t="${id}" rows="${TEXTS[id][1]>80?3:2}" maxlength="${TEXTS[id][1]}" placeholder="${esc(base)}">${esc(v)}</textarea></label>`}
+  return `<label><span>${esc(TEXTS[id][0])}${tag}</span><textarea class="${v?'mine':''}" data-t="${id}" rows="${TEXTS[id][1]>80?3:2}" maxlength="${TEXTS[id][1]}" placeholder="${esc(base)}">${esc(v)}</textarea></label>`}
+function photoField(k){const p=(current().p||{})[k];
+  return `<div class="shot"><b>Photo ${maybe}</b><div><label class="photo ${p?'on':''}">${p?'Change photo':'Add photo'}<input type="file" accept="image/*" data-photo="${k}" aria-label="Photo for this screen"></label>${p?`<button type="button" class="unphoto" data-drop="${k}">Remove photo</button>`:''}</div>${p?`<label>Move photo<input type="range" min="0" max="100" step="5" value="${p.at}" data-at="${k}"></label>`:''}<p class="bad" id="pbad" role="alert" hidden></p></div>`}
+function ownFields(k){const c=(current().c||[]).find(c=>c.id===k)||{},box=(f,hint,tag)=>`<label><span>${OWN_TEXT[f][0]}${tag}</span><textarea data-c="${f}" rows="${f==='p'?3:f==='h'?2:1}" maxlength="${OWN_TEXT[f][1]}" placeholder="${hint}">${esc(c[f]||'')}</textarea></label>`;
+  return box('big','e.g. 40+',maybe)+box('h','e.g. Our first Shabbaton in the mountains',must)+box('p','Say a little more',maybe)
+    +`<label><span>Show it after</span><select data-after>${scenes.filter(s=>SCREENS[s.k]).map(s=>`<option value="${s.k}" ${s.k===c.after?'selected':''}>${SCREENS[s.k]}</option>`).join('')}</select></label>`+photoField(k)+'<button type="button" class="reset" data-remove>Remove this screen</button>'}
+function customCover(){const m=current().m||{};
+  return `<label><span>Name${must}</span><input data-m="name" maxlength="40" value="${esc(m.name||'')}" placeholder="e.g. Latte &amp; Learn"></label><label><span>Logo</span><select data-m="brand"><option value="ncsy">NCSY</option><option value="jsu" ${m.brand==='jsu'?'selected':''}>JSU</option></select></label>`
+    +field('teens',must)+field('cover.h')+field('cover.p')+photoField('cover')
+    +`<details open><summary>More numbers</summary><p class="hint">All optional. The ones you fill in add screens to the story. You need two of clubs, Latte &amp; Learns and Shabbat to get the event types screen.</p><div class="more">${['visits','events','fresh','repeat','clubs','latte','shabbat','bigN'].map(f=>field(f)).join('')}<div class="wide">${field('room.name')}</div></div></details>`}
 function editor(k){
   if(!canEdit()||$('#story').hidden)return;
-  $('#etitle').textContent=`Edit this screen (${at+1} of ${scenes.length})`;
-  const screen=keyOf(rec)+k;if(screen===lastScreen)return;lastScreen=screen;
-  const has=x=>scenes.some(s=>s.k===x);
-  $('#efields').innerHTML=(FIELDS[k]||[]).map(field).join('')+(k==='cover'&&!has('room')?`<details><summary>Add a screen for your biggest event</summary>${field('bigN')+field('room.name')}</details>`:'');
+  $('#etitle').textContent=`${isOwn(k)?'Your own screen':'Edit this screen'} (${at+1} of ${scenes.length})`;
+  const screen=key()+k;if(screen===lastScreen)return;lastScreen=screen;
+  $('#ehint').textContent=isOwn(k)?'This screen is all yours.':rec.kind==='custom'?'Leave our wording or write your own.':'Leave a box empty to keep ours.';
+  const has=x=>scenes.some(s=>s.k===x),custom=rec.kind==='custom';
+  $('#efields').innerHTML=isOwn(k)?ownFields(k):custom&&k==='cover'?customCover():(FIELDS[k]||[]).map(f=>field(f)).join('')+(PHOTO_SCREENS.includes(k)?photoField(k):'')
+    +(k==='cover'&&!has('room')?`<details ${current().n.bigN||current().t['room.name']?'open':''}><summary>Add a screen for your biggest event</summary>${field('bigN')+field('room.name')}</details>`:'');
   state();
 }
-function state(){
-  const key=keyOf(rec),d=drafts[key],l=live[key]||NONE,ok=d?checkEdits(OURS.get(key),d):{errors:[],edits:l},e=ok.errors.length?d:ok.edits,dirty=!!d&&!same(e,l),sent=store.get('sent:'+key),mine=sent&&d&&same(sent.edits,e);
-  $('#ebad').hidden=!ok.errors.length;$('#ebad').textContent=ok.errors[0]||'';
-  $('#ereset').hidden=!dirty;$('#ego').disabled=!dirty||!!ok.errors.length||(mine&&sent.status==='pending');
-  const who=rec.kind==='national'?'The national story':rec.name+"'s story";
-  const old=dirty&&d.v!==l.v;
-  $('#estate').innerHTML=mine&&sent.status==='pending'?'<b>Waiting for approval.</b> The link still shows the current version. Check back here to see when it goes live.'
-    :dirty&&mine&&sent.status==='rejected'?'<b>Your last edits were not published.</b> '+(sent.reply?esc(sent.reply):'You can change them and send again.')
-    :dirty?`<b>Only you can see these edits.</b> They're kept in this browser. Send them for approval to update the story for everyone.${old?' A newer version has gone live since you started. <button class="reset" id="efresh">Start again from the live version</button>':''}`
-    :sent&&sent.status==='approved'&&l.v?`<b>Your edits are live.</b> ${sent.reply?esc(sent.reply):''}`
-    :l.v&&(Object.keys(l.n).length||Object.keys(l.t).length)?`<b>${esc(who)} has staff edits.</b> This is the version everyone sees now.`:`<b>${esc(who)} uses our numbers and wording.</b> Change anything you like, then send it for approval.`;
-  const f=$('#efresh');if(f)f.onclick=clearEdits;
+// What still has to be filled in or fixed. Shown before anyone presses Send, and each line jumps to its box.
+function todo(){
+  const list=checked().errors.map(e=>({text:e.text,screen:e.screen,at:e.field}));
+  if(newPhotos().length&&!$('#eperm').checked)list.push({text:'Confirm you have permission to share the people in your photos.',at:'#eperm'});
+  if(!$('#ename').value.trim())list.push({text:'Add your name.',at:'#ename'});
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('#eemail').value.trim()))list.push({text:$('#eemail').value.trim()?'Check your email address.':'Add your email.',at:'#eemail'});
+  return list;
 }
-function refresh(){const k=scenes[at].k,g=rec.guess;put(keyOf(rec));buildScenes();if(g!=null&&k==='guess')rec.guess=Math.min(g,rec.cap);rec.t=rec.t||{};
-  const i=scenes.findIndex(s=>s.k===k);go(i<0?Math.min(at,scenes.length-1):i);const all=statList();tiles=tiles.map(t=>{const s=all.find(s=>s.id===t.id);return s?{...t,value:s.value}:t});rows();poster()}
-function clearEdits(){const key=keyOf(rec);delete drafts[key];store.set('draft:'+key,null);lastScreen='';refresh();$('#esay').textContent='Your edits were cleared.'}
+const newPhotos=()=>{const old=Object.values((live[key()]||NONE).p||{}).map(p=>p.id);return Object.values(current().p||{}).filter(p=>!p.id||!old.includes(p.id))};
+const boxFor=f=>f[0]==='#'?$(f):f==='photo'?$('#efields [data-photo]'):$(`#efields [data-${f.split(':')[0]}="${f.slice(f.indexOf(':')+1)}"]`);
+function jump(x){
+  if(x.screen){const i=scenes.findIndex(s=>s.k===x.screen);go(i<0?0:i)}
+  const b=x.at&&boxFor(x.at);if(!b)return;const d=b.closest('details');if(d)d.open=true;b.focus();b.scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});
+}
+function state(){
+  const k=key(),d=drafts[k],l=live[k]||NONE,ok=checked(),wrong=ok.errors.some(x=>!x.missing),e=wrong?d:ok.edits,custom=rec.kind==='custom',dirty=!!d&&(wrong||!same(e,l)||custom&&!l.v),sent=store.get('sent:'+k),mine=sent&&d&&same(sent.edits,e),waiting=mine&&sent.status==='pending';
+  // Grey button: something is still needed and the list says what. Solid button: it will send.
+  const list=dirty&&!waiting?todo():[],idle=!dirty&&!waiting;
+  $('#etodo').hidden=!list.length&&!idle;$('#etodo').classList.toggle('calm',idle);$('#etodo b').textContent=idle?'Nothing to send yet':'Still needed before you can send';
+  $('#etodo ul').innerHTML=idle?'<li>Change a number, some words or a photo first.</li>':list.map((x,i)=>`<li><button type="button" data-go="${i}">${esc(x.text)}</button></li>`).join('');
+  $('#editor').querySelectorAll('[aria-invalid]').forEach(b=>b.removeAttribute('aria-invalid'));
+  list.forEach(x=>{const b=x.at&&(!x.screen||x.screen===scenes[at].k||!scenes.some(s=>s.k===x.screen))&&boxFor(x.at);if(b&&(tried||x.screen))b.setAttribute('aria-invalid','true')});
+  $('#ereset').hidden=!dirty;$('#ereset').textContent=custom&&!l.v?'Delete this draft':'Clear my edits';$('#ego').setAttribute('aria-disabled',!dirty||waiting||sending||!!list.length);
+  $('#epermbox').hidden=!dirty||waiting||!newPhotos().length;
+  $('#eadd').hidden=scenes[at].k==='end'||(current().c||[]).length>=OWN_SCREENS.length;
+  const who=rec.kind==='national'?'The national story':rec.name+"'s story",old=dirty&&d.v!==l.v;
+  $('#estate').innerHTML=waiting?'<b>Waiting for approval.</b> '+(custom&&!l.v?'The link will work once it goes live.':'The link still shows the current version.')+' Check back here to see when it goes live.'
+    :dirty&&mine&&sent.status==='rejected'?'<b>Your last edits were not published.</b> '+(sent.reply?esc(sent.reply):'You can change them and send again.')
+    :dirty?(custom&&!l.v?'<b>This Wrapped is a draft.</b> Only you can see it, and it\'s kept in this browser. Send it for approval to make its link work.':'<b>Only you can see these edits.</b> They\'re kept in this browser. Send them for approval to update the story for everyone.')+(kept?'':' <b>This browser has no room to keep your photos, so send before you close or reload the page.</b>')+(old?' A newer version has gone live since you started. <button type="button" class="reset" id="efresh">Start again from the live version</button>':'')
+    :sent&&sent.status==='approved'&&l.v?`<b>Your edits are live.</b> ${sent.reply?esc(sent.reply):''}`
+    :custom?'<b>This Wrapped is live.</b> Change anything you like, then send it for approval.'
+    :l.v&&!same(l,NONE)?`<b>${esc(who)} has staff edits.</b> This is the version everyone sees now.`:`<b>${esc(who)} uses our numbers and wording.</b> Change anything you like, then send it for approval.`;
+  const f=$('#efresh');if(f)f.onclick=clearEdits;
+  if(custom)$('#ssay').textContent=l.v?'Anyone with this link can play it. No login needed.':'This link starts working once your Wrapped is approved.';
+}
+function refresh(){const k=scenes[at].k,g=rec.guess;put(key());buildScenes();if(g!=null&&k==='guess')rec.guess=Math.min(g,rec.cap);
+  if(rec.kind==='custom')titles();
+  const i=scenes.findIndex(s=>s.k===k);go(i<0?Math.min(at,scenes.length-1):i);const all=statList();tiles=tiles.map(t=>{const s=all.find(s=>s.id===t.id);return s?{...t,value:s.value}:t});
+  if(rec.kind==='custom'&&tiles.every(t=>!changed(t))){tiles=all.slice(0,6);while(tiles.length<6)tiles.push(blank());look=rec.brand==='jsu'?'blue':look;looks()}
+  rows();poster()}
+const later=(ms=350)=>{const k=key();clearTimeout(redraw);redraw=setTimeout(()=>{if(key()===k&&!checked().errors.some(x=>!x.missing))refresh()},ms)};
+function clearEdits(){const k=key();delete drafts[k];store.set('draft:'+k,null);lastScreen='';tried=false;
+  if(rec.kind==='custom'&&!live[k]){DATA.splice(DATA.indexOf(rec),1);OURS.delete(k);load('national:national');return}
+  refresh();$('#esay').textContent='Your edits were cleared.'}
+// Asks twice, because this also removes photos.
+$('#ereset').onclick=e=>{const b=e.target;if(b.dataset.sure){delete b.dataset.sure;clearEdits();return}b.dataset.sure=1;b.textContent='Press again to clear everything';setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;state()}},4000)};
 $('#efields').addEventListener('input',e=>{
-  const {n,t}=e.target.dataset,key=keyOf(rec),l=live[key]||NONE,d=drafts[key]||(drafts[key]={v:l.v,n:{...l.n},t:{...l.t}}),v=e.target.value.trim();
-  if(n){const x=v.replace(/[,%\s]/g,'');if(!x)delete d.n[n];else d.n[n]=/^\d+$/.test(x)?+x:v}
-  if(t){if(v)d.t[t]=e.target.value;else delete d.t[t]}
-  e.target.classList.toggle('mine',!!v);
-  if(same(d,l))delete drafts[key];
-  store.set('draft:'+key,drafts[key]||null);$('#esay').textContent='';state();
-  clearTimeout(redraw);redraw=setTimeout(()=>{if(keyOf(rec)===key&&!checkEdits(OURS.get(key),drafts[key]||l).errors.length)refresh()},350);
+  const {n,t,c,m,at:pos}=e.target.dataset,v=e.target.value.trim(),k=scenes[at].k;if(e.target.type==='file'||e.target.tagName==='SELECT')return;
+  edit(d=>{
+    if(n){const x=v.replace(/[,%\s]/g,'');if(!x)delete d.n[n];else d.n[n]=/^\d+$/.test(x)?+x:v}
+    if(t){if(v)d.t[t]=e.target.value;else delete d.t[t]}
+    if(m)d.m[m]=e.target.value;
+    if(c){const s=d.c.find(s=>s.id===k);if(s){if(v)s[c]=e.target.value;else delete s[c]}}
+    if(pos&&d.p[pos])d.p[pos].at=+v;
+  });
+  if(n||t)e.target.classList.toggle('mine',!!v);
+  state();if(pos){put(key());picture(k)}else later();
 });
-$('#ereset').onclick=clearEdits;
+$('#efields').addEventListener('change',async e=>{
+  const x=e.target,k=scenes[at].k;
+  if(x.dataset.m){edit(d=>{d.m[x.dataset.m]=x.value});state();later(0)}
+  if('after' in x.dataset){edit(d=>{d.c.find(s=>s.id===k).after=x.value});later(0)}
+  if(x.type==='file'&&x.files[0]){const story=key(),slot=x.dataset.photo;let data;
+    try{data=await shrink(x.files[0])}catch{const b=$('#pbad');if(b){b.hidden=false;b.textContent="That photo didn't work. Try a JPG or PNG."}return}
+    if(key()!==story)return;edit(d=>{d.p[slot]={data,at:50}});lastScreen='';refresh()}
+});
+$('#efields').addEventListener('click',e=>{
+  const drop=e.target.closest('[data-drop]'),gone=e.target.closest('[data-remove]'),k=scenes[at].k;
+  if(drop){edit(d=>{delete d.p[drop.dataset.drop]});lastScreen='';refresh();const b=$('#efields [data-photo]');if(b)b.focus()}
+  if(gone){edit(d=>{d.c=d.c.filter(s=>s.id!==k);delete d.p[k]});at=Math.max(0,at-1);const back=scenes[at].k;lastScreen='';put(key());buildScenes();go(Math.max(0,scenes.findIndex(s=>s.k===back)))}
+});
+$('#eadd').onclick=()=>{const k=scenes[at].k;let id;
+  edit(d=>{id=OWN_SCREENS.find(x=>!d.c.some(s=>s.id===x));const from=d.c.find(s=>s.id===k);d.c.push({id,after:from?from.after:k})});
+  put(key());buildScenes();go(scenes.findIndex(s=>s.k===id));const b=$('#efields [data-c=h]');if(b)b.focus()};
+$('#etodo').onclick=e=>{const b=e.target.closest('[data-go]');if(b)jump(todo()[b.dataset.go])};
+$('#esend').addEventListener('input',e=>{if(e.target.id==='ename'||e.target.id==='eemail')store.set('by',{name:$('#ename').value,email:$('#eemail').value});if(e.target.id!=='enote')state()});
+// Redrawing makes photos small and drops hidden details such as where they were taken.
+async function shrink(file){
+  const im=await createImageBitmap(file),c=document.createElement('canvas'),x=c.getContext('2d');
+  for(let side=1400,q=.82;;side*=.85,q=Math.max(.6,q-.06)){
+    const s=Math.min(1,side/Math.max(im.width,im.height));c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));
+    x.fillStyle='#120c38';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+    const u=c.toDataURL('image/jpeg',q);if(u.length<400000)return u}
+}
 $('#esend').onsubmit=async e=>{
-  e.preventDefault();const key=keyOf(rec),d=drafts[key];if(!d||$('#ego').disabled)return;
-  const edits=checkEdits(OURS.get(key),d).edits,by={name:$('#ename').value,email:$('#eemail').value};
-  $('#ego').disabled=true;$('#esay').textContent='Sending…';let out={};
-  try{const r=await fetch(EDITS_URL+'/submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({story:key,base:d.v,edits,...by,note:$('#enote').value,website:$('#ewebsite').value})});out=await r.json()}catch{out={error:"We couldn't send that. Check your connection and try again. Your edits are still here."}}
-  if(out.id){store.set('sent:'+key,{id:out.id,edits,status:'pending'});store.set('by',by);track('edit_submit')}
-  if(keyOf(rec)===key){$('#esay').textContent=out.id?'Sent. You can close this page.':out.error||'Something went wrong. Try again.';if(out.id)$('#enote').value='';state()}
+  e.preventDefault();const k=key(),d=drafts[k],say=t=>{if(key()===k)$('#esay').textContent=t};if(sending||$('#ego').getAttribute('aria-disabled')==='true'&&!todo().length)return;if(!d){say('Change something in the story first.');return}
+  const left=todo();if(left.length){tried=true;state();say(left.length===1?'One thing is still needed.':`${left.length} things are still needed.`);jump(left[0]);return}
+  sending=true;$('#ego').setAttribute('aria-disabled',true);let out={};const by={name:$('#ename').value.trim(),email:$('#eemail').value.trim()};
+  const note=$('#enote').value,permission=$('#eperm').checked;
+  const call=async(path,opt)=>{try{return await(await fetch(EDITS_URL+path,{method:'POST',...opt})).json()}catch{return {error:"We couldn't send that. Check your connection and try again. Your edits are still here."}}};
+  // Photos go first. Each one that arrives is remembered, so trying again does not send it twice.
+  const todoPhotos=Object.values(d.p||{}).filter(p=>p.data);let i=0;
+  for(const p of todoPhotos){say(`Sending photo ${++i} of ${todoPhotos.length}…`);const data=p.data;out=await call('/photo',{headers:{'content-type':'image/jpeg'},body:await(await fetch(data)).blob()});if(!out.id)break;if(p.data===data){p.id=out.id;delete p.data}}
+  if(!todoPhotos.length||out.id){say('Sending…');const edits=checkEdits(OURS.get(k),d).edits;
+    out=await call('/submit',{headers:{'content-type':'application/json'},body:JSON.stringify({story:k,base:d.v,edits,...by,permission,note,website:$('#ewebsite').value})});
+    if(out.id){store.set('sent:'+k,{id:out.id,edits,status:'pending'});store.set('by',by);track('edit_submit')}}
+  if(/expired/.test(out.error||'')){for(const s in d.p)if(!Object.values((live[k]||NONE).p||{}).some(q=>q.id===d.p[s].id))delete d.p[s]}
+  sending=false;store.set('draft:'+k,drafts[k]||null);
+  if(key()===k){tried=false;lastScreen='';refresh();if(out.id){$('#enote').value='';$('#eperm').checked=false}state();say(out.id?'Sent. You can close this page.':out.error||'Something went wrong. Try again.')}
 };
 // Has the approver answered yet?
 async function checkSent(){
-  const key=keyOf(rec),sent=store.get('sent:'+key);if(!canEdit()||esent===key||!sent||sent.status!=='pending')return;esent=key;
+  const k=key(),sent=store.get('sent:'+k);if(!canEdit()||esent===k||!sent||sent.status!=='pending')return;esent=k;
   try{const r=await(await fetch(EDITS_URL+'/status/'+sent.id)).json();if(!r.status||r.status==='pending')return;
-    store.set('sent:'+key,{...sent,...r});
-    if(r.status==='approved'){live=await getLive()||live;const d=drafts[key],e=d&&checkEdits(OURS.get(key),d).edits;if(d&&same(e,sent.edits)&&same(e,live[key]||NONE)){delete drafts[key];store.set('draft:'+key,null)}}
-    if(keyOf(rec)===key){lastScreen='';refresh()}}catch{}
+    store.set('sent:'+k,{...sent,...r});
+    if(r.status==='approved'){live=await getLive()||live;const d=drafts[k],e=d&&checkEdits(OURS.get(k),d).edits;if(d&&same(e,sent.edits)&&same(e,live[k]||NONE)){delete drafts[k];store.set('draft:'+k,null)}}
+    if(key()===k){lastScreen='';refresh()}}catch{}
 }
-async function getLive(){
-  try{const r=await fetch(EDITS_URL+'/edits',{signal:AbortSignal.timeout(2500),cache:pub?'default':'no-store'});if(!r.ok)return null;const all=await r.json(),out={};
-    for(const k in all)if(OURS.has(k)){const c=checkEdits(OURS.get(k),all[k]);if(!c.errors.length)out[k]={v:all[k].v,...c.edits}}return out}catch{return null}
+async function getLive(fresh=!pub){
+  try{const r=await fetch(EDITS_URL+'/edits',{signal:AbortSignal.timeout(2500),cache:fresh?'no-store':'default'});if(!r.ok)return null;const all=await r.json(),out={};
+    for(const k in all){if(isCustom(k))ensure(k);if(OURS.has(k)){const c=checkEdits(OURS.get(k),all[k]);if(!c.errors.length)out[k]={v:all[k].v,...c.edits}}}return out}catch{return null}
 }
 
+/* ---------- custom Wrappeds: a program, an event, anything ---------- */
+function openCustom(){const mine=DATA.filter(r=>r.kind==='custom');trail=[];
+  if(mine.length){load(keyOf(mine[mine.length-1]));mode(view);return}
+  picker('custom');$('#maker').hidden=$('#story').hidden=true;$('#none').hidden=false;$('#newname').focus()}
+$('#newform').onsubmit=e=>{e.preventDefault();const name=$('#newname').value.trim();if(!name){$('#newname').focus();return}
+  const slug=(name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,36)||'wrapped')+'-'+Math.random().toString(36).slice(2,6).padEnd(4,'x'),k='custom:'+slug;
+  ensure(k);drafts[k]={v:0,n:{},t:{},p:{},c:[],m:{name}};store.set('draft:'+k,drafts[k]);$('#newname').value='';trail=[];load(k);mode('story');const b=$('#efields [data-n=teens]');if(b)b.focus()};
+
 /* ---------- modes ---------- */
-function mode(m){$('#maker').hidden=m!=='image';$('#story').hidden=m==='image';$('#m-image').setAttribute('aria-pressed',m==='image');$('#m-story').setAttribute('aria-pressed',m!=='image');if(m!=='image'){P=[];lastScreen='';go(0);checkSent()}else poster()}
+let view='image';
+function mode(m){view=m;$('#none').hidden=true;$('#maker').hidden=m!=='image';$('#story').hidden=m==='image';$('#m-image').setAttribute('aria-pressed',m==='image');$('#m-story').setAttribute('aria-pressed',m!=='image');if(m!=='image'){P=[];lastScreen='';go(0);checkSent()}else poster()}
 $('#m-image').onclick=()=>mode('image');$('#m-story').onclick=()=>mode('story');
+$('#k-custom').onclick=()=>{if(rec.kind!=='custom'||!$('#none').hidden)openCustom()};
 $('#who').onchange=e=>{trail=[];load(e.target.value)};
-$('#k-national').onclick=()=>{trail=[];load('national:national')};
-$('#k-region').onclick=()=>{if(rec.kind!=='region'){trail=[];load('region:'+(regions.find(r=>r.name===rec.region)||regions[0]).slug)}};
-$('#k-chapter').onclick=()=>{if(rec.kind!=='chapter'){trail=[];load('chapter:'+((rec.kind==='region'&&kids(rec)[0])||chapters[0]).slug)}};
+$('#k-national').onclick=()=>{trail=[];load('national:national');mode(view)};
+$('#k-region').onclick=()=>{if(rec.kind!=='region'||!$('#none').hidden){trail=[];load('region:'+(regions.find(r=>r.name===rec.region)||regions[0]).slug);mode(view)}};
+$('#k-chapter').onclick=()=>{if(rec.kind!=='chapter'||!$('#none').hidden){trail=[];load('chapter:'+((rec.kind==='region'&&kids(rec)[0])||chapters[0]).slug);mode(view)}};
 $('#kids').onclick=e=>{const b=e.target.closest('button');if(b){trail=[];load(b.dataset.c);scrollTo(0,0)}};
 const known=m=>m&&DATA.some(r=>r.kind===m[1]&&r.slug===m[2])?m:null;
 // The national story is the front door. #builder opens the image maker, #builder=chapter:slug opens it on one chapter.
-const building=/^#builder\b/.test(location.hash),pick=known(location.hash.match(/^#(?:play|builder)=(chapter|region):([\w-]+)/)),pub=!building;
+const building=/^#builder\b/.test(location.hash),asked=location.hash.match(/^#(?:play|builder)=(chapter|region|custom):([\w-]+)/),pub=!building;
 if(pub)document.body.classList.add('public');
 async function start(){
 // Approved edits first. If the service is slow or down, the story plays with our own numbers.
 if(EDITS_URL){
   live=await getLive()||{};
+  // a custom link may have been approved a moment ago, so ask once more before saying it isn't ready
+  if(pub&&asked&&asked[1]==='custom'&&!known(asked))live=await getLive(true)||live;
   const draft=location.hash.match(/&draft=([0-9a-f-]{36})$/);
-  if(draft)try{const d=await(await fetch(EDITS_URL+'/draft/'+draft[1])).json();if(OURS.has(d.story))live[d.story]={v:0,n:d.n,t:d.t}}catch{}
+  if(draft)try{const d=await(await fetch(EDITS_URL+'/draft/'+draft[1])).json();if(isCustom(d.story))ensure(d.story);if(OURS.has(d.story)){const {story,...e}=d;live[story]={v:0,...e}}}catch{}
   if(!pub){for(const k of OURS.keys()){const d=store.get('draft:'+k);if(d&&d.n&&d.t)drafts[k]=d}
+    try{for(const s of Object.keys(localStorage)){const k=s.replace('wrapped26:draft:','');if(isCustom(k)&&!drafts[k]){const d=store.get('draft:'+k);if(d&&d.n&&d.t){ensure(k);drafts[k]=d}}}}catch{}
+    $('#k-custom').hidden=false;
     $('#editor').hidden=false;$('#studio').classList.add('on');$('#lead2').textContent='To change the interactive story too, open Interactive story and send your edits for approval.';
     const by=store.get('by');if(by){$('#ename').value=by.name||'';$('#eemail').value=by.email||''}}
   for(const k of new Set([...Object.keys(live),...Object.keys(drafts)]))put(k);
 }
+const pick=known(asked);
+if(pub&&!pick&&asked&&asked[1]==='custom'){document.body.insertAdjacentHTML('beforeend','<div class="sorry"><h2>This Wrapped isn\'t ready yet</h2><p>It may still be waiting for approval. Try again a little later.</p></div>');return}
 load(pick?pick[1]+':'+pick[2]:'national:national');
 if(!pub)track('builder_open');mode(pub?'story':'image');
 Promise.all([document.fonts.load('900 40px Archivo'),document.fonts.load('400 40px Archivo'),...Object.values(imgs).concat(Object.values(art)).map(i=>i.decode())]).catch(()=>{}).then(poster);

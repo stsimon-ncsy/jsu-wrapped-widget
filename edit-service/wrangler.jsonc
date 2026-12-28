@@ -9,7 +9,9 @@
   "vars": { "SELF_URL": "https://wrapped-edits.shuttle1986.workers.dev", "STORY_URL": "https://stsimon-ncsy.github.io/jsu-wrapped-widget/wrapped-2026.html" },
   "send_email": [{ "name": "EMAIL" }],
   "d1_databases": [{ "binding": "DB", "database_name": "wrapped-edits", "database_id": "ec0beec3-c6e4-4f41-84db-68e5f5d9bfb3", "migrations_dir": "migrations" }],
+  "kv_namespaces": [{ "binding": "PHOTOS", "id": "47683d3a9ab742eea853d2292d62a2ab" }],
   "ratelimits": [
+    { "name": "PHOTO_LIMIT", "namespace_id": "2603", "simple": { "limit": 14, "period": 60 } },
     { "name": "LIMIT", "namespace_id": "2601", "simple": { "limit": 5, "period": 60 } },
     { "name": "LOGIN_LIMIT", "namespace_id": "2602", "simple": { "limit": 2, "period": 60 } }
   ],

@@ -77,4 +77,39 @@ assert.match(await (await fetch(`${B}/admin`, { headers: { cookie } })).text(), 
 assert.equal((await form(`${B}/admin/s/${d.id}`, { do: "approve", version: v0 + 4 }, { cookie })).status, 303);
 assert.equal((await live())[K].v, v0 + 5);
 await form(`${B}/admin/restore`, { story: K }, { cookie });
+
+// photos: only real, clean, small JPEGs, only with permission, and they show in the review
+const jpeg = (extra = "") => new Uint8Array([0xff, 0xd8, 0xff, 0xe0, ...new TextEncoder().encode(extra), ...new Uint8Array(400)]);
+const photo = async (body) => { const r = await fetch(`${B}/photo`, { method: "POST", headers: { "content-type": "image/jpeg", "cf-connecting-ip": `10.${ip++ % 250}.3.3` }, body }); return [r.status, await r.json()]; };
+assert.equal((await photo("<svg onload=alert(1)>".repeat(9)))[0], 415);
+assert.equal((await photo(jpeg("Exif\0")))[0], 415, "location details refused");
+assert.equal((await photo(new Uint8Array(500000).fill(255)))[0], 413);
+const [ps, { id: pid }] = await photo(jpeg()); assert.equal(ps, 201);
+const got = await fetch(`${B}/photo/${pid}`); assert.equal(got.headers.get("content-type"), "image/jpeg"); assert.equal((await got.arrayBuffer()).byteLength, 404);
+assert.equal((await fetch(`${B}/photo/${crypto.randomUUID()}`)).status, 404);
+const withPhoto = { n: {}, t: {}, p: { cover: { id: pid, at: 20 } } };
+assert.match((await post({ story: K, ...by, edits: withPhoto }))[1].error, /permission/);
+assert.match((await post({ story: K, ...by, permission: true, edits: { ...withPhoto, p: { cover: { id: crypto.randomUUID(), at: 20 } } } }))[1].error, /expired/);
+assert.equal((await post({ story: K, ...by, permission: true, edits: { ...withPhoto, p: { cover: { data: "data:image/jpeg;base64,AAAA" } } } }))[0], 400);
+assert.equal((await post({ story: K, ...by, permission: true, edits: { ...withPhoto, p: { months: { id: pid } } } }))[0], 400, "only some screens take photos");
+const e = await send(K, withPhoto, { permission: true }); html = await (await fetch(e.link)).text();
+assert(html.includes(`/photo/${pid}`) && /confirmed they have permission/.test(html));
+await form(e.link, { do: "approve", version: await version(e.link) }); assert.equal((await live())[K].p.cover.id, pid);
+await form(`${B}/admin/restore`, { story: K }, { cookie });
+
+// own screens
+assert.match((await post({ story: K, ...by, edits: { c: [{ id: "c1", big: "40+" }] } }))[1].error, /headline/);
+assert.equal((await post({ story: K, ...by, edits: { c: [{ id: "c9", h: "Hi" }] } }))[0], 400);
+const own = await send(K, { n: {}, t: {}, c: [{ id: "c1", h: "Ski <i>trip</i>", after: "nowhere" }] }); html = await (await fetch(own.link)).text();
+assert(!html.includes("<i>trip") && html.includes("Own screen 1")); await form(own.link, { do: "reject", version: 0 });
+
+// a custom Wrapped: unfinished is refused, then it goes live, then it can be taken down
+const C = `custom:smoke-${Date.now().toString(36)}`;
+assert.match((await post({ story: C, ...by, edits: { n: { teens: 40 } } }))[1].error, /name/);
+assert.match((await post({ story: C, ...by, edits: { m: { name: "Ski Trip" } } }))[1].error, /teens/);
+assert.equal((await post({ story: "custom:../x", ...by, edits: { n: { teens: 40 }, m: { name: "x" } } }))[0], 400);
+const w = await send(C, { n: { teens: 40 }, t: {}, m: { name: "Ski Trip" } }); assert.match(await lastMail(), /new Wrapped: Ski Trip/); assert(!(await live())[C]);
+await form(w.link, { do: "approve", version: await version(w.link) }); assert.equal((await live())[C].m.name, "Ski Trip");
+assert.match(await (await fetch(`${B}/admin`, { headers: { cookie } })).text(), /Take it down/);
+await form(`${B}/admin/restore`, { story: C }, { cookie }); assert(!(await live())[C]);
 console.log("save service ok");
