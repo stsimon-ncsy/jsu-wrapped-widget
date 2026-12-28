@@ -64,6 +64,22 @@ validator rejects teen ID/contact fields and obvious email or phone values
 before the package is published, and the runtime strips those keys from
 teen-mode event extras before pushing to `dataLayer`.
 
+## Wrapped 2026 Events
+
+The 2026 story and builder run in an iframe, so `wrapped-2026.html` posts its events to the page and
+`jsu-wrapped.js` pushes them to `dataLayer`. They use the same `jsu_wrapped_` prefix, so the same GTM
+trigger and tag pick them up. Every event sends exactly the five fields the live GTM tag forwards:
+
+- `wrapped_mode`: `national`, `region`, `chapter`, or `builder` (staff)
+- `year_label`: `2026`
+- `chapter_name`, `region_name`, `card_type`: `(none)` when they do not apply, because GTM keeps the last
+  value of any field left out
+
+Story events: `story_view`, `card_view`, `guess`, `explore` (opened a region or chapter from the map),
+`story_complete`, `share_click`. Builder events: `builder_open`, `download_click`, `link_copy`,
+`caption_copy`, `stats_copy`. `story_view` and `story_complete` count once per story per page load.
+Numbers and wording that staff type in are never sent. Add `analytics=0` to the page address to test without tracking.
+
 ## GTM Configuration
 
 1. Install the GTM container on the host site.

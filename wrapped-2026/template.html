@@ -171,6 +171,22 @@ let rec, look, tiles, photos={}, scenes=[], at=0;
 const art={}; for(const k in ART){art[k]=new Image();art[k].src=ART[k]}
 const imgs={}; for(const k in LOGOS){imgs[k]=new Image();imgs[k].src=LOGOS[k]}
 
+/* ---------- analytics ---------- */
+// The ncsy.org page passes these on to Tag Manager. Never send what staff type in.
+// Every field is always sent, because Tag Manager keeps the last value of any field left out.
+const tracked=new Set();let lastCard='';
+function track(name,card){
+  if(window===parent)return;
+  parent.postMessage({jsuWrapped:{event:'jsu_wrapped_'+name,wrapped_mode:pub?rec.kind:'builder',year_label:YEAR,
+    chapter_name:rec.kind==='chapter'?rec.name:'(none)',region_name:rec.kind==='chapter'?rec.region:rec.kind==='region'?rec.name:'(none)',card_type:card||'(none)'}},'*');
+}
+function trackOnce(name,card){const k=name+rec.kind+rec.slug;if(!tracked.has(k)){tracked.add(k);track(name,card)}}
+// go() also runs on resize and after a guess, so only a real change of screen counts.
+function trackCard(card){
+  const k=rec.kind+rec.slug+card;if($('#story').hidden||k===lastCard)return;lastCard=k;
+  trackOnce('story_view',card);track('card_view',card);if(card==='end')trackOnce('story_complete',card);
+}
+
 /* ---------- picker ---------- */
 const regions=DATA.filter(r=>r.kind==='region'), chapters=DATA.filter(r=>r.kind==='chapter'), national=DATA.find(r=>r.kind==='national');
 chapters.sort((a,b)=>a.name.localeCompare(b.name));regions.sort((a,b)=>a.name.localeCompare(b.name));
@@ -279,11 +295,11 @@ const blob=()=>new Promise(r=>$('#poster').toBlob(r,'image/png'));
 const caption=()=>{const t=tiles.find(t=>t.id==='teens'),n=t?shown(t):fmt(rec.teens);return `${rec.name}, wrapped. ${rec.kind==='national'?`${n} teens, one bright year.`:`Every light is one of our ${n} teens.`} Play it here: ${link()}`};
 async function save(){const u=URL.createObjectURL(await blob()),a=document.createElement('a');a.href=u;a.download=rec.slug+'-wrapped.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);say('Image downloaded. Copy the caption next so people can open the story.')}
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);say(ok)}catch{prompt('Copy this:',t)}}
-$('#dl').onclick=save;
+$('#dl').onclick=()=>{track('download_click');save()};
 $('#slink').onclick=e=>e.target.select();
-$('#scopy').onclick=async()=>{const i=$('#slink');i.select();let ok=true;try{await navigator.clipboard.writeText(i.value)}catch{ok=document.execCommand('copy')}$('#ssay').textContent=ok?'Link copied. Paste it anywhere.':'Link selected. Press Ctrl+C to copy it.'};
-$('#cap').onclick=()=>copy(caption(),'Caption copied. Paste it under your status image.');
-$('#stats').onclick=()=>copy(`${rec.name}, ${YEAR} (January 1 to December 27)\n`+tiles.map(t=>`${shown(t)} ${t.label}`).join('\n'),'Stats copied. Paste them into the Canva template.');
+$('#scopy').onclick=async()=>{track('link_copy');const i=$('#slink');i.select();let ok=true;try{await navigator.clipboard.writeText(i.value)}catch{ok=document.execCommand('copy')}$('#ssay').textContent=ok?'Link copied. Paste it anywhere.':'Link selected. Press Ctrl+C to copy it.'};
+$('#cap').onclick=()=>{track('caption_copy');copy(caption(),'Caption copied. Paste it under your status image.')};
+$('#stats').onclick=()=>{track('stats_copy');copy(`${rec.name}, ${YEAR} (January 1 to December 27)\n`+tiles.map(t=>`${shown(t)} ${t.label}`).join('\n'),'Stats copied. Paste them into the Canva template.')};
 
 /* ---------- interactive story ---------- */
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -337,7 +353,7 @@ function go(i){
   if(k==='cover')el.innerHTML=H(`${N}, this is your year in lights`,r.kind==='national'?`${fmt(r.teens)} teens. ${kids(r).length} regions. One light for every ten teens.`:r.kind==='region'&&kids(r).length>1?`${fmt(r.teens)} teens. ${kids(r).length} chapters. One light for every teen.`:`Each one is a real teen. There are ${fmt(r.teens)}.`);
   if(k==='guess'){
     if(r.guess==null){const half=Math.max(r.step,Math.round(r.cap/2/r.step)*r.step);el.innerHTML=H('How many moments of connection this year?')+`<div class="ask fade"><output id="gv">${fmt(half)}</output><input id="gs" type="range" min="${r.step}" max="${r.cap}" step="${r.step}" value="${half}" aria-label="Your guess"><button id="gb">Lock in my guess</button></div>`;
-      $('#gs').oninput=()=>$('#gv').textContent=fmt(+$('#gs').value);$('#gb').onclick=()=>{r.guess=+$('#gs').value;go(at);burst=1}}
+      $('#gs').oninput=()=>$('#gv').textContent=fmt(+$('#gs').value);$('#gb').onclick=()=>{r.guess=+$('#gs').value;track('guess',k);go(at);burst=1}}
     else{const avg=r.visits/r.teens;el.innerHTML=big(fmt(r.visits),guessLine(r.visits,r.guess),`You guessed ${fmt(r.guess)}. ${avg>=1.95?`That's about ${Math.round(avg)} moments for every teen.`:`Across ${fmt(r.events)} events.`}`)}}
   if(k==='months'){const m=r.months.indexOf(Math.max(...r.months));el.innerHTML=H('The lights came on all year',`Each teen appears in the month we first connected in ${YEAR}. ${MONTHS[m]} switched on the most.`)}
   if(k==='types')el.innerHTML=H('What brought us together')+`<div class="shouts types fade">${types(r).map(t=>`<div><b>${fmt(t[0])}</b><span>${esc(t[1])}</span></div>`).join('')}</div>`;
@@ -349,8 +365,8 @@ function go(i){
   if(k==='wide')el.innerHTML=H(`You're one glow in a much bigger sky`,`${fmt(r.wider)} teens ${r.kind==='chapter'?'across '+esc(r.region):'across NCSY and JSU'}. The gold ones are yours.`);
   if(k==='end'){poster();el.innerHTML=`<div class="end fade"><h2>Pass the light on</h2><img alt="Your Wrapped image" src="${$('#poster').toDataURL('image/jpeg',.85)}"><div class="two"><button id="sh">Share</button><button id="rp" style="background:#ffffff2e;color:#fff">${trail.length?`Back to ${esc(trail[trail.length-1].name)}`:'Play again'}</button></div></div>`;
     $('#rp').onclick=()=>{if(trail.length){const f=trail.pop();load(f.kind+':'+f.slug);go(scenes.findIndex(s=>s.k==='chapters'))}else{r.guess=null;go(0)}};
-    $('#sh').onclick=async()=>{const f=new File([await blob()],r.slug+'-wrapped.png',{type:'image/png'}),d={files:[f],text:caption()};if(navigator.canShare&&navigator.canShare(d)){try{await navigator.share(d)}catch{}}else{save();copy(caption(),'Image downloaded and caption copied.')}}}
-  arrange(k);
+    $('#sh').onclick=async()=>{track('share_click','end');const f=new File([await blob()],r.slug+'-wrapped.png',{type:'image/png'}),d={files:[f],text:caption()};if(navigator.canShare&&navigator.canShare(d)){try{await navigator.share(d)}catch{}}else{save();copy(caption(),'Image downloaded and caption copied.')}}}
+  arrange(k);trackCard(k);
 }
 $('#next').onclick=()=>go(at+1);$('#back').onclick=()=>go(at-1);
 $('#stage').addEventListener('click',e=>{if(e.target.closest('button,input,.end,.ask')||scenes[at].k==='chapters'&&e.target.closest('.copy'))return;const b=$('#stage').getBoundingClientRect(),left=e.clientX-b.left<b.width*.3;if(!left&&$('#next').style.visibility==='hidden')return;go(at+(left?-1:1))});
@@ -379,7 +395,7 @@ function arrange(k){
     const b=cs.map((c,i)=>({c,R:Math.max(9,Math.sqrt(c.teens/tot*area*.5/Math.PI)),x:mid+Math.cos(i*2.4)*i*9,y:body+Math.sin(i*2.4)*i*9}));
     for(let q=0;q<500;q++){for(const a of b){a.x+=(mid-a.x)*.004;a.y+=(body-a.y)*.004}for(const a of b)for(const c of b)if(a!==c){const dx=c.x-a.x,dy=c.y-a.y,D=Math.hypot(dx,dy)||1,m=a.R+c.R+9-D;if(m>0){a.x-=dx/D*m/2;a.y-=dy/D*m/2;c.x+=dx/D*m/2;c.y+=dy/D*m/2}}for(const a of b){a.x=Math.max(a.R+10,Math.min(vw-a.R-10,a.x));a.y=Math.max(za+a.R,Math.min(y1-a.R,a.y))}}
     let from=0;b.forEach((a,i)=>{const m=i===b.length-1?n-from:Math.min(n-from,Math.round(n*a.c.teens/tot));put(disc(m,a.x,a.y,a.R),i%2,1,from);from+=m;const e=document.createElement('button');e.className='bub fade';e.style.cssText=`left:${a.x}px;top:${a.y}px;width:${Math.max(28,a.R*2)}px;height:${Math.max(28,a.R*2)}px`;e.setAttribute('aria-label',a.c.name);e.setAttribute('aria-pressed',false);if(a.R>36)e.innerHTML=`<span>${esc(a.c.name)}</span>`;
-      e.onclick=()=>{document.querySelectorAll('.bub').forEach(q=>q.setAttribute('aria-pressed',q===e));$('#scene .copy').innerHTML=`<h2 style="font-size:27px">${esc(a.c.name)}</h2><p style="margin-top:6px">${fmt(a.c.teens)} teens, ${fmt(a.c.visits)} moments of connection</p><button class="go">See their Wrapped</button>`;$('#scene .go').onclick=()=>{trail.push(rec);load(a.c.kind+':'+a.c.slug)}};$('#scene').append(e)})}
+      e.onclick=()=>{document.querySelectorAll('.bub').forEach(q=>q.setAttribute('aria-pressed',q===e));$('#scene .copy').innerHTML=`<h2 style="font-size:27px">${esc(a.c.name)}</h2><p style="margin-top:6px">${fmt(a.c.teens)} teens, ${fmt(a.c.visits)} moments of connection</p><button class="go">See their Wrapped</button>`;$('#scene .go').onclick=()=>{track('explore','chapters');trail.push(rec);load(a.c.kind+':'+a.c.slug)}};$('#scene').append(e)})}
   if(k==='months'){const top=$('#scene .copy').getBoundingClientRect().bottom-$('#stage').getBoundingClientRect().top+18,base=vh*.82,col=(vw-36)/12,ms=rec.months.map(c=>Math.round(c/S)),M=Math.max(...ms);let s=col*.8,per=1;for(;s>.4;s*=.97){per=Math.max(1,Math.floor(col*.84/s));if(Math.ceil(M/per)*s<=base-top)break}
     let q=0;ms.forEach((c,m)=>{const x0=18+col*m+(col-(per-1)*s)/2;for(let i=0;i<c;i++)t[q++]=[x0+(i%per)*s,base-(i/per|0)*s,s,m%2,1];tag(18+col*(m+.5),base+12,MONTHS[m][0],'mo')})}
   if(k==='shouts'||k==='types')for(let i=0;i<n;i++)t[i]=[r()*vw,r()*vh,5,i%2,.14];
@@ -417,7 +433,7 @@ const known=m=>m&&DATA.some(r=>r.kind===m[1]&&r.slug===m[2])?m:null;
 // The national story is the front door. #builder opens the image maker, #builder=chapter:slug opens it on one chapter.
 const building=/^#builder\b/.test(location.hash),pick=known(location.hash.match(/^#(?:play|builder)=(chapter|region):([\w-]+)/)),pub=!building;
 load(pick?pick[1]+':'+pick[2]:'national:national');
-if(pub)document.body.classList.add('public');mode(pub?'story':'image');
+if(pub)document.body.classList.add('public');if(!pub)track('builder_open');mode(pub?'story':'image');
 Promise.all([document.fonts.load('900 40px Archivo'),document.fonts.load('400 40px Archivo'),...Object.values(imgs).concat(Object.values(art)).map(i=>i.decode())]).catch(()=>{}).then(poster);
 </script>
 </body>

@@ -3961,6 +3961,15 @@ function runBetaSwitchSmoke() {
       throw new Error(`Beta switch for ${url}: expected "${expected}", got "${actual}"`);
     }
   });
+
+  const event = api.getBetaFrameEvent({ jsuWrapped: {
+    event: "jsu_wrapped_card_view", wrapped_mode: "region", region_name: "Southern", email: "teen@example.org"
+  } });
+  assert(event && event.event === "jsu_wrapped_card_view" && event.region_name === "Southern", "beta story events should reach the data layer");
+  assert(event.chapter_name === "(none)", "beta story events should overwrite the last chapter instead of leaving it out");
+  assert(!("email" in event), "beta story events should drop unknown fields");
+  assert(api.getBetaFrameEvent({ jsuWrapped: { event: "purchase" } }) === null, "beta frame should not send other event names");
+  assert(api.getBetaFrameEvent("hello") === null && api.getBetaFrameEvent(null) === null, "beta frame should ignore unrelated messages");
 }
 
 function main() {

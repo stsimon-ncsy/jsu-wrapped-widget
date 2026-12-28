@@ -6237,6 +6237,33 @@
     return base + "wrapped-2026.html" + mode + (slug ? "=" + (chapter ? "chapter" : "region") + ":" + slug : "");
   }
 
+  // The beta story runs in a frame that Tag Manager cannot see, so it hands its events up to this page.
+  function getBetaFrameEvent(data) {
+    var sent = data && data.jsuWrapped;
+    var payload = {};
+
+    if (!sent || !/^jsu_wrapped_[a-z_]{1,28}$/.test(String(sent.event))) {
+      return null;
+    }
+
+    ["event", "wrapped_mode", "year_label", "chapter_name", "region_name", "card_type"].forEach(function (key) {
+      payload[key] = String(sent[key] || "(none)").slice(0, 100);
+    });
+    return payload;
+  }
+
+  function relayBetaFrameEvents(target, frame) {
+    if (!getAnalyticsPreference(target, {})) {
+      return;
+    }
+
+    root.addEventListener("message", function (message) {
+      if (message.source === frame.contentWindow) {
+        pushAnalyticsPayload(getBetaFrameEvent(message.data));
+      }
+    });
+  }
+
   function start() {
     var target = root.document.getElementById(WIDGET_ID);
     var betaUrl = target ? getBetaFrameUrl(target) : "";
@@ -6253,6 +6280,7 @@
     frame.style.cssText = "border:0;display:block;width:100%;border-radius:12px";
     target.style.maxWidth = "1180px";
     target.innerHTML = "";
+    relayBetaFrameEvents(target, frame);
     target.appendChild(frame);
     fitBetaFrame(target, frame);
   }
@@ -6321,6 +6349,7 @@
   return {
     createCards: createCards,
     findChapter: findChapter,
+    getBetaFrameEvent: getBetaFrameEvent,
     getBetaFrameUrl: getBetaFrameUrl,
     findStoryRecord: findStoryRecord,
     formatNumber: formatNumber,
