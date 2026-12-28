@@ -2401,6 +2401,8 @@
     var base = window.location.origin + window.location.pathname.replace(/builder\.html$/, "");
     var url = new URL(base || "./", window.location.href);
 
+    url.searchParams.set("classic", "1");
+
     if (isNationalMode()) {
       url.searchParams.set("scope", "national");
       url.searchParams.delete("chapter");
@@ -2428,6 +2430,8 @@
   function buildTeenPreviewUrl(record) {
     var base = window.location.origin + window.location.pathname.replace(/builder\.html$/, "");
     var url = new URL(base || "./", window.location.href);
+
+    url.searchParams.set("classic", "1");
 
     url.searchParams.set("mode", "teen");
     url.searchParams.set("teen", teenRecordSlug(record));

@@ -38,6 +38,7 @@ node smoke.mjs dev.log
 1. In the old account: `npx wrangler d1 export wrapped-edits --remote --output ../../wrapped-edits.sql` (keep it out of the repo).
 2. `npx wrangler login` with the new account, then `npx wrangler d1 create wrapped-edits`. Put the new `database_id` in `wrangler.jsonc`.
 3. `npx wrangler d1 execute wrapped-edits --remote --file ../../wrapped-edits.sql`
+   Photos live in the KV namespace `PHOTOS`: run `npx wrangler kv namespace create PHOTOS`, put its id in `wrangler.jsonc`, and copy the approved photos across with the same keys.
 4. Set `SELF_URL` in `wrangler.jsonc` to the new address, run `npx wrangler deploy`, and set up the approvers as above.
 5. Put the new address in `../wrapped-2026/settings.json`, run `node build-wrapped-2026.js`, and publish.
 6. Check that a story shows its approved edits, then delete the old Worker and database.

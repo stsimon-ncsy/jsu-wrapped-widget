@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>JSU/NCSY Wrapped 2026 (beta)</title>
+<title>JSU/NCSY Wrapped 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
@@ -76,6 +76,7 @@ select,input[type=text]{border:1.5px solid var(--line);background:#fff;border-ra
 .editor label>span,.shot b{display:flex;gap:8px;align-items:baseline}
 .must,.maybe{font-style:normal;font-weight:700;font-size:12px;color:#a11212}.maybe{color:var(--quiet);font-weight:500}
 .editor [aria-invalid]{border-color:#a11212;box-shadow:0 0 0 1px #a11212}
+.chlist{max-height:230px;overflow:auto;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;margin-bottom:8px}.chlist b{display:block;font-size:13px;color:var(--quiet);margin:8px 0 2px}.editor .chlist label{display:flex;gap:10px;align-items:center;margin:0;padding:5px 0;font-weight:500;font-size:15px}.editor .chlist input{width:18px;height:18px;flex:none}
 .shot{margin-bottom:14px;font-size:14px}.shot div{display:flex;gap:14px;align-items:center;margin:5px 0 8px}.shot .photo{display:block;margin:0}.shot .photo input{padding:0;border:0}
 .editor input[type=range]{padding:0;border:0;accent-color:var(--ink)}
 .todo{border:1.5px solid #a11212;background:#fff;border-radius:9px;padding:11px 14px;margin-bottom:16px}.todo.calm{border-color:var(--line)}.todo b{display:block;margin-bottom:4px}.todo ul{margin:0;padding-left:20px}.todo button{border:0;background:none;padding:4px 0;text-align:left;text-decoration:underline;cursor:pointer;color:#a11212;font-weight:600}
@@ -152,7 +153,7 @@ body.public,html:has(body.public){background:var(--night)}
   <div class="modes"><button id="m-image">Status image</button><button id="m-story">Interactive story</button></div>
 </header>
 
-<main class="none" id="none" hidden><h1>Make a Wrapped for anything</h1><p>A program, an event, a summer trip. Name it above, type in your numbers, add photos, then send it for approval. Once it's approved, it gets its own link.</p></main>
+<main class="none" id="none" hidden><h1>Make a Wrapped for anything</h1><p>A program, an event, a summer trip, or several chapters together. Name it above, pick chapters or type in your numbers, add photos, then send it for approval. Once it's approved, it gets its own link.</p></main>
 
 <main class="maker" id="maker">
   <section>
@@ -226,7 +227,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const YEAR='2026';
 // Our own numbers stay in OURS. Approved edits (live) and, in the builder, unsent ones (drafts) go on top.
 const keyOf=r=>r.kind+':'+r.slug,OURS=new Map(DATA.map(r=>[keyOf(r),{...r}])),NONE={v:0,n:{},t:{}};
-let live={}, drafts={};
+let live={}, drafts={};useChapters(DATA);
 function ensure(key){if(!OURS.has(key)&&isCustom(key)){const r=blankStory(key.slice(7));OURS.set(key,{...r});DATA.push(r)}}
 function put(key){ensure(key);const ours=OURS.get(key),r=DATA.find(r=>keyOf(r)===key),e=drafts[key]||live[key]||NONE,ok=checkEdits(ours,e);
   // unfinished drafts still show, but a wrong number keeps the last good story on screen
@@ -252,7 +253,7 @@ function trackCard(card){
 }
 
 /* ---------- picker ---------- */
-const regions=DATA.filter(r=>r.kind==='region'), chapters=DATA.filter(r=>r.kind==='chapter'), national=DATA.find(r=>r.kind==='national');
+const regions=DATA.filter(r=>r.kind==='region'), chapters=DATA.filter(r=>r.kind==='chapter'&&!r.small), national=DATA.find(r=>r.kind==='national');
 chapters.sort((a,b)=>a.name.localeCompare(b.name));regions.sort((a,b)=>a.name.localeCompare(b.name));
 function picker(kind){
   $('#who').innerHTML=kind==='custom'?DATA.filter(r=>r.kind==='custom').map(o).join(''):kind==='region'?regions.map(o).join(''):[...new Set(chapters.map(c=>c.region))].sort().map(g=>`<optgroup label="${esc(g)}">${chapters.filter(c=>c.region===g).map(o).join('')}</optgroup>`).join('');
@@ -261,14 +262,15 @@ function picker(kind){
   $('#k-region').setAttribute('aria-pressed',kind==='region');$('#k-chapter').setAttribute('aria-pressed',kind==='chapter');
 }
 // National opens into regions, a region opens into chapters.
-const kids=r=>(r.kind==='national'?[...regions]:r.kind==='region'?chapters.filter(c=>c.region===r.name):[]).sort((a,b)=>b.teens-a.teens);
+// Small chapters have no story of their own, but they can be part of a combined one.
+const kids=r=>(r.hide?[]:r.from?r.from.map(s=>DATA.find(c=>c.kind==='chapter'&&c.slug===s)):r.kind==='national'?[...regions]:r.kind==='region'?chapters.filter(c=>c.region===r.name):[]).sort((a,b)=>b.teens-a.teens);
 const inside=r=>r.kind==='national'?'regions':'chapters';
 // 56,000 lights would stall a phone, so nationally one light stands for ten teens.
 const perLight=r=>r.kind==='national'?10:1;
 function o(r){return `<option value="${r.kind}:${r.slug}">${esc(r.name)}</option>`}
 // Inside the ncsy.org page, links point back to it. Opened directly, they point here.
 const onNcsy=window!==top&&/^https:\/\/(www\.)?ncsy\.org\//.test(document.referrer);
-function link(){return onNcsy?'https://ncsy.org/wrapped2026/?beta=1'+(rec.kind==='national'?'':({chapter:'&chapter=',custom:'&custom='}[rec.kind]||'&scope=region&region=')+rec.slug):location.href.split('#')[0]+'#play='+rec.kind+':'+rec.slug}
+function link(){return onNcsy?'https://ncsy.org/wrapped2026/'+(rec.kind==='national'?'':({chapter:'?chapter=',custom:'?custom='}[rec.kind]||'?scope=region&region=')+rec.slug):location.href.split('#')[0]+'#play='+rec.kind+':'+rec.slug}
 
 /* ---------- stats, one list feeds image and story ---------- */
 function statList(){const r=rec,all={
@@ -434,7 +436,7 @@ function go(i){
   const N=r.name,pct=Math.round(r.repeat*100);
   if(isOwn(k)){const c=r.c.find(c=>c.id===k);el.innerHTML=c.big?big(esc(c.big),esc(c.h||'Your headline'),esc(c.p||'')):H(esc(c.h||'Your headline'),esc(c.p||''));
     const b=$('#scene .huge');if(b&&b.scrollWidth>b.clientWidth)b.style.fontSize=parseFloat(getComputedStyle(b).fontSize)*b.clientWidth/b.scrollWidth*.98+'px'}
-  if(k==='cover')el.innerHTML=H(words('cover.h',`${N}, this is your year in lights`),words('cover.p',r.kind==='national'?`${fmt(r.teens)} teens. ${kids(r).length} regions. One light for every ten teens.`:r.kind==='region'&&kids(r).length>1?`${fmt(r.teens)} teens. ${kids(r).length} chapters. One light for every teen.`:`Each one is a real teen. There are ${fmt(r.teens)}.`));
+  if(k==='cover')el.innerHTML=H(words('cover.h',`${N}, this is your year in lights`),words('cover.p',r.kind==='national'?`${fmt(r.teens)} teens. ${kids(r).length} regions. One light for every ten teens.`:kids(r).length>1?`${fmt(r.teens)} teens. ${kids(r).length} chapters. One light for every teen.`:`Each one is a real teen. There are ${fmt(r.teens)}.`));
   if(k==='guess'){
     if(r.guess==null){const half=Math.max(r.step,Math.round(r.cap/2/r.step)*r.step);el.innerHTML=H(words('guess.h','How many moments of connection this year?'))+`<div class="ask fade"><output id="gv">${fmt(half)}</output><input id="gs" type="range" min="${r.step}" max="${r.cap}" step="${r.step}" value="${half}" aria-label="Your guess"><button id="gb">Lock in my guess</button></div>`;
       $('#gs').oninput=()=>$('#gv').textContent=fmt(+$('#gs').value);$('#gb').onclick=()=>{r.guess=+$('#gs').value;track('guess',k);go(at);burst=1}}
@@ -481,7 +483,7 @@ function arrange(k){
     const b=cs.map((c,i)=>({c,R:Math.max(9,Math.sqrt(c.teens/tot*area*.5/Math.PI)),x:mid+Math.cos(i*2.4)*i*9,y:body+Math.sin(i*2.4)*i*9}));
     for(let q=0;q<500;q++){for(const a of b){a.x+=(mid-a.x)*.004;a.y+=(body-a.y)*.004}for(const a of b)for(const c of b)if(a!==c){const dx=c.x-a.x,dy=c.y-a.y,D=Math.hypot(dx,dy)||1,m=a.R+c.R+9-D;if(m>0){a.x-=dx/D*m/2;a.y-=dy/D*m/2;c.x+=dx/D*m/2;c.y+=dy/D*m/2}}for(const a of b){a.x=Math.max(a.R+10,Math.min(vw-a.R-10,a.x));a.y=Math.max(za+a.R,Math.min(y1-a.R,a.y))}}
     let from=0;b.forEach((a,i)=>{const m=i===b.length-1?n-from:Math.min(n-from,Math.round(n*a.c.teens/tot));put(disc(m,a.x,a.y,a.R),i%2,1,from);from+=m;const e=document.createElement('button');e.className='bub fade';e.style.cssText=`left:${a.x}px;top:${a.y}px;width:${Math.max(28,a.R*2)}px;height:${Math.max(28,a.R*2)}px`;e.setAttribute('aria-label',a.c.name);e.setAttribute('aria-pressed',false);if(a.R>36)e.innerHTML=`<span>${esc(a.c.name)}</span>`;
-      e.onclick=()=>{document.querySelectorAll('.bub').forEach(q=>q.setAttribute('aria-pressed',q===e));$('#scene .copy').innerHTML=`<h2 style="font-size:27px">${esc(a.c.name)}</h2><p style="margin-top:6px">${fmt(a.c.teens)} teens, ${fmt(a.c.visits)} moments of connection</p><button class="go">See their Wrapped</button>`;$('#scene .go').onclick=()=>{track('explore','chapters');trail.push(rec);load(a.c.kind+':'+a.c.slug)}};$('#scene').append(e)})}
+      e.onclick=()=>{document.querySelectorAll('.bub').forEach(q=>q.setAttribute('aria-pressed',q===e));$('#scene .copy').innerHTML=`<h2 style="font-size:27px">${esc(a.c.name)}</h2><p style="margin-top:6px">${fmt(a.c.teens)} teens, ${fmt(a.c.visits)} moments of connection</p>${a.c.small?'':'<button class="go">See their Wrapped</button>'}`;if(!a.c.small)$('#scene .go').onclick=()=>{track('explore','chapters');trail.push(rec);load(a.c.kind+':'+a.c.slug)}};$('#scene').append(e)})}
   if(k==='months'){const top=$('#scene .copy').getBoundingClientRect().bottom-$('#stage').getBoundingClientRect().top+18,base=vh*.82,col=(vw-36)/12,ms=rec.months.map(c=>Math.round(c/S)),M=Math.max(...ms);let s=col*.8,per=1;for(;s>.4;s*=.97){per=Math.max(1,Math.floor(col*.84/s));if(Math.ceil(M/per)*s<=base-top)break}
     let q=0;ms.forEach((c,m)=>{const x0=18+col*m+(col-(per-1)*s)/2;for(let i=0;i<c;i++)t[q++]=[x0+(i%per)*s,base-(i/per|0)*s,s,m%2,1];tag(18+col*(m+.5),base+12,MONTHS[m][0],'mo')})}
   if(k==='shouts'||k==='types')for(let i=0;i<n;i++)t[i]=[r()*vw,r()*vh,5,i%2,.14];
@@ -523,7 +525,7 @@ function edit(change){
 }
 const must='<i class="must">Required</i>',maybe='<i class="maybe">Optional</i>';
 function field(id,tag=''){
-  const d=current(),ours=OURS.get(key());
+  const d=current(),ours=baseOf(OURS.get(key()),d);
   if(NUMBERS[id]){const base=id==='repeat'?Math.round(ours.repeat*100):ours[id],v=d.n[id];return `<label><span>${esc(NUMBERS[id])}${tag}</span><input class="n ${v!=null?'mine':''}" inputmode="numeric" data-n="${id}" maxlength="9" value="${v!=null?esc(v):''}" placeholder="${base?fmt(base):'None yet'}"></label>`}
   const v=d.t[id]||'',base=id==='room.name'?ours.bigName||'What was it called?':said[id]||'What it counts';
   return `<label><span>${esc(TEXTS[id][0])}${tag}</span><textarea class="${v?'mine':''}" data-t="${id}" rows="${TEXTS[id][1]>80?3:2}" maxlength="${TEXTS[id][1]}" placeholder="${esc(base)}">${esc(v)}</textarea></label>`}
@@ -532,10 +534,15 @@ function photoField(k){const p=(current().p||{})[k];
 function ownFields(k){const c=(current().c||[]).find(c=>c.id===k)||{},box=(f,hint,tag)=>`<label><span>${OWN_TEXT[f][0]}${tag}</span><textarea data-c="${f}" rows="${f==='p'?3:f==='h'?2:1}" maxlength="${OWN_TEXT[f][1]}" placeholder="${hint}">${esc(c[f]||'')}</textarea></label>`;
   return box('big','e.g. 40+',maybe)+box('h','e.g. Our first Shabbaton in the mountains',must)+box('p','Say a little more',maybe)
     +`<label><span>Show it after</span><select data-after>${scenes.filter(s=>SCREENS[s.k]).map(s=>`<option value="${s.k}" ${s.k===c.after?'selected':''}>${SCREENS[s.k]}</option>`).join('')}</select></label>`+photoField(k)+'<button type="button" class="reset" data-remove>Remove this screen</button>'}
-function customCover(){const m=current().m||{};
-  return `<label><span>Name${must}</span><input data-m="name" maxlength="40" value="${esc(m.name||'')}" placeholder="e.g. Latte &amp; Learn"></label><label><span>Logo</span><select data-m="brand"><option value="ncsy">NCSY</option><option value="jsu" ${m.brand==='jsu'?'selected':''}>JSU</option></select></label>`
-    +field('teens',must)+field('cover.h')+field('cover.p')+photoField('cover')
-    +`<details open><summary>More numbers</summary><p class="hint">All optional. The ones you fill in add screens to the story. You need two of clubs, Latte &amp; Learns and Shabbat to get the event types screen.</p><div class="more">${['visits','events','fresh','repeat','clubs','latte','shabbat','bigN'].map(f=>field(f)).join('')}<div class="wide">${field('room.name')}</div></div></details>`}
+function combine(){const from=(current().m||{}).from||[],all=DATA.filter(r=>r.kind==='chapter').sort((a,b)=>a.region.localeCompare(b.region)||a.name.localeCompare(b.name));let g='';
+  return `<details class="mix" ${from.length||!current().n.teens?'open':''}><summary>Combine chapters ${maybe}</summary><p class="hint">Pick two or more and we'll add up their numbers. A teen who took part in two of them counts in both.</p>
+    <label><span>Find a chapter</span><input data-x="from" type="search" placeholder="e.g. Stamford"></label><div class="chlist" role="group" aria-label="Chapters">${all.map(c=>(c.region===g?'':`<b>${esc(g=c.region)}</b>`)+`<label><input type="checkbox" data-ch="${c.slug}" ${from.includes(c.slug)?'checked':''}>${esc(c.name)}</label>`).join('')}</div>
+    <p class="hint" id="mixed">${from.length?'Combining '+esc(from.map(s=>(all.find(c=>c.slug===s)||{}).name).join(', '))+'.':'None picked yet.'}</p>${from.length>1?`<label class="tick"><input type="checkbox" data-show ${current().m.hide?'':'checked'}>Show each chapter in the story</label>`:''}</details>`}
+function findChapter(q){q=q.trim().toLowerCase();document.querySelectorAll('.chlist label').forEach(l=>l.hidden=!l.textContent.toLowerCase().includes(q));document.querySelectorAll('.chlist b').forEach(b=>b.hidden=!!q)}
+function customCover(){const m=current().m||{},mixed=(m.from||[]).length>1;
+  return `<label><span>Name${must}</span><input data-m="name" maxlength="40" value="${esc(m.name||'')}" placeholder="e.g. Latte &amp; Learn"></label><label><span>Logo</span><select data-m="brand"><option value="ncsy">NCSY</option><option value="jsu" ${rec.brand==='jsu'?'selected':''}>JSU</option></select></label>`
+    +combine()+field('teens',mixed?'':must)+field('cover.h')+field('cover.p')+photoField('cover')
+    +`<details open><summary>More numbers</summary><p class="hint">${mixed?'Already added up from your chapters. Type over any you want to change.':'All optional. The ones you fill in add screens to the story. You need two of clubs, Latte &amp; Learns and Shabbat to get the event types screen.'}</p><div class="more">${['visits','events','fresh','repeat','clubs','latte','shabbat','bigN'].map(f=>field(f)).join('')}<div class="wide">${field('room.name')}</div></div></details>`}
 function editor(k){
   if(!canEdit()||$('#story').hidden)return;
   $('#etitle').textContent=`${isOwn(k)?'Your own screen':'Edit this screen'} (${at+1} of ${scenes.length})`;
@@ -593,7 +600,7 @@ function clearEdits(){const k=key();delete drafts[k];store.set('draft:'+k,null);
 // Asks twice, because this also removes photos.
 $('#ereset').onclick=e=>{const b=e.target;if(b.dataset.sure){delete b.dataset.sure;clearEdits();return}b.dataset.sure=1;b.textContent='Press again to clear everything';setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;state()}},4000)};
 $('#efields').addEventListener('input',e=>{
-  const {n,t,c,m,at:pos}=e.target.dataset,v=e.target.value.trim(),k=scenes[at].k;if(e.target.type==='file'||e.target.tagName==='SELECT')return;
+  const {n,t,c,m,at:pos}=e.target.dataset,v=e.target.value.trim(),k=scenes[at].k;if(e.target.dataset.x){findChapter(e.target.value);return}if(e.target.type==='file'||e.target.type==='checkbox'||e.target.tagName==='SELECT')return;
   edit(d=>{
     if(n){const x=v.replace(/[,%\s]/g,'');if(!x)delete d.n[n];else d.n[n]=/^\d+$/.test(x)?+x:v}
     if(t){if(v)d.t[t]=e.target.value;else delete d.t[t]}
@@ -606,6 +613,10 @@ $('#efields').addEventListener('input',e=>{
 });
 $('#efields').addEventListener('change',async e=>{
   const x=e.target,k=scenes[at].k;
+  if('show' in x.dataset){edit(d=>{if(x.checked)delete d.m.hide;else d.m.hide=true});lastScreen='';refresh();$('[data-show]').focus();return}
+  if(x.dataset.ch){const list=$('.chlist'),top=list.scrollTop,q=$('[data-x=from]').value,slug=x.dataset.ch;
+    edit(d=>{const s=new Set(d.m.from||[]);if(x.checked)s.add(slug);else s.delete(slug);if(s.size)d.m.from=[...s].sort();else delete d.m.from});
+    lastScreen='';refresh();$('[data-x=from]').value=q;findChapter(q);$('.chlist').scrollTop=top;$(`[data-ch="${slug}"]`).focus({preventScroll:true});return}
   if(x.dataset.m){edit(d=>{d.m[x.dataset.m]=x.value});state();later(0)}
   if('after' in x.dataset){edit(d=>{d.c.find(s=>s.id===k).after=x.value});later(0)}
   if(x.type==='file'&&x.files[0]){const story=key(),slot=x.dataset.photo;let data;
@@ -665,7 +676,7 @@ function openCustom(){const mine=DATA.filter(r=>r.kind==='custom');trail=[];
   picker('custom');$('#maker').hidden=$('#story').hidden=true;$('#none').hidden=false;$('#newname').focus()}
 $('#newform').onsubmit=e=>{e.preventDefault();const name=$('#newname').value.trim();if(!name){$('#newname').focus();return}
   const slug=(name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,36)||'wrapped')+'-'+Math.random().toString(36).slice(2,6).padEnd(4,'x'),k='custom:'+slug;
-  ensure(k);drafts[k]={v:0,n:{},t:{},p:{},c:[],m:{name}};store.set('draft:'+k,drafts[k]);$('#newname').value='';trail=[];load(k);mode('story');const b=$('#efields [data-n=teens]');if(b)b.focus()};
+  ensure(k);drafts[k]={v:0,n:{},t:{},p:{},c:[],m:{name}};store.set('draft:'+k,drafts[k]);$('#newname').value='';trail=[];load(k);mode('story');const b=$('#efields [data-x=from]');if(b)b.focus()};
 
 /* ---------- modes ---------- */
 let view='image';
@@ -677,7 +688,7 @@ $('#k-national').onclick=()=>{trail=[];load('national:national');mode(view)};
 $('#k-region').onclick=()=>{if(rec.kind!=='region'||!$('#none').hidden){trail=[];load('region:'+(regions.find(r=>r.name===rec.region)||regions[0]).slug);mode(view)}};
 $('#k-chapter').onclick=()=>{if(rec.kind!=='chapter'||!$('#none').hidden){trail=[];load('chapter:'+((rec.kind==='region'&&kids(rec)[0])||chapters[0]).slug);mode(view)}};
 $('#kids').onclick=e=>{const b=e.target.closest('button');if(b){trail=[];load(b.dataset.c);scrollTo(0,0)}};
-const known=m=>m&&DATA.some(r=>r.kind===m[1]&&r.slug===m[2])?m:null;
+const known=m=>m&&DATA.some(r=>r.kind===m[1]&&r.slug===m[2]&&!r.small)?m:null;
 // The national story is the front door. #builder opens the image maker, #builder=chapter:slug opens it on one chapter.
 const building=/^#builder\b/.test(location.hash),asked=location.hash.match(/^#(?:play|builder)=(chapter|region|custom):([\w-]+)/),pub=!building;
 if(pub)document.body.classList.add('public');
@@ -696,6 +707,8 @@ if(EDITS_URL){
     const by=store.get('by');if(by){$('#ename').value=by.name||'';$('#eemail').value=by.email||''}}
   for(const k of new Set([...Object.keys(live),...Object.keys(drafts)]))put(k);
 }
+// last year's name for the same region, still used in older links
+if(asked&&asked[2]==='nj-ct-jsu')asked[2]='nj-jsu';
 const pick=known(asked);
 if(pub&&!pick&&asked&&asked[1]==='custom'){document.body.insertAdjacentHTML('beforeend','<div class="sorry"><h2>This Wrapped isn\'t ready yet</h2><p>It may still be waiting for approval. Try again a little later.</p></div>');return}
 load(pick?pick[1]+':'+pick[2]:'national:national');

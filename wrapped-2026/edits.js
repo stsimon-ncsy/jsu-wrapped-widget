@@ -23,13 +23,29 @@ export const PHOTO_SCREENS = ["cover", "types", "back", "room"];
 export const OWN_SCREENS = ["c1", "c2", "c3"];
 export const OWN_TEXT = { big: ["Big number or word", 8], h: ["Headline", 70], p: ["Smaller line", 140] };
 export const isCustom = (key) => /^custom:[a-z0-9-]{3,48}$/.test(key);
-export const blankStory = (slug) => ({ kind: "custom", slug, name: "", region: "", brand: "ncsy", teens: 0, events: 0, visits: 0, schools: 0, fresh: 0, clubs: 0, clubSchools: 0, latte: 0, shab: 0, learning: 0, summer: 0, prescon: 0, shabbat: 0, bigN: 0, bigName: "", repeat: 0, wider: 0, chapterCount: 0, months: null });
+export const blankStory = (slug) => ({ kind: "custom", slug, name: "", region: "", brand: "ncsy", teens: 0, events: 0, visits: 0, schools: 0, fresh: 0, clubs: 0, clubSchools: 0, latte: 0, shab: 0, learning: 0, summer: 0, prescon: 0, shabbat: 0, bigN: 0, bigName: "", repeat: 0, wider: 0, chapterCount: 0, months: null, from: null, hide: false });
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const plain = (o) => o && typeof o === "object" && !Array.isArray(o) ? o : {};
 const tidy = (v) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]+/g, " ").replace(/\s+/g, " ").trim();
 
+// A custom Wrapped can add up several chapters. Someone who went to two of them is counted in both.
+const CHAPTERS = new Map();
+export function useChapters(records) { records.forEach((r) => { if (r.kind === "chapter") CHAPTERS.set(r.slug, { ...r }); }); }
+export function baseOf(ours, edits) {
+  const list = ours.kind === "custom" && edits && edits.m && Array.isArray(edits.m.from) ? edits.m.from.map((s) => CHAPTERS.get(s)).filter(Boolean) : [];
+  if (list.length < 2) return ours;
+  const r = { ...ours, from: list.map((c) => c.slug), hide: edits.m.hide === true, chapterCount: list.length }, big = list.filter((c) => c.bigName).sort((a, b) => b.bigN - a.bigN)[0];
+  for (const k of ["teens", "events", "visits", "schools", "fresh", "clubs", "clubSchools", "latte", "shab", "learning", "summer", "prescon", "shabbat"]) r[k] = list.reduce((a, c) => a + (c[k] || 0), 0);
+  r.repeat = list.reduce((a, c) => a + c.repeat * c.teens, 0) / r.teens;
+  r.months = Array.from({ length: 12 }, (_, i) => list.reduce((a, c) => a + c.months[i], 0));
+  if (big) { r.bigN = big.bigN; r.bigName = big.bigName; }
+  if (list.every((c) => c.brand === "jsu")) r.brand = "jsu";
+  return r;
+}
+
 // The story after edits. Our own record is never changed.
-export function applyEdits(ours, edits) {
+export function applyEdits(plainOurs, edits) {
+  const ours = baseOf(plainOurs, edits);
   const e = plain(edits), n = plain(e.n), t = plain(e.t), m = plain(e.m), r = { ...ours, t, p: plain(e.p), c: Array.isArray(e.c) ? e.c : [] };
   for (const k of Object.keys(NUMBERS)) if (own(n, k)) r[k] = k === "repeat" ? n[k] / 100 : n[k];
   if (own(n, "shabbat")) r.shab = Math.min(r.shab || 0, n.shabbat);
@@ -47,7 +63,9 @@ export function applyEdits(ours, edits) {
 
 // Returns clean edits plus plain-language problems: {text, screen, field, missing}.
 // "missing" means unfinished, so the builder can still preview it. Anything else is wrong and is not shown.
-export function checkEdits(ours, raw) {
+export function checkEdits(plainOurs, raw) {
+  const from = plainOurs.kind === "custom" && Array.isArray(plain(plain(raw).m).from) ? [...new Set(plain(raw).m.from.map(String))].sort() : [];
+  const ours = baseOf(plainOurs, { m: { from } });
   const e = plain(raw), n = {}, t = {}, p = {}, c = [], m = {}, errors = [], custom = ours.kind === "custom";
   const bad = (text, screen, field, missing = false) => errors.push({ text, screen, field, missing });
   const words = (v, label, max, screen, field) => {
@@ -87,11 +105,14 @@ export function checkEdits(ours, raw) {
   if (custom) {
     const w = words(plain(e.m).name, "The name", 40, "cover", "m:name");
     if (w) m.name = w; else bad("Give this Wrapped a name.", "cover", "m:name", true);
-    if (plain(e.m).brand === "jsu") m.brand = "jsu";
+    if (["jsu", "ncsy"].includes(plain(e.m).brand) && plain(e.m).brand !== ours.brand) m.brand = plain(e.m).brand;
+    if (from.some((s) => !CHAPTERS.has(s))) bad("There is a chapter we do not recognize.", "cover", "x:from");
+    else if (from.length > 30) bad("Combine up to 30 chapters.", "cover", "x:from");
+    else if (from.length) { m.from = from; if (from.length < 2) bad("Pick at least two chapters to combine.", "cover", "x:from", true); if (plain(e.m).hide === true) m.hide = true; }
   }
   if (!errors.some((x) => !x.missing)) {
-    const r = applyEdits(ours, { n, t });
-    if (custom && !own(n, "teens")) bad("Add how many teens took part.", "cover", "n:teens", true);
+    const r = applyEdits(plainOurs, { n, t, m });
+    if (custom && !own(n, "teens") && !ours.teens) bad("Add how many teens took part.", "cover", "n:teens", true);
     else if (r.teens < 3) bad("Teens should be at least 3.", "cover", "n:teens");
     if (r.visits < r.teens && !(custom && !r.visits)) bad("Moments of connection can't be lower than teens.", at("visits"), "n:visits");
     if (r.fresh > r.teens) bad("New faces can't be higher than teens.", at("fresh"), "n:fresh");

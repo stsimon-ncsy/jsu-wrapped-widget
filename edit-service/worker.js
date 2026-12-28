@@ -1,7 +1,8 @@
 // Saves staff edits to Wrapped stories, emails an approver, and serves approved edits to the story page.
 import DATA from "../wrapped-2026/data.json";
-import { NUMBERS, TEXTS, SCREENS, OWN_TEXT, applyEdits, blankStory, checkEdits, isCustom } from "../wrapped-2026/edits.js";
+import { NUMBERS, TEXTS, SCREENS, OWN_TEXT, applyEdits, blankStory, checkEdits, isCustom, useChapters } from "../wrapped-2026/edits.js";
 
+useChapters(DATA);
 const OURS = new Map(DATA.map((r) => [`${r.kind}:${r.slug}`, r]));
 const oursFor = (key) => OURS.get(key) || (isCustom(key) ? blankStory(key.slice(7)) : null);
 const EMPTY = '{"n":{},"t":{}}', MAX_PHOTO = 420000, PHOTO_DAYS = 30;
@@ -46,7 +47,7 @@ const getLive = async (env, story) => (await env.DB.prepare("SELECT edits, versi
 // Everything a story says after an edit, by label. A photo is {photo: id}.
 function facts(ours, e) {
   const r = applyEdits(ours, e), out = new Map(), m = e.m || {};
-  if (ours.kind === "custom") { out.set("Name", m.name || ""); out.set("Logo", m.name ? (m.brand === "jsu" ? "JSU" : "NCSY") : ""); }
+  if (ours.kind === "custom") { out.set("Name", m.name || ""); out.set("Logo", m.name ? r.brand.toUpperCase() : ""); out.set("Combines", (m.from || []).map((s) => (OURS.get(`chapter:${s}`) || {}).name).join(", ")); out.set("Shows each chapter", (m.from || []).length ? (m.hide ? "No" : "Yes") : ""); }
   for (const k of Object.keys(NUMBERS)) out.set(NUMBERS[k], k === "repeat" ? Math.round(r.repeat * 100) + "%" : Number(r[k] || 0).toLocaleString("en-US"));
   for (const k of Object.keys(TEXTS)) out.set(TEXTS[k][0], e.t[k] || "(our wording)");
   (e.c || []).forEach((c) => { const n = `Own screen ${c.id.slice(1)}`; for (const f of Object.keys(OWN_TEXT)) if (c[f]) out.set(`${n}: ${OWN_TEXT[f][0].toLowerCase()}`, c[f]); out.set(`${n}: shown after`, SCREENS[c.after]); });

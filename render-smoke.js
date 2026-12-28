@@ -11,38 +11,38 @@ const DEFAULT_VIEWPORTS = [
 const PAGE_CHECKS = [
   {
     label: "chapter picker",
-    path: "/?qa=render-smoke",
+    path: "/?classic=1&qa=render-smoke",
     requiredSelectors: ['id="jsu-wrapped"', "jsuw-picker"],
     requiredText: ["Choose your chapter", "Choose a region", "Baltimore"]
   },
   {
     forbiddenText: ["your school", "Teen test", "Proof of concept", "maya-test"],
     label: "teen picker",
-    path: "/?show_teens=1&qa=render-smoke",
+    path: "/?show_teens=1&classic=1&qa=render-smoke",
     requiredSelectors: ['id="jsu-wrapped"', "jsuw-picker", "jsuw-teen-picker-link"],
     requiredText: ["Find a Teen Wrapped story", "Leah Y.", "View"]
   },
   {
     label: "Baltimore story",
-    path: "/?chapter=baltimore&qa=render-smoke",
+    path: "/?chapter=baltimore&classic=1&qa=render-smoke",
     requiredSelectors: ['id="jsu-wrapped"', "jsuw-story"],
     requiredText: ["Baltimore", "your year is wrapped"]
   },
   {
     label: "national story",
-    path: "/?scope=national&qa=render-smoke",
+    path: "/?scope=national&classic=1&qa=render-smoke",
     requiredSelectors: ['id="jsu-wrapped"', "jsuw-story", "jsuw-theme-national-cover"],
     requiredText: ["movement", "wrapped", "JSU/NCSY"]
   },
   {
     label: "layout smoke",
-    path: "/layout-smoke.html?chapter=baltimore&qa=render-smoke",
+    path: "/layout-smoke.html?chapter=baltimore&classic=1&qa=render-smoke",
     requiredSelectors: ['data-layout-smoke="ok"', "jsuw-story", "layout_errors=none"],
     requiredText: ["Layout smoke", "mobile story layout"]
   },
   {
     label: "CTA form prefill",
-    path: "/cta-prefill-smoke.html?chapter=baltimore&qa=render-smoke",
+    path: "/cta-prefill-smoke.html?chapter=baltimore&classic=1&qa=render-smoke",
     requiredSelectors: [
       'data-cta-prefill-smoke="opened"',
       "jsuw-form-panel--open",
@@ -54,7 +54,7 @@ const PAGE_CHECKS = [
   },
   {
     label: "CTA link prefill",
-    path: "/cta-link-smoke.html?chapter=baltimore&variant=donor-recap&qa=render-smoke",
+    path: "/cta-link-smoke.html?chapter=baltimore&variant=donor-recap&classic=1&qa=render-smoke",
     requiredSelectors: [
       'data-cta-link-smoke="arrived"',
       "wrapped_chapter_slug=baltimore",
@@ -67,7 +67,7 @@ const PAGE_CHECKS = [
   },
   {
     label: "analytics dataLayer",
-    path: "/analytics-smoke.html?chapter=baltimore&qa=render-smoke",
+    path: "/analytics-smoke.html?chapter=baltimore&classic=1&qa=render-smoke",
     requiredSelectors: [
       'data-analytics-smoke="ok"',
       "jsu_wrapped_story_view",
@@ -86,7 +86,7 @@ const PAGE_CHECKS = [
   },
   {
     label: "builder teen mode",
-    path: "/builder.html?mode=teen&teen=west-coast-junior-01&qa=render-smoke",
+    path: "/builder.html?mode=teen&teen=west-coast-junior-01&classic=1&qa=render-smoke",
     requiredSelectors: ['id="wrapped-builder"', 'data-builder-teen-card="teen-cover"', 'data-builder-teen-card="teen-share"', 'data-builder-teen-metric-field="events_attended"', 'data-builder-teen-metric-field="schools_in_room"', 'data-builder-teen-metric-field="board_meetings_attended"', "jsuw-story"],
     requiredText: ["Teen Wrapped", "Leah", "Attendance", "Correct stats used on this screen"]
   }

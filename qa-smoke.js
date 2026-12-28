@@ -3939,16 +3939,18 @@ function runDataValidationSmoke(records, config) {
   assert(!oversizedCtaPayloadReport.ok && oversizedCtaPayloadReport.errors.some((error) => error.includes("config chapter \"baltimore\".ctaHref") && error.includes("short wrapped_* context params")), "chapter CTA href should reject JSON config params");
 }
 
-function runBetaSwitchSmoke() {
+function runVersionSwitchSmoke() {
   const target = { dataset: { assetsBase: "https://example.org/w/assets/" } };
   const cases = [
-    ["https://ncsy.org/ncsy-wrapped/", ""],
-    ["https://ncsy.org/ncsy-wrapped/?chapter=baltimore", ""],
-    ["https://ncsy.org/ncsy-wrapped/?beta=0&chapter=baltimore", ""],
+    ["https://ncsy.org/wrapped2026/?classic=1", ""],
+    ["https://ncsy.org/wrapped2026/?classic=1&chapter=baltimore", ""],
+    ["https://ncsy.org/wrapped2026/", "https://example.org/w/wrapped-2026.html"],
+    ["https://ncsy.org/wrapped2026/?chapter=baltimore", "https://example.org/w/wrapped-2026.html#play=chapter:baltimore"],
+    ["https://ncsy.org/wrapped2026/?scope=region&region=southern", "https://example.org/w/wrapped-2026.html#play=region:southern"],
     ["https://ncsy.org/ncsy-wrapped/?beta=1", "https://example.org/w/wrapped-2026.html"],
     ["https://ncsy.org/ncsy-wrapped/?beta=1&chapter=baltimore", "https://example.org/w/wrapped-2026.html#play=chapter:baltimore"],
     ["https://ncsy.org/ncsy-wrapped/?beta=1&scope=region&region=southern", "https://example.org/w/wrapped-2026.html#play=region:southern"],
-    ["https://ncsy.org/ncsy-wrapped/?builder=1", ""],
+    ["https://ncsy.org/wrapped2026/?builder=1", "https://example.org/w/wrapped-2026.html#builder"],
     ["https://ncsy.org/ncsy-wrapped/?beta=1&builder=1", "https://example.org/w/wrapped-2026.html#builder"],
     ["https://ncsy.org/ncsy-wrapped/?beta=1&builder=1&chapter=baltimore", "https://example.org/w/wrapped-2026.html#builder=chapter:baltimore"],
     ["https://ncsy.org/ncsy-wrapped/?beta=1&builder=1&scope=region&region=southern", "https://example.org/w/wrapped-2026.html#builder=region:southern"],
@@ -3957,20 +3959,20 @@ function runBetaSwitchSmoke() {
   ];
 
   cases.forEach(([url, expected]) => {
-    const actual = api.getBetaFrameUrl(target, url);
+    const actual = api.getStoryFrameUrl(target, url);
     if (actual !== expected) {
-      throw new Error(`Beta switch for ${url}: expected "${expected}", got "${actual}"`);
+      throw new Error(`Version switch for ${url}: expected "${expected}", got "${actual}"`);
     }
   });
 
-  const event = api.getBetaFrameEvent({ jsuWrapped: {
+  const event = api.getStoryFrameEvent({ jsuWrapped: {
     event: "jsu_wrapped_card_view", wrapped_mode: "region", region_name: "Southern", email: "teen@example.org"
   } });
-  assert(event && event.event === "jsu_wrapped_card_view" && event.region_name === "Southern", "beta story events should reach the data layer");
-  assert(event.chapter_name === "(none)", "beta story events should overwrite the last chapter instead of leaving it out");
-  assert(!("email" in event), "beta story events should drop unknown fields");
-  assert(api.getBetaFrameEvent({ jsuWrapped: { event: "purchase" } }) === null, "beta frame should not send other event names");
-  assert(api.getBetaFrameEvent("hello") === null && api.getBetaFrameEvent(null) === null, "beta frame should ignore unrelated messages");
+  assert(event && event.event === "jsu_wrapped_card_view" && event.region_name === "Southern", "story events should reach the data layer");
+  assert(event.chapter_name === "(none)", "story events should overwrite the last chapter instead of leaving it out");
+  assert(!("email" in event), "story events should drop unknown fields");
+  assert(api.getStoryFrameEvent({ jsuWrapped: { event: "purchase" } }) === null, "frame should not send other event names");
+  assert(api.getStoryFrameEvent("hello") === null && api.getStoryFrameEvent(null) === null, "frame should ignore unrelated messages");
 }
 
 function main() {
@@ -4028,7 +4030,7 @@ function main() {
   runStaffSubmissionIntakeDocSmoke();
   runStaffSubmissionPrivacySmoke();
 
-  runBetaSwitchSmoke();
+  runVersionSwitchSmoke();
 
   console.log("qa smoke ok");
 }

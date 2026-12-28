@@ -6222,9 +6222,9 @@
     }
   }
 
-  // ?beta=1 on the host page shows the 2026 beta in a frame. Without it nothing changes.
-  function getBetaFrameUrl(target, url) {
-    if (parseBooleanFlag(getSearchValue(url, ["beta"])) !== true) {
+  // Every page shows the 2026 story, in a frame. ?classic=1 brings back the earlier version.
+  function getStoryFrameUrl(target, url) {
+    if (parseBooleanFlag(getSearchValue(url, ["classic"])) === true) {
       return "";
     }
 
@@ -6238,8 +6238,8 @@
     return base + "wrapped-2026.html" + mode + (slug ? "=" + (custom ? "custom" : chapter ? "chapter" : "region") + ":" + slug : "");
   }
 
-  // The beta story runs in a frame that Tag Manager cannot see, so it hands its events up to this page.
-  function getBetaFrameEvent(data) {
+  // The story runs in a frame that Tag Manager cannot see, so it hands its events up to this page.
+  function getStoryFrameEvent(data) {
     var sent = data && data.jsuWrapped;
     var payload = {};
 
@@ -6253,41 +6253,41 @@
     return payload;
   }
 
-  function relayBetaFrameEvents(target, frame) {
+  function relayStoryFrameEvents(target, frame) {
     if (!getAnalyticsPreference(target, {})) {
       return;
     }
 
     root.addEventListener("message", function (message) {
       if (message.source === frame.contentWindow) {
-        pushAnalyticsPayload(getBetaFrameEvent(message.data));
+        pushAnalyticsPayload(getStoryFrameEvent(message.data));
       }
     });
   }
 
   function start() {
     var target = root.document.getElementById(WIDGET_ID);
-    var betaUrl = target ? getBetaFrameUrl(target) : "";
+    var frameUrl = target ? getStoryFrameUrl(target) : "";
 
-    if (!betaUrl) {
+    if (!frameUrl) {
       init();
       return;
     }
 
     var frame = root.document.createElement("iframe");
-    frame.src = betaUrl;
+    frame.src = frameUrl;
     frame.title = "JSU/NCSY Wrapped 2026";
     frame.setAttribute("allow", "web-share; clipboard-write");
     frame.style.cssText = "border:0;display:block;width:100%;border-radius:12px";
     target.style.maxWidth = "1180px";
     target.innerHTML = "";
-    relayBetaFrameEvents(target, frame);
+    relayStoryFrameEvents(target, frame);
     target.appendChild(frame);
-    fitBetaFrame(target, frame);
+    fitStoryFrame(target, frame);
   }
 
   // The site header sits above the widget, so size the frame to the space that is really left under it.
-  function fitBetaFrame(target, frame) {
+  function fitStoryFrame(target, frame) {
     var doc = root.document;
     var shell = doc.getElementById("jsu-wrapped-wordpress-shell");
     var box = shell || target;
@@ -6350,8 +6350,8 @@
   return {
     createCards: createCards,
     findChapter: findChapter,
-    getBetaFrameEvent: getBetaFrameEvent,
-    getBetaFrameUrl: getBetaFrameUrl,
+    getStoryFrameEvent: getStoryFrameEvent,
+    getStoryFrameUrl: getStoryFrameUrl,
     findStoryRecord: findStoryRecord,
     formatNumber: formatNumber,
     getStatAnimationConfig: getStatAnimationConfig,

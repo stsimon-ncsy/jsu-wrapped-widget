@@ -4405,5 +4405,45 @@
    0
   ],
   "shabbat": 0
+ },
+ {
+  "name": "Greater New Haven",
+  "region": "NJ JSU",
+  "teens": 7,
+  "events": 4,
+  "visits": 17,
+  "schools": 1,
+  "fresh": 3,
+  "clubs": 4,
+  "clubSchools": 1,
+  "latte": 0,
+  "shab": 0,
+  "learning": 0,
+  "summer": 0,
+  "prescon": 1,
+  "bigN": 5,
+  "bigName": "Daniel Hand High School",
+  "kind": "chapter",
+  "slug": "greater-new-haven",
+  "brand": "jsu",
+  "repeat": 0.7142857142857143,
+  "wider": 3413,
+  "chapterCount": 0,
+  "months": [
+   0,
+   2,
+   3,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "shabbat": 0,
+  "small": true
  }
 ]

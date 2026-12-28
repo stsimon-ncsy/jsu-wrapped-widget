@@ -12,10 +12,18 @@ The production path is intentionally lightweight: no backend, no build step, and
 
 ## Public URLs
 
-- GitHub Pages preview: `https://stsimon-ncsy.github.io/jsu-wrapped-widget/`
-- Chapter story: `https://stsimon-ncsy.github.io/jsu-wrapped-widget/?chapter=baltimore`
-- National story: `https://stsimon-ncsy.github.io/jsu-wrapped-widget/?scope=national`
-- Chapter variant: `https://stsimon-ncsy.github.io/jsu-wrapped-widget/?chapter=baltimore&variant=donor-recap`
+Every link opens the 2026 version (`wrapped-2026.html`). Add `classic=1` to open the earlier player instead.
+
+- National: `https://ncsy.org/wrapped2026/`
+- Chapter, region or custom: `?chapter=baltimore`, `?scope=region&region=west-coast`, `?custom=<slug>`
+- 2026 builder: `https://ncsy.org/wrapped2026/?builder=1`
+
+The earlier player and its builder:
+
+- GitHub Pages preview: `https://stsimon-ncsy.github.io/jsu-wrapped-widget/?classic=1`
+- Chapter story: `https://stsimon-ncsy.github.io/jsu-wrapped-widget/?chapter=baltimore&classic=1`
+- National story: `https://stsimon-ncsy.github.io/jsu-wrapped-widget/?scope=national&classic=1`
+- Chapter variant: `https://stsimon-ncsy.github.io/jsu-wrapped-widget/?chapter=baltimore&variant=donor-recap&classic=1`
 - Builder: `https://stsimon-ncsy.github.io/jsu-wrapped-widget/builder.html`
 
 Social scrapers should use the generated static share pages under `share/`, for example:

@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import assert from "node:assert/strict";
 import DATA from "../wrapped-2026/data.json" with { type: "json" };
-import { applyEdits, checkEdits, TEXTS } from "../wrapped-2026/edits.js";
+import { applyEdits, blankStory, checkEdits, TEXTS, useChapters } from "../wrapped-2026/edits.js";
 
 const B = "http://localhost:8787", log = process.argv[2];
 let ip = Date.now() % 200;
@@ -112,4 +112,21 @@ const w = await send(C, { n: { teens: 40 }, t: {}, m: { name: "Ski Trip" } }); a
 await form(w.link, { do: "approve", version: await version(w.link) }); assert.equal((await live())[C].m.name, "Ski Trip");
 assert.match(await (await fetch(`${B}/admin`, { headers: { cookie } })).text(), /Take it down/);
 await form(`${B}/admin/restore`, { story: C }, { cookie }); assert(!(await live())[C]);
+
+// several chapters added up
+useChapters(DATA);
+const three = ["stamford", "greater-hartford", "greater-new-haven"], parts = three.map((s) => DATA.find((r) => r.kind === "chapter" && r.slug === s)), sum = (k) => parts.reduce((a, c) => a + c[k], 0);
+const mix = applyEdits(blankStory("mix"), { m: { name: "Connecticut", from: three } });
+for (const k of ["teens", "events", "visits", "fresh", "clubs", "latte", "shabbat"]) assert.equal(mix[k], sum(k), k);
+assert.equal(mix.months.reduce((a, b) => a + b, 0), sum("teens")); assert.equal(mix.bigN, Math.max(...parts.map((c) => c.bigN))); assert(mix.repeat > 0 && mix.repeat <= 1);
+assert.equal(applyEdits(blankStory("mix"), { n: { teens: 380 }, m: { name: "Connecticut", from: three } }).months.reduce((a, b) => a + b, 0), 380);
+const M = `custom:mix-${Date.now().toString(36)}`, combo = (from, more = {}) => ({ n: {}, t: {}, m: { name: "Connecticut", from, ...more } });
+assert.equal((await post({ story: M, ...by, edits: combo(["stamford"]) }))[0], 400, "one chapter is not a combination");
+assert.match((await post({ story: M, ...by, edits: combo(["stamford", "nowhere"]) }))[1].error, /do not recognize/);
+const x = await send(M, combo([...three, "stamford"], { hide: true })); html = await (await fetch(x.link)).text();
+assert(html.includes("Combines") && parts.every((c) => html.includes(c.name)), "the approver sees which chapters");
+await form(x.link, { do: "approve", version: await version(x.link) });
+assert.deepEqual((await live())[M].m, { name: "Connecticut", from: [...three].sort(), hide: true });
+assert.deepEqual(checkEdits(DATA.find((r) => r.slug === "stamford"), { m: { from: three } }).edits, { n: {}, t: {} }, "only custom Wrappeds combine");
+await form(`${B}/admin/restore`, { story: M }, { cookie });
 console.log("save service ok");
