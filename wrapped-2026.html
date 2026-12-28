@@ -51,6 +51,9 @@ select,input[type=text]{border:1.5px solid var(--line);background:#fff;border-ra
 .say{min-height:1.5em;margin-top:9px;font-size:14px;color:var(--quiet)}
 .stagewrap{display:grid;place-items:center;padding:6px 16px 40px}
 .stage{position:relative;width:min(100%,410px);height:min(800px,calc(100dvh - 225px));min-height:600px;border-radius:26px;overflow:hidden;color:#fff;background:var(--night);user-select:none;touch-action:manipulation}
+.note{background:#fff7e8;border:1.5px solid #e2b566;border-radius:9px;padding:11px 14px;margin-bottom:16px;font-size:15px}
+.ph{display:grid;gap:2px;text-align:center}
+.unphoto{border:0;background:none;padding:5px 4px;font-weight:600;font-size:13px;text-decoration:underline;cursor:pointer}
 .linkbox{width:min(100%,560px);margin-top:20px}
 .linkbox label{display:block;font-weight:800;font-size:17px;margin-bottom:7px}
 .linkbox div{display:flex;gap:9px}
@@ -127,6 +130,7 @@ body.public,html:has(body.public){background:var(--night)}
       <button class="l-blue" data-look="blue">JSU blue</button>
       <button class="l-dawn" data-look="dawn">Sunrise</button>
     </div>
+    <p class="note"><b>Your changes aren't saved.</b> If you reload the page, or switch region or chapter, your numbers, labels and photos are cleared. Download your image before you leave.</p>
     <div id="rows"></div>
     <button id="resetall" class="reset" hidden>Reset all numbers and labels</button>
     <div class="kids" id="kids"></div>
@@ -217,13 +221,14 @@ function rows(){
    <select data-i="${i}" data-f="id" aria-label="Stat ${i+1}">${all.map(s=>`<option value="${s.id}" ${s.id===t.id?'selected':''}>${esc(s.label)}</option>`).join('')}<option value="own" ${t.id==='own'?'selected':''}>Your own number</option></select>
    <input type="text" class="num" data-i="${i}" data-f="own" value="${esc(t.own)}" placeholder="${t.value}" maxlength="9" aria-label="Number ${i+1}${t.value?', ours is '+t.value:''}">
    <input type="text" data-i="${i}" data-f="label" value="${esc(t.label)}" placeholder="What it counts" maxlength="28" aria-label="Label ${i+1}">
-   <label class="photo ${photos[i]?'on':''}">${photos[i]?'Change photo':'Add photo'}<input type="file" accept="image/*" data-i="${i}" aria-label="Photo for stat ${i+1}"></label><button class="reset" data-r="${i}" aria-label="Reset stat ${i+1}">Reset</button></div>`).join('');
+   <div class="ph"><label class="photo ${photos[i]?'on':''}">${photos[i]?'Change photo':'Add photo'}<input type="file" accept="image/*" data-i="${i}" aria-label="Photo for stat ${i+1}"></label>${photos[i]?`<button class="unphoto" data-p="${i}" aria-label="Remove photo from stat ${i+1}">Remove photo</button>`:''}</div><button class="reset" data-r="${i}" aria-label="Reset stat ${i+1}">Reset</button></div>`).join('');
   marks();
 }
 function marks(){tiles.forEach((t,i)=>{$(`[data-r="${i}"]`).hidden=!changed(t);$(`.num[data-i="${i}"]`).classList.toggle('mine',!!t.own.trim())});$('#resetall').hidden=!tiles.some(changed)}
 const reset=t=>{t.own='';t.label=t.base};
 $('#rows').addEventListener('input',e=>{const {i,f}=e.target.dataset;if(f==='own'||f==='label'){tiles[i][f]=e.target.value;marks();poster()}});
-$('#rows').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b){const i=b.dataset.r;reset(tiles[i]);rows();poster();$(`.num[data-i="${i}"]`).focus()}});
+$('#rows').addEventListener('click',e=>{const p=e.target.closest('[data-p]');if(p){const i=p.dataset.p;delete photos[i];rows();poster();$(`input[type=file][data-i="${i}"]`).focus();return}
+  const b=e.target.closest('[data-r]');if(b){const i=b.dataset.r;reset(tiles[i]);rows();poster();$(`.num[data-i="${i}"]`).focus()}});
 $('#resetall').onclick=()=>{tiles.forEach(reset);rows();poster();$('.num').focus()};
 $('#rows').addEventListener('change',e=>{const {i,f}=e.target.dataset;
   if(f==='id'){tiles[i]={...(statList().find(s=>s.id===e.target.value)||blank())};rows();poster()}
