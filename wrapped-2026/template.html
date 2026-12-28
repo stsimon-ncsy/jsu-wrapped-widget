@@ -432,7 +432,8 @@ function go(i){
   $('#back').style.visibility=at?'visible':'hidden';$('#next').style.visibility=k==='end'||(k==='guess'&&r.guess==null)?'hidden':'visible';
   const H=(h,p='')=>`<div class="copy fade"><h2>${h}</h2>${p?`<p>${p}</p>`:''}</div>`,big=(n,h,p='')=>`<div class="copy fade"><div class="huge ${String(n).length>6?'xl':String(n).length>4?'long':''}">${n}</div><h2 style="font-size:28px;margin-top:10px">${h}</h2>${p?`<p>${p}</p>`:''}</div>`;
   const N=r.name,pct=Math.round(r.repeat*100);
-  if(isOwn(k)){const c=r.c.find(c=>c.id===k);el.innerHTML=c.big?big(esc(c.big),esc(c.h||'Your headline'),esc(c.p||'')):H(esc(c.h||'Your headline'),esc(c.p||''))}
+  if(isOwn(k)){const c=r.c.find(c=>c.id===k);el.innerHTML=c.big?big(esc(c.big),esc(c.h||'Your headline'),esc(c.p||'')):H(esc(c.h||'Your headline'),esc(c.p||''));
+    const b=$('#scene .huge');if(b&&b.scrollWidth>b.clientWidth)b.style.fontSize=parseFloat(getComputedStyle(b).fontSize)*b.clientWidth/b.scrollWidth*.98+'px'}
   if(k==='cover')el.innerHTML=H(words('cover.h',`${N}, this is your year in lights`),words('cover.p',r.kind==='national'?`${fmt(r.teens)} teens. ${kids(r).length} regions. One light for every ten teens.`:r.kind==='region'&&kids(r).length>1?`${fmt(r.teens)} teens. ${kids(r).length} chapters. One light for every teen.`:`Each one is a real teen. There are ${fmt(r.teens)}.`));
   if(k==='guess'){
     if(r.guess==null){const half=Math.max(r.step,Math.round(r.cap/2/r.step)*r.step);el.innerHTML=H(words('guess.h','How many moments of connection this year?'))+`<div class="ask fade"><output id="gv">${fmt(half)}</output><input id="gs" type="range" min="${r.step}" max="${r.cap}" step="${r.step}" value="${half}" aria-label="Your guess"><button id="gb">Lock in my guess</button></div>`;
