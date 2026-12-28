@@ -57,6 +57,7 @@ Most other files in `docs/` were written for the earlier player.
 | `wrapped-2026/template.html` | The story and the builder. **Edit this, not `wrapped-2026.html`.** |
 | `wrapped-2026/data.json` | The numbers: national, regions and chapters |
 | `wrapped-2026/edits.js` | What staff can edit, the limits, and how chapters are combined. The page and the Cloudflare service share it. |
+| `wrapped-2026/map.json` | State and province outlines for the map screen. Made by `make-map.mjs` from Natural Earth (public domain). |
 | `wrapped-2026/settings.json` | The address of the Cloudflare service |
 | `wrapped-2026/art/` | Optional artwork from Marketing |
 | `build-wrapped-2026.js` | Puts all of these into `wrapped-2026.html` |
@@ -77,8 +78,13 @@ It is a draft in that browser until it is sent and approved. Then its link works
 
 - Combined totals are simple sums. A teen who took part in two of the chapters counts in both.
 - The biggest event is the largest one among the chapters, and the "connected more than once" rate is weighted by teens.
-- "Show each chapter in the story" adds or removes the map screen.
+- "Show each chapter in the story" adds or removes the screen with a circle for each chapter.
 - The logo on the status image can be NCSY, JSU or both. Like the other image changes, it is not saved.
+
+## Hiding a screen
+
+Every screen in the builder except the opening and the last one has a "Show this screen in the story" box. Untick it and the screen
+stays in the builder, marked as hidden, but is skipped in the story. Like other edits, it goes through approval.
 
 ## Where the numbers come from
 
@@ -86,11 +92,14 @@ The numbers cover January 1 to December 27, 2026, from the NCSY database. They d
 
 - **Teens** are those marked Jewish, matching the standard reach queries.
 - **Events** include every recorded touchpoint, such as calls and second engagements, but only if at least one counted teen has attendance entered. Alumni events are left out.
+- **Active each month** (`active`) counts a teen in every month they came, so it adds up to more than the teen total. **First connections** (`months`) counts each teen once, in the first month we saw them that year. That makes January look big, because everyone active in January lands there. Neither is a KPI.
+- **December's active count** includes many year-end texting and outreach records. Leaving out texting, calls, recruitment and "reach" records, it is about 17,900 teens instead of 22,300, just under October.
+- **The map** (`map`) covers US states and Canadian provinces, for the national and region stories. It uses the state of the teen's school, or the home state if the school has none. 92% of teens could be placed. Places with fewer than 5 teens are left out. Israel and Chile are not on it. Lights are scattered inside each state and do not mark schools or homes.
 - **Chapter and region** are where the *event* was filed, not where the teen lives. Summer programs and PresCon follow the teen's home chapter.
 - **The three highlights** on the national, region and combined stories are worked out by the page, not stored: the highest share of new faces, the highest share who came back, and the most moments per teen. Groups under 30 teens are skipped, and one group cannot win twice. Staff can replace any name or line in the builder, through the usual approval.
 - Greater New Haven is in the data only so it can be combined. `small: true` keeps it out of the chapter list.
 
-**Known gap: there is no refresh script.** The two queries (`wrapped-2026.sql`, `wrapped-2026-shabbat.sql`) are not in this public repo.
+**Known gap: there is no refresh script.** The three queries (`wrapped-2026.sql`, `wrapped-2026-shabbat.sql`, `wrapped-2026-active-map.sql`) are not in this public repo.
 They are on the maintainer's computer, in the `prototype` folder of `wrapped-ncsy-jsu`, with the last results. The results were turned into
 `data.json` with one-off scripts. The build does check that every record adds up.
 

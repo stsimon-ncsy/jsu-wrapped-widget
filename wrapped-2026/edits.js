@@ -1,6 +1,6 @@
 // Rules for staff edits. The builder (inlined by build-wrapped-2026.js) and edit-service both use this file.
 // An edit only holds what differs from our own data:
-//   n numbers, t words, p photos {screen: {id, at}}, c the staff's own screens, m name and logo (custom Wrappeds only)
+//   n numbers, t words, p photos {screen: {id, at}}, h hidden screens, c the staff's own screens, m name and logo (custom Wrappeds only)
 export const NUMBERS = {
   teens: "Teens", visits: "Moments of connection", events: "Events", clubs: "JSU club meetings", latte: "Latte & Learns",
   shabbat: "Shabbat & Chag experiences", fresh: "New faces", repeat: "Connected more than once (%)", bigN: "Teens at your biggest event"
@@ -9,8 +9,10 @@ export const TEXTS = {
   "cover.h": ["Opening headline", 80], "cover.p": ["Opening line", 140],
   "guess.h": ["Guess question", 80],
   "types.h": ["Event types headline", 45], "types.clubs": ["Clubs label", 32], "types.latte": ["Latte & Learn label", 32], "types.shabbat": ["Shabbat label", 32],
-  "months.h": ["Months headline", 60], "months.p": ["Months line", 160],
-  "chapters.h": ["Map headline", 60], "shouts.h": ["Shout-outs headline", 45],
+  "active.h": ["Active each month headline", 60], "active.p": ["Active each month line", 160],
+  "months.h": ["First connections headline", 60], "months.p": ["First connections line", 160],
+  "map.h": ["Map headline", 60], "map.p": ["Map line", 120],
+  "chapters.h": ["Circles headline", 60], "shouts.h": ["Shout-outs headline", 45],
   "shouts.n1": ["First highlight", 26], "shouts.l1": ["First highlight line", 44], "shouts.n2": ["Second highlight", 26], "shouts.l2": ["Second highlight line", 44], "shouts.n3": ["Third highlight", 26], "shouts.l3": ["Third highlight line", 44],
   "new.h": ["New faces headline", 80],
   "back.h": ["Came back headline", 50], "back.p": ["Came back line", 120],
@@ -18,13 +20,13 @@ export const TEXTS = {
   "wide.h": ["Bigger sky headline", 70], "wide.p": ["Bigger sky line", 140],
   "end.h": ["Last headline", 50]
 };
-export const SCREENS = { cover: "Opening", guess: "Guess", types: "Event types", months: "Months", chapters: "Map", shouts: "Shout-outs", new: "New faces", back: "Came back", room: "Biggest event", wide: "Bigger sky" };
+export const SCREENS = { cover: "Opening", guess: "Guess", types: "Event types", active: "Active each month", months: "First connections", map: "Map", chapters: "Regions or chapters", shouts: "Shout-outs", new: "New faces", back: "Came back", room: "Biggest event", wide: "Bigger sky" };
 // Screens where a picture sits well behind the words. The others are drawn with the lights.
 export const PHOTO_SCREENS = ["cover", "types", "back", "room"];
 export const OWN_SCREENS = ["c1", "c2", "c3"];
 export const OWN_TEXT = { big: ["Big number or word", 8], h: ["Headline", 70], p: ["Smaller line", 140] };
 export const isCustom = (key) => /^custom:[a-z0-9-]{3,48}$/.test(key);
-export const blankStory = (slug) => ({ kind: "custom", slug, name: "", region: "", brand: "ncsy", teens: 0, events: 0, visits: 0, schools: 0, fresh: 0, clubs: 0, clubSchools: 0, latte: 0, shab: 0, learning: 0, summer: 0, prescon: 0, shabbat: 0, bigN: 0, bigName: "", repeat: 0, wider: 0, chapterCount: 0, months: null, from: null, hide: false });
+export const blankStory = (slug) => ({ kind: "custom", slug, name: "", region: "", brand: "ncsy", teens: 0, events: 0, visits: 0, schools: 0, fresh: 0, clubs: 0, clubSchools: 0, latte: 0, shab: 0, learning: 0, summer: 0, prescon: 0, shabbat: 0, bigN: 0, bigName: "", repeat: 0, wider: 0, chapterCount: 0, months: null, active: null, from: null, hide: false });
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const plain = (o) => o && typeof o === "object" && !Array.isArray(o) ? o : {};
 const tidy = (v) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]+/g, " ").replace(/\s+/g, " ").trim();
@@ -38,7 +40,7 @@ export function baseOf(ours, edits) {
   const r = { ...ours, from: list.map((c) => c.slug), hide: edits.m.hide === true, chapterCount: list.length }, big = list.filter((c) => c.bigName).sort((a, b) => b.bigN - a.bigN)[0];
   for (const k of ["teens", "events", "visits", "schools", "fresh", "clubs", "clubSchools", "latte", "shab", "learning", "summer", "prescon", "shabbat"]) r[k] = list.reduce((a, c) => a + (c[k] || 0), 0);
   r.repeat = list.reduce((a, c) => a + c.repeat * c.teens, 0) / r.teens;
-  r.months = Array.from({ length: 12 }, (_, i) => list.reduce((a, c) => a + c.months[i], 0));
+  for (const k of ["months", "active"]) r[k] = Array.from({ length: 12 }, (_, i) => list.reduce((a, c) => a + c[k][i], 0));
   if (big) { r.bigN = big.bigN; r.bigName = big.bigName; }
   if (list.every((c) => c.brand === "jsu")) r.brand = "jsu";
   return r;
@@ -47,7 +49,7 @@ export function baseOf(ours, edits) {
 // The story after edits. Our own record is never changed.
 export function applyEdits(plainOurs, edits) {
   const ours = baseOf(plainOurs, edits);
-  const e = plain(edits), n = plain(e.n), t = plain(e.t), m = plain(e.m), r = { ...ours, t, p: plain(e.p), c: Array.isArray(e.c) ? e.c : [] };
+  const e = plain(edits), n = plain(e.n), t = plain(e.t), m = plain(e.m), r = { ...ours, t, p: plain(e.p), c: Array.isArray(e.c) ? e.c : [], h: Array.isArray(e.h) ? e.h : [] };
   for (const k of Object.keys(NUMBERS)) if (own(n, k)) r[k] = k === "repeat" ? n[k] / 100 : n[k];
   if (own(n, "shabbat")) r.shab = Math.min(r.shab || 0, n.shabbat);
   if (t["room.name"]) r.bigName = t["room.name"];
@@ -58,6 +60,9 @@ export function applyEdits(plainOurs, edits) {
     r.months = exact.map(Math.floor);
     let left = r.teens - r.months.reduce((a, b) => a + b, 0);
     exact.map((v, i) => [v - Math.floor(v), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left > 0) { r.months[i]++; left--; } });
+    const scaled = (x) => Math.round(x * r.teens / ours.teens);
+    if (ours.active) r.active = ours.active.map((x, i) => Math.min(r.teens, Math.max(r.months[i], scaled(x))));
+    if (ours.map) r.map = Object.fromEntries(Object.entries(ours.map).map(([k, x]) => [k, scaled(x)]).filter((x) => x[1] > 0));
   }
   return r;
 }
@@ -105,6 +110,8 @@ export function checkEdits(plainOurs, raw) {
     else if (/^data:image\/jpeg;base64,/.test(x.data)) p[k] = { data: x.data, at: pos }; // not sent yet, only in the builder
     else bad("A photo did not load. Add it again.", k, "photo");
   }
+  const h = [...new Set(Array.isArray(e.h) ? e.h.map(String) : [])].sort();
+  if (h.some((k) => k === "cover" || !own(SCREENS, k))) bad("There is a hidden screen we do not recognize.", "cover", "");
   if (custom) {
     const w = words(plain(e.m).name, "The name", 40, "cover", "m:name");
     if (w) m.name = w; else bad("Give this Wrapped a name.", "cover", "m:name", true);
@@ -126,6 +133,7 @@ export function checkEdits(plainOurs, raw) {
   }
   // Older saved edits have only n and t, so leave out what is empty.
   const edits = { n, t };
+  if (h.length) edits.h = h;
   if (Object.keys(p).length) edits.p = p;
   if (c.length) edits.c = c;
   if (Object.keys(m).length) edits.m = m;

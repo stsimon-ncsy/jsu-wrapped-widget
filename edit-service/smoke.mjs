@@ -21,7 +21,7 @@ assert(ours, "test story exists");
 
 // the shared rules, on every story
 for (const r of DATA) {
-  for (const teens of [3, r.teens + 1, r.teens * 2 + 7]) { const a = applyEdits(r, { n: { teens } }); if (r.months) assert.equal(a.months.reduce((x, y) => x + y, 0), teens); }
+  for (const teens of [3, r.teens + 1, r.teens * 2 + 7]) { const a = applyEdits(r, { n: { teens } }); if (r.months) assert.equal(a.months.reduce((x, y) => x + y, 0), teens); if (r.active) assert(a.active.every((x, i) => x >= a.months[i] && x <= teens), `${r.slug} active months`); }
   assert.deepEqual(checkEdits(r, { n: { teens: r.teens } }).edits, { n: {}, t: {} }, "our own number is not an edit");
   assert.equal(checkEdits(r, {}).errors.length, 0, r.slug);
 }
@@ -117,12 +117,19 @@ await form(w.link, { do: "approve", version: await version(w.link) }); assert.eq
 assert.match(await (await fetch(`${B}/admin`, { headers: { cookie } })).text(), /Take it down/);
 await form(`${B}/admin/restore`, { story: C }, { cookie }); assert(!(await live())[C]);
 
+// hidden screens: reviewed, saved, and only ones we know
+assert.equal((await post({ story: K, ...by, edits: { h: ["cover"] } }))[0], 400); assert.equal((await post({ story: K, ...by, edits: { h: ["nope"] } }))[0], 400);
+const hid = await send(K, { n: {}, t: {}, h: ["months", "active", "months"] }); html = await (await fetch(hid.link)).text();
+assert(html.includes("Hidden screens") && html.includes("Active each month, First connections"), "the approver sees hidden screens");
+await form(hid.link, { do: "approve", version: await version(hid.link) }); assert.deepEqual((await live())[K].h, ["active", "months"]);
+await form(`${B}/admin/restore`, { story: K }, { cookie });
+
 // several chapters added up
 useChapters(DATA);
 const three = ["stamford", "greater-hartford", "greater-new-haven"], parts = three.map((s) => DATA.find((r) => r.kind === "chapter" && r.slug === s)), sum = (k) => parts.reduce((a, c) => a + c[k], 0);
 const mix = applyEdits(blankStory("mix"), { m: { name: "Connecticut", from: three } });
 for (const k of ["teens", "events", "visits", "fresh", "clubs", "latte", "shabbat"]) assert.equal(mix[k], sum(k), k);
-assert.equal(mix.months.reduce((a, b) => a + b, 0), sum("teens")); assert.equal(mix.bigN, Math.max(...parts.map((c) => c.bigN))); assert(mix.repeat > 0 && mix.repeat <= 1);
+assert.equal(mix.months.reduce((a, b) => a + b, 0), sum("teens")); assert.deepEqual(mix.active, parts[0].active.map((_, i) => parts.reduce((a, c) => a + c.active[i], 0))); assert.equal(mix.bigN, Math.max(...parts.map((c) => c.bigN))); assert(mix.repeat > 0 && mix.repeat <= 1);
 assert.equal(applyEdits(blankStory("mix"), { n: { teens: 380 }, m: { name: "Connecticut", from: three } }).months.reduce((a, b) => a + b, 0), 380);
 const M = `custom:mix-${Date.now().toString(36)}`, combo = (from, more = {}) => ({ n: {}, t: {}, m: { name: "Connecticut", from, ...more } });
 assert.equal((await post({ story: M, ...by, edits: combo(["stamford"]) }))[0], 400, "one chapter is not a combination");

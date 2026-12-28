@@ -12,6 +12,7 @@ const dataUri = (file) => {
 };
 
 const records = JSON.parse(fs.readFileSync(path.join(DIR, "data.json"), "utf8"));
+const map = JSON.parse(fs.readFileSync(path.join(DIR, "map.json"), "utf8"));
 const seen = new Set();
 const problems = [];
 
@@ -22,6 +23,8 @@ records.forEach((r) => {
   if (seen.has(key)) problems.push(`${key}: duplicate link name`);
   if (r.fresh > r.teens || r.repeat > 1 || r.visits < r.teens) problems.push(`${key}: totals do not add up`);
   if (months !== r.teens) problems.push(`${key}: months add up to ${months}, not ${r.teens}`);
+  if (!Array.isArray(r.active) || r.active.length !== 12 || r.active.some((n, i) => n < r.months[i] || n > r.teens)) problems.push(`${key}: teens active each month do not fit the other totals`);
+  if (r.map && (Object.keys(r.map).some((k) => !map[k]) || Object.values(r.map).reduce((sum, n) => sum + n, 0) > r.teens)) problems.push(`${key}: map does not fit the teens`);
   seen.add(key);
 });
 
@@ -46,6 +49,7 @@ const html = fs.readFileSync(path.join(DIR, "template.html"), "utf8")
   .replace("/*RULES*/", () => rules)
   .replace("/*EDITS_URL*/", () => json(settings.editsUrl || ""))
   .replace("/*DATA*/", () => json(records))
+  .replace("/*MAP*/", () => json(map))
   .replace("/*ART*/", () => json(art))
   .replace("/*LOGOS*/", () => json(logos));
 

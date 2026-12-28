@@ -136,7 +136,11 @@ body.public,html:has(body.public){background:var(--night)}
 .shouts{position:absolute;left:26px;right:26px;top:33%;z-index:2;display:grid;gap:26px;pointer-events:none}
 .shouts b{display:block;font-size:27px;font-weight:850;font-stretch:112%;line-height:1.08;color:#ffd27a}
 .shouts span{font-size:17px;line-height:1.3}
-.tag.mo{width:28px;font-size:12px}
+.tag.mo{width:28px;font-size:12px}.tag.num{font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.places{position:absolute;left:16px;right:16px;z-index:3;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.places button{min-height:36px;border:0;border-radius:8px;padding:0 11px;background:#1b1440d9;color:#fff;font-size:14px;font-weight:600;cursor:pointer}.places b{color:#ffd27a;margin-left:5px}.places button[aria-pressed=true]{box-shadow:0 0 0 2px #fff}
+.off #lights,.off #scene .copy,.off #scene .shouts,.off #scene .places{opacity:.35}
+.off::after{content:"Hidden from the story";position:absolute;z-index:4;left:50%;top:46%;transform:translate(-50%,-50%);padding:10px 16px;border-radius:8px;background:#fff;color:#1b1440;font-weight:800;white-space:nowrap;pointer-events:none}
 .kids{margin-top:30px}.kids h2{font-size:18px;margin-bottom:10px}
 .kids div{display:flex;flex-wrap:wrap;gap:8px}
 .kids button{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;font-weight:600;font-size:14px;cursor:pointer}
@@ -383,6 +387,8 @@ $('#cap').onclick=()=>{track('caption_copy');copy(caption(),'Caption copied. Pas
 $('#stats').onclick=()=>{track('stats_copy');copy(`${rec.name}, ${YEAR} (January 1 to December 27)\n`+tiles.map(t=>`${shown(t)} ${t.label}`).join('\n'),'Stats copied. Paste them into the Canva template.')};
 
 /* ---------- interactive story ---------- */
+// State and province outlines, 4000 units wide. Made by make-map.mjs.
+const MAP=/*MAP*/;
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const SKY=['linear-gradient(#0b0729,#1c1152)','linear-gradient(#150b47,#38209a)','linear-gradient(#2a15a0,#6a2bff)','linear-gradient(#4a1fc4,#b72bc4)','linear-gradient(#5a1fb0,#e02c86)','linear-gradient(#6a1f9e,#ff5a5f)','linear-gradient(#a3207f,#ff9038)'];
 // The slider stops at a round number just under the real total, so the reveal is always "even more".
@@ -416,7 +422,7 @@ function buildScenes(){
   const r=rec,s=[];
   s.push({k:'cover'}); if(r.visits)s.push({k:'guess'});
   if(types(r).length>1)s.push({k:'types'});
-  if(r.months)s.push({k:'months'});
+  if(r.active)s.push({k:'active'});if(r.months)s.push({k:'months'});if(r.map)s.push({k:'map'});
   if(kids(r).length>1){s.push({k:'chapters'});if(shouts(r).length===3)s.push({k:'shouts'})}
   if(r.fresh&&r.fresh<r.teens)s.push({k:'new'});
   if(r.repeat>0&&r.repeat<1)s.push({k:'back'});
@@ -425,9 +431,10 @@ function buildScenes(){
   s.push({k:'end'});
   // the staff's own screens, in the order they were added
   for(const c of r.c||[]){let i=s.findIndex(x=>x.k===c.after);if(i<0)i=s.length-2;while(isOwn(s[i+1].k))i++;s.splice(i+1,0,{k:c.id})}
-  scenes=s;Object.values(r.p||{}).forEach(p=>{new Image().src=photoUrl(p)});
+  // hidden screens stay in the builder, so they can be switched back on
+  scenes=canEdit()?s:s.filter(x=>!(r.h||[]).includes(x.k));Object.values(r.p||{}).forEach(p=>{new Image().src=photoUrl(p)});
   if(r.visits)Object.assign(r,guessRange(r.visits));r.guess=null;
-  $('#bars').innerHTML=s.map(()=>'<i></i>').join('');
+  $('#bars').innerHTML=scenes.map(()=>'<i></i>').join('');
 }
 const photoUrl=p=>p.data||EDITS_URL+'/photo/'+p.id;
 function picture(k){
@@ -450,7 +457,9 @@ function go(i){
     if(r.guess==null){const half=Math.max(r.step,Math.round(r.cap/2/r.step)*r.step);el.innerHTML=H(words('guess.h','How many moments of connection this year?'))+`<div class="ask fade"><output id="gv">${fmt(half)}</output><input id="gs" type="range" min="${r.step}" max="${r.cap}" step="${r.step}" value="${half}" aria-label="Your guess"><button id="gb">Lock in my guess</button></div>`;
       $('#gs').oninput=()=>$('#gv').textContent=fmt(+$('#gs').value);$('#gb').onclick=()=>{r.guess=+$('#gs').value;track('guess',k);go(at);burst=1}}
     else{const avg=r.visits/r.teens;el.innerHTML=big(fmt(r.visits),guessLine(r.visits,r.guess),`You guessed ${fmt(r.guess)}. ${avg>=1.95?`That's about ${Math.round(avg)} moments for every teen.`:r.events?`Across ${fmt(r.events)} events.`:''}`)}}
-  if(k==='months'){const m=r.months.indexOf(Math.max(...r.months));el.innerHTML=H(words('months.h','The lights came on all year'),words('months.p',`Each teen appears in the month we first connected in ${YEAR}. ${MONTHS[m]} switched on the most.`))}
+  if(k==='active')el.innerHTML=H(words('active.h','Month after month, teens showed up'),words('active.p','Teens we connected with each month. Many came back again and again, so they count in every month they came.'));
+  if(k==='map'){const one=framed(r);el.innerHTML=H(words('map.h',r.kind==='national'?`${Object.keys(r.map).filter(s=>s!=='DC').length} states and provinces, all aglow`:one.length===1?`${MAP[one[0]].name}, all aglow`:`${N}, all aglow`),words('map.p','More light, more teens. Tap a place to see how many.'))}
+  if(k==='months')el.innerHTML=H(words('months.h','And this is when each light came on'),words('months.p',`Each teen lights up once, in the month we first connected in ${YEAR}. By December, all ${fmt(r.teens)} were glowing.`))
   if(k==='types')el.innerHTML=H(words('types.h','What brought us together'))+`<div class="shouts types fade">${types(r).map(t=>`<div><b>${fmt(t[0])}</b><span>${words(t[2],t[1])}</span></div>`).join('')}</div>`;
   if(k==='shouts')el.innerHTML=H(words('shouts.h',`Three ${inside(r)}, three reasons to cheer`))+`<div class="shouts fade">${shouts(r).map((s,i)=>`<div><b>${words('shouts.n'+(i+1),s.c.name)}</b><span>${words('shouts.l'+(i+1),s.line)}</span></div>`).join('')}</div>`;
   if(k==='chapters')el.innerHTML=H(words('chapters.h',r.kind==='national'?`${kids(r).length} regions, one big year`:`${kids(r).length} chapters, one ${N}`),'Bigger circles, more teens. Tap one.');
@@ -461,14 +470,50 @@ function go(i){
   if(k==='end'){poster();el.innerHTML=`<div class="end fade"><h2>${words('end.h','Pass the light on')}</h2><img alt="Your Wrapped image" src="${$('#poster').toDataURL('image/jpeg',.85)}"><div class="two"><button id="sh">Share</button><button id="rp">${trail.length?`Back to ${esc(trail[trail.length-1].name)}`:'Play again'}</button></div></div>`;
     $('#rp').onclick=()=>{if(trail.length){const f=trail.pop();load(f.kind+':'+f.slug,'chapters')}else{r.guess=null;go(0)}};
     $('#sh').onclick=async()=>{track('share_click','end');const f=new File([await blob()],r.slug+'-wrapped.png',{type:'image/png'}),d={files:[f],text:caption()};if(navigator.canShare&&navigator.canShare(d)){try{await navigator.share(d)}catch{}}else{save();copy(caption(),'Image downloaded and caption copied.')}}}
-  picture(k);arrange(k);trackCard(k);editor(k);
+  $('#stage').classList.toggle('off',(r.h||[]).includes(k));picture(k);arrange(k);trackCard(k);editor(k);
 }
 $('#next').onclick=()=>go(at+1);$('#back').onclick=()=>go(at-1);
-$('#stage').addEventListener('click',e=>{if(e.target.closest('button,input,.end,.ask')||scenes[at].k==='chapters'&&e.target.closest('.copy'))return;const b=$('#stage').getBoundingClientRect(),left=e.clientX-b.left<b.width*.3;if(!left&&$('#next').style.visibility==='hidden')return;go(at+(left?-1:1))});
+$('#stage').addEventListener('click',e=>{if(e.target.closest('button,input,.end,.ask')||scenes[at].k==='chapters'&&e.target.closest('.copy'))return;const b=$('#stage').getBoundingClientRect();if(scenes[at].k==='map'){const s=placeAt(e.clientX-b.left,e.clientY-b.top);if(s){showPlace(s);return}}const left=e.clientX-b.left<b.width*.3;if(!left&&$('#next').style.visibility==='hidden')return;go(at+(left?-1:1))});
 addEventListener('keydown',e=>{if($('#story').hidden||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight'&&$('#next').style.visibility!=='hidden')go(at+1);if(e.key==='ArrowLeft')go(at-1)});
 
+/* ---------- the map ---------- */
+const PATHS=Object.fromEntries(Object.entries(MAP).map(([k,m])=>[k,new Path2D(m.d)]));
+let geo=null;
+const placed=r=>Object.entries(r.map||{}).sort((a,b)=>b[1]-a[1]);
+// The places a story zooms to. A region's events draw a few teens from far away, and those shouldn't shrink the map,
+// so a small place only counts when this region reaches more teens there than any other region does.
+function framed(r){const p=placed(r),tot=p.reduce((a,x)=>a+x[1],0),home=(k,c)=>regions.every(o=>o.slug===r.slug||!o.map||(o.map[k]||0)<c);return p.filter(([k,c],i)=>!i||r.kind==='national'||c/tot>=.03||c/tot>=.01&&home(k,c)).map(x=>x[0])}
+// Fits the map between the words and the buttons, lists the biggest places, and returns the ones in view.
+function drawPlaces(y0,y1){
+  const list=placed(rec),keys=framed(rec),nat=rec.kind==='national',row=document.createElement('div');row.className='places fade';
+  let b=[1e9,1e9,-1e9,-1e9];keys.forEach(k=>{const q=MAP[k].box;b=[Math.min(b[0],q[0]),Math.min(b[1],Math.max(q[1],nat?-150:-480)),Math.max(b[2],q[2]),Math.max(b[3],q[3])]});
+  row.style.visibility='hidden';row.innerHTML=list.filter(x=>keys.includes(x[0])).slice(0,vh<600?3:5).map(([k,c])=>`<button type="button" data-place="${k}" aria-pressed="false">${esc(MAP[k].name)}<b>${fmt(c)}</b></button>`).join('');$('#scene').append(row);
+  const h=row.offsetHeight,room=y1-y0-h-26,s=Math.min((vw-28)/(b[2]-b[0]),room/(b[3]-b[1])),mh=(b[3]-b[1])*s,top=y0+6+(room-mh)*.45,ox=vw/2-(b[0]+b[2])/2*s,oy=top-b[1]*s;
+  geo={lights:{},s,ox,oy,top:y0+2,bottom:y0+6+room+8,to:(x,y)=>[ox+x*s,oy+y*s]};
+  row.style.top=Math.min(y1-h,top+mh+22)+'px';row.style.visibility='';geo.bottom=Math.min(geo.bottom,parseFloat(row.style.top)-6);
+  row.onclick=e=>{const p=e.target.closest('button');if(p)showPlace(p.dataset.place)};
+  outline();
+  return list.filter(([k])=>{const q=MAP[k].box,[l,t]=geo.to(q[0],q[1]),[r,u]=geo.to(q[2],q[3]);return keys.includes(k)||(l+r)/2>0&&(l+r)/2<vw&&(t+u)/2>geo.top&&(t+u)/2<geo.bottom});
+}
+function outline(sel){
+  const max=Math.max(...Object.values(rec.map)),c=document.createElement('canvas');c.width=vw*2;c.height=vh*2;const g=c.getContext('2d');
+  g.setTransform(2*geo.s,0,0,2*geo.s,2*geo.ox,2*geo.oy);g.lineJoin='round';
+  for(const k in PATHS){const v=rec.map[k]||0;g.fillStyle=v?`rgba(255,194,75,${.08+.24*Math.sqrt(v/max)})`:'rgba(255,255,255,.1)';g.fill(PATHS[k]);g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=.8/geo.s;g.stroke(PATHS[k])}
+  if(sel){g.strokeStyle='#fff';g.lineWidth=2.2/geo.s;g.stroke(PATHS[sel])}
+  // soft top and bottom edges, so neighbors never run into the words
+  g.setTransform(2,0,0,2,0,0);g.globalCompositeOperation='destination-in';const f=g.createLinearGradient(0,geo.top,0,geo.bottom),e=Math.min(.2,22/(geo.bottom-geo.top));f.addColorStop(0,'#0000');f.addColorStop(e,'#000');f.addColorStop(1-e,'#000');f.addColorStop(1,'#0000');g.fillStyle=f;g.fillRect(0,0,vw,vh);
+  extra=c;extraT=1;
+}
+// The place under a tap, or the closest one with teens for small states
+function placeAt(X,Y){
+  if(!geo||Y<geo.top||Y>geo.bottom)return null;const x=(X-geo.ox)/geo.s,y=(Y-geo.oy)/geo.s;let best=null,near=16;
+  for(const k in rec.map){if(hit.isPointInPath(PATHS[k],x,y))return k;const q=MAP[k].box,d=Math.hypot(Math.max(q[0]-x,0,x-q[2]),Math.max(q[1]-y,0,y-q[3]))*geo.s;if(d<near){near=d;best=k}}
+  return best;
+}
+function showPlace(k){outline(k);const [a,b]=geo.lights[k]||[0,0],all=Object.values(geo.lights).reduce((m,x)=>Math.max(m,x[1]),0);for(let i=0;i<all;i++){P[i].ta=i>=a&&i<b?1:.22;if(calm)P[i].a=P[i].ta}document.querySelectorAll('.places button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.place===k));$('#scene .copy').innerHTML=`<h2>${esc(MAP[k].name)}</h2><p aria-live="polite">${fmt(rec.map[k])} teens</p>`}
+
 /* ---------- the lights ---------- */
-let P=[],burst=0,extra=null,extraA=0,extraT=0,vw=0,vh=0,moveAt=0;
+let P=[],burst=0,extra=null,extraA=0,extraT=0,vw=0,vh=0,moveAt=0,lastAt=0;
 const cv=$('#lights'),cx=cv.getContext('2d'),hit=document.createElement('canvas').getContext('2d');
 const flame=new Path2D('M503 725C430 690 382 620 382 530C382 380 480 310 603 274C540 320 502 380 502 445C502 530 584 550 584 628C584 670 555 702 503 725Z');
 // even fill: find the hex grid that just holds n lights, then take the few extra from the rim so there are no holes
@@ -507,8 +552,18 @@ function arrange(k){
     for(let q=0;q<500;q++){for(const a of b){a.x+=(mid-a.x)*.004;a.y+=(body-a.y)*.004}for(const a of b)for(const c of b)if(a!==c){const dx=c.x-a.x,dy=c.y-a.y,D=Math.hypot(dx,dy)||1,m=a.R+c.R+9-D;if(m>0){a.x-=dx/D*m/2;a.y-=dy/D*m/2;c.x+=dx/D*m/2;c.y+=dy/D*m/2}}for(const a of b){a.x=Math.max(a.R+10,Math.min(vw-a.R-10,a.x));a.y=Math.max(za+a.R,Math.min(y1-a.R,a.y))}}
     let from=0;b.forEach((a,i)=>{const m=i===b.length-1?n-from:Math.min(n-from,Math.round(n*a.c.teens/tot));put(disc(m,a.x,a.y,a.R),0,1,from);glimmer(from,m);from+=m;const e=document.createElement('button');e.className='bub fade';e.style.cssText=`left:${a.x}px;top:${a.y}px;width:${Math.max(28,a.R*2)}px;height:${Math.max(28,a.R*2)}px`;e.setAttribute('aria-label',a.c.name);e.setAttribute('aria-pressed',false);if(a.R>36)e.innerHTML=`<span>${esc(a.c.name)}</span>`;else if(cs.length<7)e.innerHTML=`<span class="out" style="left:calc(50% + ${Math.max(0,70-a.x)-Math.max(0,a.x+70-vw)}px)">${esc(a.c.name)}</span>`;
       e.onclick=()=>{document.querySelectorAll('.bub').forEach(q=>q.setAttribute('aria-pressed',q===e));$('#scene .copy').innerHTML=`<h2 style="font-size:27px">${esc(a.c.name)}</h2><p style="margin-top:6px">${fmt(a.c.teens)} teens, ${fmt(a.c.visits)} moments of connection</p>${a.c.small?'':'<button class="go">See their Wrapped</button>'}`;if(!a.c.small)$('#scene .go').onclick=()=>{track('explore','chapters');trail.push(rec);load(a.c.kind+':'+a.c.slug)}};$('#scene').append(e)})}
-  if(k==='months'){const top=$('#scene .copy').getBoundingClientRect().bottom-$('#stage').getBoundingClientRect().top+18,base=vh*.82,col=(vw-36)/12,ms=rec.months.map(c=>Math.round(c/S)),M=Math.max(...ms);let s=col*.8,per=1;for(;s>.4;s*=.97){per=Math.max(1,Math.floor(col*.84/s));if(Math.ceil(M/per)*s<=base-top)break}
-    let q=0;ms.forEach((c,m)=>{const x0=18+col*m+(col-(per-1)*s)/2;for(let i=0;i<c;i++)t[q++]=[x0+(i%per)*s,base-(i/per|0)*s,s,0,1];tag(18+col*(m+.5),base+12,MONTHS[m][0],'mo')});for(let i=q;i<n;i++)t[i]=[mid,base,4,0,0];glimmer(0,q)}
+  if(k==='months'||k==='active'){const top=$('#scene .copy').getBoundingClientRect().bottom-$('#stage').getBoundingClientRect().top+34,base=vh*.82,col=(vw-36)/12,ms=rec[k].map(c=>Math.round(c/S));
+    // teens who came in several months would need more lights than we have, so here the lights are shared out in proportion
+    if(k==='active'){const sum=rec.active.reduce((a,c)=>a+c,0);rec.active.forEach((c,m)=>ms[m]=c?Math.max(1,Math.floor(c/sum*n)):0)}
+    const M=Math.max(...ms),short=c=>c>=9950?Math.round(c/1000)+'k':c>=1000?(c/1000).toFixed(1)+'k':c;let s=col*.8,per=1;for(;s>.4;s*=.97){per=Math.max(1,Math.floor(col*.84/s));if(Math.ceil(M/per)*s<=base-top)break}
+    let q=0;ms.forEach((c,m)=>{const x0=18+col*m+(col-(per-1)*s)/2;for(let i=0;i<c&&q<n;i++)t[q++]=[x0+(i%per)*s,base-(i/per|0)*s,s,0,1];if(rec[k][m])tag(18+col*(m+.5),base-Math.ceil(c/per)*s-13,short(rec[k][m]),'mo num');tag(18+col*(m+.5),base+12,MONTHS[m][0],'mo')});for(let i=q;i<n;i++)t[i]=[mid,base,4,0,0];glimmer(0,q)}
+  if(k==='map'){const shown=drawPlaces(y0,y1);let q=0;
+    for(const [id,c] of shown){const [x0,a,x1,b]=MAP[id].box,m=Math.min(n-q,Math.max(1,Math.round(c/S))),from=q;let tries=0;
+      while(q<from+m&&tries<m*60+400){tries++;const x=x0+r()*(x1-x0),y=a+r()*(b-a),[X,Y]=geo.to(x,y);if(Math.hypot(x-2000,y+4430)>4606&&X>2&&X<vw-2&&Y>geo.top&&Y<geo.bottom&&hit.isPointInPath(PATHS[id],x,y))t[q++]=[X,Y,0,0,1]}
+      while(q<from+m)t[q++]=[...geo.to((x0+x1)/2,(a+b)/2),0,0,1];
+      geo.lights[id]=[from,q];
+      const s=Math.max(2.4,Math.min(9,Math.sqrt((x1-x0)*(b-a)*geo.s**2*m/tries/m)*.9));for(let i=from;i<q;i++)t[i][2]=s;glimmer(from,q-from)}
+    for(let i=q;i<n;i++)t[i]=[P[i].x,P[i].y,4,0,0]}
   if(k==='shouts'||k==='types'){const at=clear('#scene h2,#scene .shouts b,#scene .shouts span'),dim=Math.max(.13,Math.min(.6,500/n));for(let i=0;i<n;i++)t[i]=[...at(),5,i%2,dim]}
   if(k==='new'){const f=Math.round(rec.fresh/S),b=n-f,q=Math.sqrt(f)+Math.sqrt(b),R=Math.min((vw-70)/2,(y1-y0-72)/2*q/Math.max(Math.sqrt(f),Math.sqrt(b))),r1=R*Math.sqrt(f)/q,r2=R*Math.sqrt(b)/q,m=Math.max(r1,r2),gap=(vw-2*r1-2*r2)/3,x1=gap+r1,x2=vw-gap-r2,y=Math.max(y0+m,Math.min(vh*.5,y1-m-64));put(disc(f,x1,y,r1),0,1);put(disc(b,x2,y,r2),1,.9,f);const cl=v=>Math.max(75,Math.min(vw-75,v));tag(cl(x1),y+m+16,`<b style="color:#ffd27a">${fmt(rec.fresh)}</b>new this year`);tag(cl(x2),y+m+16,`<b>${fmt(rec.teens-rec.fresh)}</b>already family`)}
   if(k==='back'){const m=Math.round(n*rec.repeat);const Q=Math.min(vw*.35,(y1-y0)/2),yy=Math.max(y0+Q,Math.min(vh*.62,y1-Q));put(disc(m,mid,yy,Q));for(let i=m;i<n;i++){let x,y=0;for(let q=0;q<20&&y<y0+4;q++){const a=r()*6.28,R=Q*(1.15+r()*.55);x=mid+Math.cos(a)*R;y=yy+Math.sin(a)*R}t[i]=[x,Math.max(y,y0+4),6,1,.35]}}
@@ -525,9 +580,9 @@ const spr=['255,194,75','255,255,255','255,228,120','255,178,40'].map(c=>{const 
 function frame(now){
   requestAnimationFrame(frame);if($('#story').hidden||!vw)return;
   cx.clearRect(0,0,vw,vh);extraA+=(extraT-extraA)*(calm?1:.04);if(extra&&extraA>.01){cx.globalAlpha=extraA;cx.drawImage(extra,0,0,vw,vh)}
-  burst*=.95;
+  burst*=.95;const fade=1-.92**(Math.min(250,now-lastAt)/16.7);lastAt=now; // by time, so slow phones fade just as fast
   for(const p of P){
-    if(!calm){const u=Math.max(0,Math.min(1,(now-moveAt-p.d)/950)),e=1-(1-u)**3;p.x=p.sx+(p.tx-p.sx)*e;p.y=p.sy+(p.ty-p.sy)*e;p.a+=(p.ta-p.a)*.08}
+    if(!calm){const u=Math.max(0,Math.min(1,(now-moveAt-p.d)/950)),e=1-(1-u)**3;p.x=p.sx+(p.tx-p.sx)*e;p.y=p.sy+(p.ty-p.sy)*e;p.a+=(p.ta-p.a)*fade}
     const tw=calm?1:.82+.18*Math.sin(now/700+p.ph),z=p.r*2.9*(1+burst*1.4);cx.globalAlpha=Math.min(1,p.a*tw);cx.drawImage(spr[p.c],p.x-z,p.y-z,z*2,z*2)}
   cx.globalAlpha=1}
 requestAnimationFrame(frame);
@@ -536,14 +591,14 @@ addEventListener('resize',()=>{if(!$('#story').hidden)go(at)});
 /* ---------- editing the story (builder only) ---------- */
 let lastScreen='',esent=null,redraw=0,tried=false,kept=true,sending=false;
 const store={get(k){try{return JSON.parse(localStorage.getItem('wrapped26:'+k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem('wrapped26:'+k):localStorage.setItem('wrapped26:'+k,JSON.stringify(v));return true}catch{return false}}};
-const FIELDS={cover:['teens','cover.h','cover.p'],guess:['visits','guess.h'],types:['types.h','clubs','types.clubs','latte','types.latte','shabbat','types.shabbat'],months:['months.h','months.p'],chapters:['chapters.h'],shouts:['shouts.h','shouts.n1','shouts.l1','shouts.n2','shouts.l2','shouts.n3','shouts.l3'],new:['fresh','new.h'],back:['repeat','back.h','back.p'],room:['bigN','room.h','room.name'],wide:['wide.h','wide.p'],end:['end.h']};
-const same=(a,b)=>{const s=o=>Object.entries(o||{}).sort((x,y)=>x[0]<y[0]?-1:1),f=e=>JSON.stringify([s(e.n),s(e.t),s(e.p).map(([k,v])=>[k,v.id||v.data,v.at]),(e.c||[]).map(s),s(e.m)]);return f(a)===f(b)};
+const FIELDS={cover:['teens','cover.h','cover.p'],guess:['visits','guess.h'],types:['types.h','clubs','types.clubs','latte','types.latte','shabbat','types.shabbat'],active:['active.h','active.p'],months:['months.h','months.p'],map:['map.h','map.p'],chapters:['chapters.h'],shouts:['shouts.h','shouts.n1','shouts.l1','shouts.n2','shouts.l2','shouts.n3','shouts.l3'],new:['fresh','new.h'],back:['repeat','back.h','back.p'],room:['bigN','room.h','room.name'],wide:['wide.h','wide.p'],end:['end.h']};
+const same=(a,b)=>{const s=o=>Object.entries(o||{}).sort((x,y)=>x[0]<y[0]?-1:1),f=e=>JSON.stringify([s(e.n),s(e.t),s(e.p).map(([k,v])=>[k,v.id||v.data,v.at]),(e.c||[]).map(s),s(e.m),e.h||[]]);return f(a)===f(b)};
 const canEdit=()=>!pub&&!!EDITS_URL,key=()=>keyOf(rec),current=()=>drafts[key()]||live[key()]||NONE,isOwn=k=>OWN_SCREENS.includes(k);
 const checked=()=>checkEdits(OURS.get(key()),current());
 // Every change goes through here: copy what is live into a draft, change it, keep it in this browser.
 function edit(change){
-  const k=key(),l=live[k]||NONE,d=drafts[k]||(drafts[k]=JSON.parse(JSON.stringify({v:l.v,n:l.n,t:l.t,p:l.p||{},c:l.c||[],m:l.m||{}})));
-  d.p=d.p||{};d.c=d.c||[];d.m=d.m||{};change(d);
+  const k=key(),l=live[k]||NONE,d=drafts[k]||(drafts[k]=JSON.parse(JSON.stringify({v:l.v,n:l.n,t:l.t,p:l.p||{},c:l.c||[],m:l.m||{},h:l.h||[]})));
+  d.p=d.p||{};d.c=d.c||[];d.m=d.m||{};d.h=d.h||[];change(d);
   if(rec.kind!=='custom'&&same(d,l))delete drafts[k];
   kept=store.set('draft:'+k,drafts[k]||null);if(!sending)$('#esay').textContent='';
 }
@@ -574,8 +629,9 @@ function editor(k){
   $('#ehint').textContent=isOwn(k)?'This screen is all yours.':rec.kind==='custom'?'Leave our wording or write your own.':'Leave a box empty to keep ours.';
   if(k==='shouts')$('#ehint').textContent='We pick these from the numbers: most new faces, most who came back, and most moments per teen. Change any of them, or leave a box empty to keep ours.';
   const has=x=>scenes.some(s=>s.k===x),custom=rec.kind==='custom';
-  $('#efields').innerHTML=isOwn(k)?ownFields(k):custom&&k==='cover'?customCover():(FIELDS[k]||[]).map(f=>field(f)).join('')+(PHOTO_SCREENS.includes(k)?photoField(k):'')
-    +(k==='cover'&&!has('room')?`<details ${current().n.bigN||current().t['room.name']?'open':''}><summary>Add a screen for your biggest event</summary>${field('bigN')+field('room.name')}</details>`:'');
+  const see=SCREENS[k]&&k!=='cover'?`<label class="tick"><input type="checkbox" data-see ${(current().h||[]).includes(k)?'':'checked'}>Show this screen in the story</label>`:'';
+  $('#efields').innerHTML=see+(isOwn(k)?ownFields(k):custom&&k==='cover'?customCover():(FIELDS[k]||[]).map(f=>field(f)).join('')+(PHOTO_SCREENS.includes(k)?photoField(k):'')
+    +(k==='cover'&&!has('room')?`<details ${current().n.bigN||current().t['room.name']?'open':''}><summary>Add a screen for your biggest event</summary>${field('bigN')+field('room.name')}</details>`:''));
   state();
 }
 // What still has to be filled in or fixed. Shown before anyone presses Send, and each line jumps to its box.
@@ -638,6 +694,7 @@ $('#efields').addEventListener('input',e=>{
 });
 $('#efields').addEventListener('change',async e=>{
   const x=e.target,k=scenes[at].k;
+  if('see' in x.dataset){edit(d=>{d.h=d.h.filter(s=>s!==k);if(!x.checked)d.h=[...d.h,k].sort()});lastScreen='';refresh();$('[data-see]').focus();return}
   if('show' in x.dataset){edit(d=>{if(x.checked)delete d.m.hide;else d.m.hide=true});lastScreen='';refresh();$('[data-show]').focus();return}
   if(x.dataset.ch){const list=$('.chlist'),top=list.scrollTop,q=$('[data-x=from]').value,slug=x.dataset.ch;
     edit(d=>{const s=new Set(d.m.from||[]);if(x.checked)s.add(slug);else s.delete(slug);if(s.size)d.m.from=[...s].sort();else delete d.m.from});
