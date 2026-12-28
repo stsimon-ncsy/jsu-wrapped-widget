@@ -3241,7 +3241,7 @@ function runRenderSmokeScriptSmoke() {
 
   assert(goodReport.ok, `render smoke validator rejected good DOM: ${goodReport.errors.join("; ")}`);
   assert(!badReport.ok && badReport.errors.some((error) => error.includes("chapter story")), "render smoke validator should reject blank story DOM");
-  assert(dryRunOutput.includes("/?qa=render-smoke"), "render smoke dry run should list the no-parameter picker URL");
+  assert(dryRunOutput.includes("/?classic=1&qa=render-smoke"), "render smoke dry run should list the no-parameter picker URL");
   assert(dryRunOutput.includes("/?chapter=baltimore"), "render smoke dry run should list the Baltimore story URL");
   assert(dryRunOutput.includes("/cta-prefill-smoke.html?chapter=baltimore"), "render smoke dry run should list the CTA prefill smoke page");
   assert(dryRunOutput.includes("/cta-link-smoke.html?chapter=baltimore"), "render smoke dry run should list the CTA link smoke page");

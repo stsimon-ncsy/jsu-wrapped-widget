@@ -40,7 +40,7 @@ function addError(errors, message) {
 }
 
 async function checkTeenPicker(cdp, baseUrl, viewport, errors, timeoutMs) {
-  await openPage(cdp, `${baseUrl}?show_teens=1&qa=teen-ux-smoke`, viewport, "document.querySelectorAll('#jsu-wrapped .jsuw-teen-picker-link').length >= 30", timeoutMs);
+  await openPage(cdp, `${baseUrl}?show_teens=1&classic=1&qa=teen-ux-smoke`, viewport, "document.querySelectorAll('#jsu-wrapped .jsuw-teen-picker-link').length >= 30", timeoutMs);
 
   const report = await visualReview.evaluate(cdp, `(() => {
     const links = Array.from(document.querySelectorAll("#jsu-wrapped .jsuw-teen-picker-link"));
@@ -83,7 +83,7 @@ async function checkTeenStory(cdp, baseUrl, viewport, errors, timeoutMs) {
   const cards = [1, 4, 6, 9];
 
   for (const card of cards) {
-    await openPage(cdp, `${baseUrl}?mode=teen&teen=west-coast-junior-01&card=${card}&qa=teen-ux-smoke`, viewport, "!!document.querySelector('#jsu-wrapped .jsuw-story') && !document.querySelector('#jsu-wrapped .jsuw-loading')", timeoutMs);
+    await openPage(cdp, `${baseUrl}?mode=teen&teen=west-coast-junior-01&card=${card}&classic=1&qa=teen-ux-smoke`, viewport, "!!document.querySelector('#jsu-wrapped .jsuw-story') && !document.querySelector('#jsu-wrapped .jsuw-loading')", timeoutMs);
 
     const report = await visualReview.evaluate(cdp, `(() => {
       const story = document.querySelector("#jsu-wrapped .jsuw-story");
@@ -111,7 +111,7 @@ async function checkTeenStory(cdp, baseUrl, viewport, errors, timeoutMs) {
 }
 
 async function checkWordPressTeenPicker(cdp, baseUrl, viewport, errors, timeoutMs) {
-  await openPage(cdp, `${baseUrl}wordpress-inline-embed.html?show_teens=1&qa=teen-ux-smoke`, viewport, "document.querySelectorAll('#jsu-wrapped .jsuw-teen-picker-link').length >= 30", timeoutMs);
+  await openPage(cdp, `${baseUrl}wordpress-inline-embed.html?show_teens=1&classic=1&qa=teen-ux-smoke`, viewport, "document.querySelectorAll('#jsu-wrapped .jsuw-teen-picker-link').length >= 30", timeoutMs);
 
   const initialReport = await visualReview.evaluate(cdp, `(() => {
     const shell = document.getElementById("jsu-wrapped-wordpress-shell");
@@ -155,7 +155,7 @@ async function checkWordPressTeenPicker(cdp, baseUrl, viewport, errors, timeoutM
     addError(errors, `${viewport.name} WordPress teen picker rendered ${initialReport.teenCount} West Coast teen links`);
   }
 
-  await openPage(cdp, `${baseUrl}wordpress-inline-embed.html?show_teens=1&region=atlantic-seaboard&qa=teen-ux-smoke`, viewport, "!!document.querySelector('#jsu-wrapped .jsuw-picker')", timeoutMs);
+  await openPage(cdp, `${baseUrl}wordpress-inline-embed.html?show_teens=1&region=atlantic-seaboard&classic=1&qa=teen-ux-smoke`, viewport, "!!document.querySelector('#jsu-wrapped .jsuw-picker')", timeoutMs);
 
   const filteredReport = await visualReview.evaluate(cdp, `(() => {
     const activePill = document.querySelector("#jsu-wrapped .jsuw-region-pill--active span");

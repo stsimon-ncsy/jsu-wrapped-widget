@@ -38,6 +38,7 @@ function withCaptureParams(baseUrl, capture) {
   const parsed = new URL(baseUrl || DEFAULT_URL);
 
   parsed.searchParams.set("qa", "visual-review");
+  parsed.searchParams.set("classic", "1");
   parsed.searchParams.delete("autoplay");
   parsed.searchParams.delete("duration");
 
