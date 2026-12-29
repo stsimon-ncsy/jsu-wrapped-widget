@@ -132,6 +132,7 @@ body.public,html:has(body.public){background:var(--night)}
 .bub:hover,.bub[aria-pressed=true]{box-shadow:0 0 0 2px #fff}
 .bub .out{position:absolute;top:100%;transform:translateX(-50%);white-space:nowrap}.bub .out:nth-child(n){max-width:none}
 .bub span{background:#1b1440d9;padding:3px 7px;border-radius:6px;max-width:100%}
+.copy .trio{display:grid;grid-template-columns:auto auto 1fr;gap:0 clamp(12px,5vw,24px);margin:10px 0 0;max-width:none}.copy .trio b{display:block;font-size:clamp(22px,6.6vw,26px);line-height:1.1;font-weight:850;color:#ffd27a}.copy .trio span{font-size:14px;line-height:1.2;font-weight:600}
 .copy .go{pointer-events:auto;margin-top:10px;border:0;border-radius:999px;padding:9px 16px;font-weight:800;cursor:pointer;background:var(--gold);color:var(--ink)}
 .shouts{position:absolute;left:26px;right:26px;top:33%;z-index:2;display:grid;gap:26px;pointer-events:none}
 .shouts b{display:block;font-size:27px;font-weight:850;font-stretch:112%;line-height:1.08;color:#ffd27a}
@@ -458,7 +459,7 @@ function go(i){
       $('#gs').oninput=()=>$('#gv').textContent=fmt(+$('#gs').value);$('#gb').onclick=()=>{r.guess=+$('#gs').value;track('guess',k);go(at);burst=1}}
     else{const avg=r.visits/r.teens;el.innerHTML=big(fmt(r.visits),guessLine(r.visits,r.guess),`You guessed ${fmt(r.guess)}. ${avg>=1.95?`That's about ${Math.round(avg)} moments for every teen.`:r.events?`Across ${fmt(r.events)} events.`:''}`)}}
   if(k==='active')el.innerHTML=H(words('active.h','Month after month, teens showed up'),words('active.p','Teens we connected with each month. Many came back again and again, so they count in every month they came.'));
-  if(k==='map'){const one=framed(r);el.innerHTML=H(words('map.h',r.kind==='national'?`${Object.keys(r.map).filter(s=>s!=='DC').length} states and provinces, all aglow`:one.length===1?`${MAP[one[0]].name}, all aglow`:`${N}, all aglow`),words('map.p','More light, more teens. Tap a place to see how many.'))}
+  if(k==='map'){const one=framed(r);el.innerHTML=H(words('map.h',r.kind==='national'?`${Object.keys(r.map).filter(s=>s!=='DC').length} states and provinces, all aglow`:one.length===1?`${MAP[one[0]].name}, all aglow`:`${N}, all aglow`),words('map.p','More light, more teens. Tap a place to see its numbers.'))}
   if(k==='months')el.innerHTML=H(words('months.h','And this is when each light came on'),words('months.p',`Each teen lights up once, in the month we first connected in ${YEAR}. By December, all ${fmt(r.teens)} were glowing.`))
   if(k==='types')el.innerHTML=H(words('types.h','What brought us together'))+`<div class="shouts types fade">${types(r).map(t=>`<div><b>${fmt(t[0])}</b><span>${words(t[2],t[1])}</span></div>`).join('')}</div>`;
   if(k==='shouts')el.innerHTML=H(words('shouts.h',`Three ${inside(r)}, three reasons to cheer`))+`<div class="shouts fade">${shouts(r).map((s,i)=>`<div><b>${words('shouts.n'+(i+1),s.c.name)}</b><span>${words('shouts.l'+(i+1),s.line)}</span></div>`).join('')}</div>`;
@@ -510,7 +511,8 @@ function placeAt(X,Y){
   for(const k in rec.map){if(hit.isPointInPath(PATHS[k],x,y))return k;const q=MAP[k].box,d=Math.hypot(Math.max(q[0]-x,0,x-q[2]),Math.max(q[1]-y,0,y-q[3]))*geo.s;if(d<near){near=d;best=k}}
   return best;
 }
-function showPlace(k){outline(k);const [a,b]=geo.lights[k]||[0,0],all=Object.values(geo.lights).reduce((m,x)=>Math.max(m,x[1]),0);for(let i=0;i<all;i++){P[i].ta=i>=a&&i<b?1:.22;if(calm)P[i].a=P[i].ta}document.querySelectorAll('.places button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.place===k));$('#scene .copy').innerHTML=`<h2>${esc(MAP[k].name)}</h2><p aria-live="polite">${fmt(rec.map[k])} teens</p>`}
+const placeWords=k=>`<h2>${esc(MAP[k].name)}</h2><div class="trio" aria-live="polite">${[[rec.map[k],'teens'],[rec.mapEvents[k],'event'+(rec.mapEvents[k]===1?'':'s')],[rec.mapVisits[k],'moments of connection']].map(([n,w])=>`<span><b>${fmt(n)}</b>${w}</span>`).join('')}</div>`;
+function showPlace(k){outline(k);const [a,b]=geo.lights[k]||[0,0],all=Object.values(geo.lights).reduce((m,x)=>Math.max(m,x[1]),0);for(let i=0;i<all;i++){P[i].ta=i>=a&&i<b?1:.22;if(calm)P[i].a=P[i].ta}document.querySelectorAll('.places button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.place===k));$('#scene .copy').innerHTML=placeWords(k)}
 
 /* ---------- the lights ---------- */
 let P=[],burst=0,extra=null,extraA=0,extraT=0,vw=0,vh=0,moveAt=0,lastAt=0;
@@ -531,6 +533,8 @@ function arrange(k){
   if(!size())return;const S=perLight(rec),n=Math.round(rec.teens/S),r=rng(n);
   if(P.length!==n)P=Array.from({length:n},(_,i)=>({x:r()*vw,y:r()*vh,ph:r()*7,d:r()*350,c:0,a:1}));
   // everything is drawn between the words (y0) and the buttons (y1)
+  // a tapped place's numbers replace the words, so leave room for the taller of the two
+  if(k==='map'){const c=$('#scene .copy'),was=c.innerHTML;let h=c.offsetHeight;for(const p in rec.map){c.innerHTML=placeWords(p);h=Math.max(h,c.offsetHeight)}c.innerHTML=was;c.style.minHeight=h+'px'}
   const box=$('#stage').getBoundingClientRect(),words=$('#scene .copy'),y0=(words?words.getBoundingClientRect().bottom-box.top:40)+12,y1=$('#next').getBoundingClientRect().top-box.top-10;
   let t=[];extraT=0;const mid=vw/2,za=Math.max(vh*.33,y0),body=(za+y1)/2;
   const put=(pts,c=0,a=1,from=0)=>pts.forEach((p,i)=>t[from+i]=[p[0],p[1],p[2],c,a]);

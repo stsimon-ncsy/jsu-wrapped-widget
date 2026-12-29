@@ -25,6 +25,7 @@ records.forEach((r) => {
   if (months !== r.teens) problems.push(`${key}: months add up to ${months}, not ${r.teens}`);
   if (!Array.isArray(r.active) || r.active.length !== 12 || r.active.some((n, i) => n < r.months[i] || n > r.teens)) problems.push(`${key}: teens active each month do not fit the other totals`);
   if (r.map && (Object.keys(r.map).some((k) => !map[k]) || Object.values(r.map).reduce((sum, n) => sum + n, 0) > r.teens)) problems.push(`${key}: map does not fit the teens`);
+  if (r.map && Object.keys(r.map).some((k) => !(r.mapEvents[k] > 0 && r.mapEvents[k] <= r.events && r.mapVisits[k] >= r.map[k] && r.mapVisits[k] <= r.visits))) problems.push(`${key}: events or moments on the map do not fit the totals`);
   seen.add(key);
 });
 

@@ -21,7 +21,7 @@ assert(ours, "test story exists");
 
 // the shared rules, on every story
 for (const r of DATA) {
-  for (const teens of [3, r.teens + 1, r.teens * 2 + 7]) { const a = applyEdits(r, { n: { teens } }); if (r.months) assert.equal(a.months.reduce((x, y) => x + y, 0), teens); if (r.active) assert(a.active.every((x, i) => x >= a.months[i] && x <= teens), `${r.slug} active months`); }
+  for (const teens of [3, r.teens + 1, r.teens * 2 + 7]) { const a = applyEdits(r, { n: { teens } }); if (r.months) assert.equal(a.months.reduce((x, y) => x + y, 0), teens); if (r.active) assert(a.active.every((x, i) => x >= a.months[i] && x <= teens), `${r.slug} active months`); if (r.map) { const v = applyEdits(r, { n: { teens, visits: teens * 3, events: 5 } }); assert(Object.keys(v.map).every((s) => v.mapEvents[s] >= 1 && v.mapEvents[s] <= 5 && v.mapVisits[s] >= v.map[s]), `${r.slug} map numbers`); } }
   assert.deepEqual(checkEdits(r, { n: { teens: r.teens } }).edits, { n: {}, t: {} }, "our own number is not an edit");
   assert.equal(checkEdits(r, {}).errors.length, 0, r.slug);
 }

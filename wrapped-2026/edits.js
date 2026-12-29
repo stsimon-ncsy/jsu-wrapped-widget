@@ -64,6 +64,12 @@ export function applyEdits(plainOurs, edits) {
     if (ours.active) r.active = ours.active.map((x, i) => Math.min(r.teens, Math.max(r.months[i], scaled(x))));
     if (ours.map) r.map = Object.fromEntries(Object.entries(ours.map).map(([k, x]) => [k, scaled(x)]).filter((x) => x[1] > 0));
   }
+  // Each place's events and moments follow the edited totals too.
+  if (ours.map && (r.teens !== ours.teens || r.events !== ours.events || r.visits !== ours.visits)) {
+    const follow = (from, k, fit) => Object.fromEntries(Object.keys(r.map).map((s) => [s, fit(Math.round(from[s] * r[k] / ours[k]), s)]));
+    r.mapEvents = follow(ours.mapEvents, "events", (x) => Math.min(r.events, Math.max(1, x)));
+    r.mapVisits = follow(ours.mapVisits, "visits", (x, s) => Math.max(r.map[s], x));
+  }
   return r;
 }
 
