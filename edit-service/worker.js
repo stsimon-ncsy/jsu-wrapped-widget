@@ -6,7 +6,7 @@ useChapters(DATA);
 const OURS = new Map(DATA.map((r) => [`${r.kind}:${r.slug}`, r]));
 const oursFor = (key) => OURS.get(key) || (isCustom(key) ? blankStory(key.slice(7)) : null);
 const EMPTY = '{"n":{},"t":{}}', MAX_PHOTO = 420000, PHOTO_DAYS = 30;
-const DAY = 86400000, MAX_BODY = 20000, MAX_PENDING = 200;
+const DAY = 86400000, MAX_BODY = 20000, MAX_PENDING = 200, MAX_BUTTONS = 20;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const line = (s, max) => String(s || "").replace(/[\u0000-\u001f\u007f\u2028-\u202e\u2066-\u2069]+/g, " ").trim().slice(0, max);
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
@@ -34,12 +34,19 @@ input,textarea{font:inherit;width:100%;padding:9px 11px;border:1.5px solid #cfc9
 }
 const notice = (env, title, text, status = 200) => page(title, `<h1>${esc(title)}</h1><p>${esc(text)}</p>`, env, status);
 
-async function send(env, subject, text, link, button) {
-  const from = `wrapped@${new URL(env.SELF_URL).hostname.split(".").slice(-3).join(".")}`;
-  const html = `<div style="font:16px/1.5 sans-serif;color:#1b1440">${text.map((t) => `<p>${esc(t).replace(/\n/g, "<br>")}</p>`).join("")}<p><a href="${esc(link)}" style="display:inline-block;background:#1b1440;color:#fff;padding:12px 22px;border-radius:9px;text-decoration:none;font-weight:bold">${esc(button)}</a></p></div>`;
-  const results = await Promise.allSettled(approvers(env).map((to) => env.EMAIL.send({ to, from: { email: from, name: "Wrapped 2026" }, subject, html, text: `${text.join("\n\n")}\n\n${button}: ${link}` })));
-  results.filter((r) => r.status === "rejected").forEach((r) => console.error("email failed", r.reason && r.reason.code, r.reason && r.reason.message));
-  return results.some((r) => r.status === "fulfilled");
+// Emails the approvers and records each attempt. True means Cloudflare accepted it, which is not proof that it arrived.
+// buttons: [[label, link], ...]
+async function send(env, kind, subject, text, buttons) {
+  const from = `wrapped@${new URL(env.SELF_URL).hostname.split(".").slice(-3).join(".")}`, to = approvers(env);
+  const html = `<div style="font:16px/1.5 sans-serif;color:#1b1440">${text.map((t) => `<p>${esc(t).replace(/\n/g, "<br>")}</p>`).join("")}${buttons.map(([label, link]) => `<p><a href="${esc(link)}" style="display:inline-block;background:#1b1440;color:#fff;padding:12px 22px;border-radius:9px;text-decoration:none;font-weight:bold">${esc(label)}</a></p>`).join("")}</div>`;
+  const plain = `${text.join("\n\n")}\n\n${buttons.map(([label, link]) => `${label}: ${link}`).join("\n\n")}`;
+  const results = await Promise.allSettled(to.map(async (t) => env.EMAIL.send({ to: t, from: { email: from, name: "Wrapped 2026" }, subject, html, text: plain })));
+  const log = to.length ? results.map((r) => r.status === "fulfilled" ? [1, (r.value && r.value.messageId) || ""] : [0, [r.reason && r.reason.code, r.reason && r.reason.message].filter(Boolean).join(": ") || "Unknown error"]) : [[0, "No approver is set"]];
+  // addresses stay out of the record, and a failed record never blocks an email
+  const rows = log.map(([ok, detail]) => [ok, ok ? detail : to.reduce((d, t) => d.replaceAll(t, "(approver)"), String(detail))]);
+  rows.filter((r) => !r[0]).forEach((r) => console.error("email failed", kind, r[1]));
+  await env.DB.batch(rows.map(([ok, detail]) => env.DB.prepare("INSERT INTO mail_log (kind, ok, detail, created_at) VALUES (?,?,?,?)").bind(kind, ok, detail.slice(0, 300), Date.now()))).catch((e) => console.error("mail log", e));
+  return rows.some((r) => r[0]);
 }
 
 const getLive = async (env, story) => (await env.DB.prepare("SELECT edits, version FROM live WHERE story = ?").bind(story).first()) || { edits: EMPTY, version: 0 };
@@ -120,14 +127,15 @@ async function submit(request, env) {
   const id = crypto.randomUUID(), token = secret();
   await env.DB.prepare("INSERT INTO submissions (id, story, edits, base_version, name, email, note, token_hash, created_at, permission) VALUES (?,?,?,?,?,?,?,?,?,?)")
     .bind(id, story, next, Number.isInteger(body.base) ? body.base : 0, name, email, note, await hash(token), Date.now(), added.length ? 1 : 0).run();
-  const ok = await send(env, `Wrapped ${isCustom(story) && !live.version ? "to review" : "edit to review"}: ${storyName(story, next)}`, [
+  const ok = await send(env, "edit", `Wrapped ${isCustom(story) && !live.version ? "to review" : "edit to review"}: ${storyName(story, next)}`, [
     `${name} (${email}) sent ${isCustom(story) && !live.version ? "a new Wrapped" : "changes"}: ${storyName(story, next)}.`, diff.map(([l, a, b]) => `${l}: ${asText(a)} → ${b && b.photo ? "new photo" : asText(b)}`).join("\n"), ...(note ? [`Their note: ${note}`] : []), "Nothing changes for the public until you approve it."
-  ], `${env.SELF_URL}/review/${token}`, "Review this edit").catch((e) => { console.error(e); return false; });
+  ], [["Review this edit", `${env.SELF_URL}/review/${token}`]]).catch((e) => { console.error(e); return false; });
   if (ok) await env.DB.prepare("UPDATE submissions SET emailed = 1 WHERE id = ?").bind(id).run();
   return json({ id }, 201);
 }
 
-const byToken = async (env, token) => env.DB.prepare("SELECT * FROM submissions WHERE token_hash = ?").bind(await hash(token)).first();
+// The link from the first email, or one from a daily reminder
+const byToken = async (env, token) => { const h = await hash(token); return env.DB.prepare("SELECT * FROM submissions WHERE token_hash = ?1 OR id = (SELECT substr(kind, 8) FROM keys WHERE hash = ?1 AND kind LIKE 'review:%' AND expires_at > ?2)").bind(h, Date.now()).first(); };
 
 async function reviewPage(env, s, action, problem = "") {
   const live = await getLive(env, s.story), diff = changes(s.story, live.edits, s.edits);
@@ -155,7 +163,7 @@ const publish = (env, id, stamp, now) => env.DB.prepare("INSERT INTO live (story
 
 async function review(request, env, load, action, after) {
   const s = await load();
-  if (!s) return notice(env, "This link doesn't work", "Check that you copied all of it.", 404);
+  if (!s) return notice(env, "This link doesn't work", "Check that you copied all of it. Links in reminder emails work for 7 days, so try the newest one.", 404);
   if (request.method !== "POST" || s.status !== "pending") return reviewPage(env, s, action);
   const form = await request.formData(), act = form.get("do");
   if (act !== "approve" && act !== "reject") return reviewPage(env, s, action);
@@ -185,8 +193,9 @@ async function admin(request, env, path) {
   if (!signedIn) {
     if (post && path === "/admin") {
       if (env.LOGIN_LIMIT && !(await env.LOGIN_LIMIT.limit({ key: "login" })).success) return notice(env, "Wait a minute", "A link was just sent. Check your email.", 429);
-      await send(env, "Your Wrapped approvals link", ["Use this to open the list of edits. It works once, for the next 30 minutes."], `${env.SELF_URL}/admin/enter/${await addKey(env, "login", 1800000)}`, "Open approvals");
-      return notice(env, "Check your email", "We sent a link to the approver. It works once, for the next 30 minutes.");
+      const ok = await send(env, "sign-in", "Your Wrapped approvals link", ["Use this to open the list of edits. It works once, for the next 30 minutes."], [["Open approvals", `${env.SELF_URL}/admin/enter/${await addKey(env, "login", 1800000)}`]]);
+      return ok ? notice(env, "Check your email", "A link is on its way to the approver. It can take a few minutes, and works once, for the next 30 minutes. If it doesn't come, look in your spam quarantine.")
+        : notice(env, "The email didn't send", "Try again in a few minutes. You can also use the review button in any email about a waiting edit.", 502);
     }
     return page("Wrapped approvals", `<h1>Wrapped approvals</h1><p>We'll email a sign-in link to the approver on file.</p><form method="post" action="/admin"><button class="go">Email me a link</button></form>`, env, path === "/admin" ? 200 : 403);
   }
@@ -202,16 +211,18 @@ async function admin(request, env, path) {
       .bind(id, story, old.edits, from ? "Restored an earlier version" : isCustom(story) ? "Taken down" : "Went back to our numbers", await hash(secret()), stamp, now, now), publish(env, id, stamp, now)]);
     return Response.redirect(`${env.SELF_URL}/admin`, 303);
   }
-  const [waiting, recent, live] = (await env.DB.batch([
+  const [waiting, recent, live, mail] = (await env.DB.batch([
     env.DB.prepare("SELECT id, story, edits, name, created_at FROM submissions WHERE status = 'pending' ORDER BY created_at"),
     env.DB.prepare("SELECT id, story, edits, name, note, status, decided_at FROM submissions WHERE status != 'pending' ORDER BY decided_at DESC LIMIT 100"),
-    env.DB.prepare("SELECT story, submission_id, edits FROM live")])).map((r) => r.results);
+    env.DB.prepare("SELECT story, submission_id, edits FROM live"),
+    env.DB.prepare("SELECT kind, ok, detail, created_at FROM mail_log ORDER BY id DESC LIMIT 10")])).map((r) => r.results);
   const now = new Map(live.map((l) => [l.story, l]));
   const act = (s) => { const l = now.get(s.story); if (s.status !== "approved") return ""; const isLive = l && l.submission_id === s.id, empty = l && l.edits === EMPTY;
     return isLive ? (empty ? (isCustom(s.story) ? "Taken down" : "Live now") : `Live now <form class="i" method="post" action="/admin/restore"><input type="hidden" name="story" value="${esc(s.story)}"><button>${isCustom(s.story) ? "Take it down" : "Go back to our numbers"}</button></form>`)
       : `<form class="i" method="post" action="/admin/restore"><input type="hidden" name="story" value="${esc(s.story)}"><input type="hidden" name="id" value="${esc(s.id)}"><button>Restore this version</button></form>`; };
   return page("Wrapped approvals", `<h1>Wrapped approvals</h1><h2>Waiting (${waiting.length})</h2>${waiting.length ? `<table>${waiting.map((s) => `<tr><th>${esc(storyName(s.story, s.edits))}</th><td>${esc(s.name)}, ${esc(when(s.created_at))}</td><td><a class="b" href="/admin/s/${esc(s.id)}">Review</a></td></tr>`).join("")}</table>` : "<p>Nothing is waiting.</p>"}
-<h2>Recent decisions</h2>${recent.length ? `<table>${recent.map((s) => `<tr><th>${esc(storyName(s.story, s.edits))}</th><td>${s.status === "approved" ? "Published" : "Not published"}, ${esc(when(s.decided_at))}<br><span class="q">${esc(s.name)}${s.note ? ": " + esc(s.note) : ""}</span></td><td>${act(s)}</td></tr>`).join("")}</table>` : "<p>No decisions yet.</p>"}`, env);
+<h2>Recent decisions</h2>${recent.length ? `<table>${recent.map((s) => `<tr><th>${esc(storyName(s.story, s.edits))}</th><td>${s.status === "approved" ? "Published" : "Not published"}, ${esc(when(s.decided_at))}<br><span class="q">${esc(s.name)}${s.note ? ": " + esc(s.note) : ""}</span></td><td>${act(s)}</td></tr>`).join("")}</table>` : "<p>No decisions yet.</p>"}
+<h2>Recent emails</h2>${mail.length ? `<p class="q">"Sent" means our mail service accepted it. A spam filter can still hold it.</p><table>${mail.map((m) => `<tr><th>${esc({ edit: "Edit to review", "sign-in": "Sign-in link", reminder: "Daily reminder" }[m.kind] || m.kind)}</th><td>${esc(when(m.created_at))}</td><td>${m.ok ? "Sent" : `Not sent: ${esc(m.detail)}`}</td></tr>`).join("")}</table>` : "<p>None yet.</p>"}`, env);
 }
 
 async function route(request, env) {
@@ -243,10 +254,15 @@ export default {
   async fetch(request, env) {
     try { return await route(request, env); } catch (e) { console.error(e && e.stack || e); return json({ error: "Something went wrong on our side. Try again in a minute." }, 500); }
   },
-  // Once a day: a reminder if edits are waiting, and old sign-in keys are cleared.
+  // Once a day: a reminder with a review button for each waiting edit, and old keys and email records are cleared.
   async scheduled(event, env) {
     await env.DB.prepare("DELETE FROM keys WHERE expires_at < ?").bind(Date.now()).run();
+    await env.DB.prepare("DELETE FROM mail_log WHERE created_at < ?").bind(Date.now() - 90 * DAY).run();
     const { c } = await env.DB.prepare("SELECT COUNT(*) AS c FROM submissions WHERE status = 'pending' AND (created_at < ? OR emailed = 0)").bind(Date.now() - DAY / 2).first();
-    if (c) await send(env, `${c} Wrapped edit${c === 1 ? " is" : "s are"} waiting for you`, ["Staff are waiting to see these go live."], `${env.SELF_URL}/admin`, "Open approvals");
+    if (!c) return;
+    // Once a reminder is due, it lists everything that is waiting, oldest first.
+    const { results: all } = await env.DB.prepare("SELECT id, story, edits, name, created_at FROM submissions WHERE status = 'pending' ORDER BY created_at").all(), buttons = [];
+    for (const s of all.slice(0, MAX_BUTTONS)) buttons.push([`Review ${storyName(s.story, s.edits)}, from ${s.name}, ${when(s.created_at)}`, `${env.SELF_URL}/review/${await addKey(env, `review:${s.id}`, 7 * DAY)}`]);
+    await send(env, "reminder", `${all.length} Wrapped edit${all.length === 1 ? " is" : "s are"} waiting for you`, ["Staff are waiting to see these go live.", "Each review button works for 7 days, without signing in. Anyone you forward this email to can approve these edits."], [...buttons, [all.length > MAX_BUTTONS ? `See all ${all.length}` : "See the whole list", `${env.SELF_URL}/admin`]]);
   }
 };

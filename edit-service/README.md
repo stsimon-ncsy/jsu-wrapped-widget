@@ -6,7 +6,10 @@ If this service is down, stories play with our own numbers.
 
 - `worker.js`: the service. `../wrapped-2026/edits.js`: what can be edited and the limits, shared with the builder.
 - `/admin`: everything waiting, recent decisions, and restore. It emails a sign-in link to the approver.
-- A daily email goes out if an edit has waited more than 12 hours.
+- A daily email goes out if an edit has waited more than 12 hours. It has a review button for every waiting edit (up to 20). Those links
+  work for 7 days without signing in, so anyone the email is forwarded to can approve.
+- `mail_log` records every email we try to send, for 90 days, without addresses. `/admin` lists the last 10. "Sent" means Cloudflare
+  accepted it. If it still doesn't arrive, look in the approver's spam quarantine and allow the sender.
 - `submissions` holds staff names and emails, so never export it into this public repo.
 
 There is no staff sign-in. Names are typed in and not checked, which is why nothing goes live without approval.
@@ -32,6 +35,10 @@ npx wrangler dev --local --port 8787 --test-scheduled --var SELF_URL:http://loca
   --var APPROVER_EMAILS:approver@example.org > dev.log
 node smoke.mjs dev.log
 ```
+
+`smoke-mail.mjs` checks failed emails and the reminder. The top of the file says how to run it.
+
+When there is a new file in `migrations`, run `npx wrangler d1 migrations apply wrapped-edits --remote` before `npx wrangler deploy`.
 
 ## Move to another Cloudflare account
 
