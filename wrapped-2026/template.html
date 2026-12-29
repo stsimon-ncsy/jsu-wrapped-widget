@@ -99,7 +99,7 @@ body.public .stagewrap{padding:0}
 body.public .stage{height:100dvh;min-height:0}
 @media(max-width:500px){body.public .stage{border-radius:0;width:100%}}
 .sky{position:absolute;inset:0;transition:opacity .9s}
-#lights{position:absolute;inset:0;width:100%;height:100%}
+#lights,.lights,.lights canvas{position:absolute;inset:0;width:100%;height:100%}
 .bars{position:absolute;top:14px;left:16px;right:16px;display:flex;gap:5px;z-index:3}
 .bars i{flex:1;height:4px;border-radius:9px;background:#ffffff40}.bars i.on{background:#fff}
 .copy{position:absolute;left:26px;right:26px;top:44px;z-index:2;pointer-events:none}
@@ -140,7 +140,7 @@ body.public,html:has(body.public){background:var(--night)}
 .tag.mo{width:28px;font-size:12px}.tag.num{font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums}
 .places{position:absolute;left:16px;right:16px;z-index:3;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .places button{min-height:36px;border:0;border-radius:8px;padding:0 11px;background:#1b1440d9;color:#fff;font-size:14px;font-weight:600;cursor:pointer}.places b{color:#ffd27a;margin-left:5px}.places button[aria-pressed=true]{box-shadow:0 0 0 2px #fff}
-.off #lights,.off #scene .copy,.off #scene .shouts,.off #scene .places{opacity:.35}
+.off #lights,.off .lights,.off #scene .copy,.off #scene .shouts,.off #scene .places{opacity:.35}
 .off::after{content:"Hidden from the story";position:absolute;z-index:4;left:50%;top:46%;transform:translate(-50%,-50%);padding:10px 16px;border-radius:8px;background:#fff;color:#1b1440;font-weight:800;white-space:nowrap;pointer-events:none}
 .kids{margin-top:30px}.kids h2{font-size:18px;margin-bottom:10px}
 .kids div{display:flex;flex-wrap:wrap;gap:8px}
@@ -195,7 +195,7 @@ body.public,html:has(body.public){background:var(--night)}
   <div class="stage" id="stage">
     <div class="sky" id="skyA"></div><div class="sky" id="skyB"></div>
     <img class="pic" id="pic" alt=""><div class="scrim"></div>
-    <canvas id="lights" aria-hidden="true"></canvas>
+    <canvas id="lights" aria-hidden="true"></canvas><div class="lights" aria-hidden="true" hidden></div>
     <div class="bars" id="bars"></div>
     <div id="scene" aria-live="polite"></div>
     <div class="nav"><button class="back" id="back">Back</button><button id="next">Next</button></div>
@@ -456,7 +456,7 @@ function go(i){
   if(k==='cover')el.innerHTML=H(words('cover.h',`${N}, this is your year in lights`),words('cover.p',r.kind==='national'?`${fmt(r.teens)} teens. ${kids(r).length} regions. One light for every ten teens.`:kids(r).length>1?`${fmt(r.teens)} teens. ${kids(r).length} chapters. One light for every teen.`:`Each one is a real teen. There are ${fmt(r.teens)}.`));
   if(k==='guess'){
     if(r.guess==null){const half=Math.max(r.step,Math.round(r.cap/2/r.step)*r.step);el.innerHTML=H(words('guess.h','How many moments of connection this year?'))+`<div class="ask fade"><output id="gv">${fmt(half)}</output><input id="gs" type="range" min="${r.step}" max="${r.cap}" step="${r.step}" value="${half}" aria-label="Your guess"><button id="gb">Lock in my guess</button></div>`;
-      $('#gs').oninput=()=>$('#gv').textContent=fmt(+$('#gs').value);$('#gb').onclick=()=>{r.guess=+$('#gs').value;track('guess',k);go(at);burst=1}}
+      $('#gs').oninput=()=>$('#gv').textContent=fmt(+$('#gs').value);$('#gb').onclick=()=>{r.guess=+$('#gs').value;track('guess',k);go(at);burst=1;wake()}}
     else{const avg=r.visits/r.teens;el.innerHTML=big(fmt(r.visits),guessLine(r.visits,r.guess),`You guessed ${fmt(r.guess)}. ${avg>=1.95?`That's about ${Math.round(avg)} moments for every teen.`:r.events?`Across ${fmt(r.events)} events.`:''}`)}}
   if(k==='active')el.innerHTML=H(words('active.h','Month after month, teens showed up'),words('active.p','Teens we connected with each month. Many came back again and again, so they count in every month they came.'));
   if(k==='map'){const one=framed(r);el.innerHTML=H(words('map.h',r.kind==='national'?`${Object.keys(r.map).filter(s=>s!=='DC').length} states and provinces, all aglow`:one.length===1?`${MAP[one[0]].name}, all aglow`:`${N}, all aglow`),words('map.p','More light, more teens. Tap a place to see its numbers.'))}
@@ -503,7 +503,7 @@ function outline(sel){
   if(sel){g.strokeStyle='#fff';g.lineWidth=2.2/geo.s;g.stroke(PATHS[sel])}
   // soft top and bottom edges, so neighbors never run into the words
   g.setTransform(2,0,0,2,0,0);g.globalCompositeOperation='destination-in';const f=g.createLinearGradient(0,geo.top,0,geo.bottom),e=Math.min(.2,22/(geo.bottom-geo.top));f.addColorStop(0,'#0000');f.addColorStop(e,'#000');f.addColorStop(1-e,'#000');f.addColorStop(1,'#0000');g.fillStyle=f;g.fillRect(0,0,vw,vh);
-  extra=c;extraT=1;
+  extra=c;extraT=1;wake();
 }
 // The place under a tap, or the closest one with teens for small states
 function placeAt(X,Y){
@@ -512,10 +512,10 @@ function placeAt(X,Y){
   return best;
 }
 const placeWords=k=>`<h2>${esc(MAP[k].name)}</h2><div class="trio" aria-live="polite">${[[rec.map[k],'teens'],[rec.mapEvents[k],'event'+(rec.mapEvents[k]===1?'':'s')],[rec.mapVisits[k],'moments of connection']].map(([n,w])=>`<span><b>${fmt(n)}</b>${w}</span>`).join('')}</div>`;
-function showPlace(k){outline(k);const [a,b]=geo.lights[k]||[0,0],all=Object.values(geo.lights).reduce((m,x)=>Math.max(m,x[1]),0);for(let i=0;i<all;i++){P[i].ta=i>=a&&i<b?1:.22;if(calm)P[i].a=P[i].ta}document.querySelectorAll('.places button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.place===k));$('#scene .copy').innerHTML=placeWords(k)}
+function showPlace(k){outline(k);const [a,b]=geo.lights[k]||[0,0],all=Object.values(geo.lights).reduce((m,x)=>Math.max(m,x[1]),0);for(let i=0;i<all;i++){P[i].ta=i>=a&&i<b?1:.22;if(calm)P[i].a=P[i].ta}wake();document.querySelectorAll('.places button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.place===k));$('#scene .copy').innerHTML=placeWords(k)}
 
 /* ---------- the lights ---------- */
-let P=[],burst=0,extra=null,extraA=0,extraT=0,vw=0,vh=0,moveAt=0,lastAt=0;
+let P=[],burst=0,extra=null,extraA=0,extraT=0,vw=0,vh=0,moveAt=0,lastAt=0,dpr=1;
 const cv=$('#lights'),cx=cv.getContext('2d'),hit=document.createElement('canvas').getContext('2d');
 const flame=new Path2D('M503 725C430 690 382 620 382 530C382 380 480 310 603 274C540 320 502 380 502 445C502 530 584 550 584 628C584 670 555 702 503 725Z');
 // even fill: find the hex grid that just holds n lights, then take the few extra from the rim so there are no holes
@@ -527,11 +527,11 @@ function fill(n,test,x0,y0,w,h){if(!n)return[];
     const rim=pts.map((p,i)=>[near(p),i]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]),edge=Math.max(over,rim.filter(x=>x[0]<5).length),drop=new Set(Array.from({length:over},(_,i)=>rim[Math.floor(i*edge/over)][1]));pts=pts.filter((_,i)=>!drop.has(i))}
   return Array.from({length:n},(_,i)=>pts[i]||[x0+w/2,y0+h/2,lo])}
 const disc=(n,a,b,R)=>fill(n,(x,y)=>(x-a)**2+(y-b)**2<=R*R,a-R,b-R,2*R,2*R);
-function size(){const b=$('#stage').getBoundingClientRect();if(!b.width)return false;const d=Math.min(2,devicePixelRatio||1);vw=b.width;vh=b.height;cv.width=vw*d;cv.height=vh*d;cx.setTransform(d,0,0,d,0,0);return true}
+function size(){const b=$('#stage').getBoundingClientRect();if(!b.width)return false;const d=dpr=Math.min(2,devicePixelRatio||1);vw=b.width;vh=b.height;cv.width=vw*d;cv.height=vh*d;cx.setTransform(d,0,0,d,0,0);return true}
 function tag(x,y,h,cls=''){const e=document.createElement('div');e.className='tag fade '+cls;e.style.left=x+'px';e.style.top=y+'px';e.innerHTML=h;$('#scene').append(e)}
 function arrange(k){
   if(!size())return;const S=perLight(rec),n=Math.round(rec.teens/S),r=rng(n);
-  if(P.length!==n)P=Array.from({length:n},(_,i)=>({x:r()*vw,y:r()*vh,ph:r()*7,d:r()*350,c:0,a:1}));
+  if(P.length!==n)P=Array.from({length:n},(_,i)=>({x:r()*vw,y:r()*vh,ph:r()*LAYERS|0,d:r()*350,c:0,a:1}));
   // everything is drawn between the words (y0) and the buttons (y1)
   // a tapped place's numbers replace the words, so leave room for the taller of the two
   if(k==='map'){const c=$('#scene .copy'),was=c.innerHTML;let h=c.offsetHeight;for(const p in rec.map){c.innerHTML=placeWords(p);h=Math.max(h,c.offsetHeight)}c.innerHTML=was;c.style.minHeight=h+'px'}
@@ -576,20 +576,38 @@ function arrange(k){
     extra=document.createElement('canvas');extra.width=vw*2;extra.height=vh*2;const g=extra.getContext('2d');g.scale(2,2);g.fillStyle='#ffe9f6';const pts=fill(tot-n,(x,y)=>{const d=(x-mid)**2+(y-yy)**2;return d<=R*R&&d>(rr+2)**2},mid-R,yy-R,2*R,2*R),z=Math.max(.35,Math.min(2,(pts[0]||[0,0,2])[2]*.28));pts.forEach(p=>{g.globalAlpha=.35+r()*.5;g.beginPath();g.arc(p[0],p[1],z,0,7);g.fill()});extraT=1}
   if(k==='end'){const at=clear('.end h2,.end .two');for(let i=0;i<n;i++)t[i]=[...at(),5,0,.4]}
   P.forEach((p,i)=>{const q=t[i]||[mid,body,4,0,0];p.sx=p.x;p.sy=p.y;p.tx=q[0];p.ty=q[1];p.r=Math.max(.7,Math.min(4.2,(q[2]||4)*.33));p.ta=q[4];p.c=q[3]});
-  moveAt=performance.now();if(calm)P.forEach(p=>{p.x=p.tx;p.y=p.ty;p.a=p.ta});
+  moveAt=performance.now();if(calm)P.forEach(p=>{p.x=p.tx;p.y=p.ty;p.a=p.ta});wake();
 }
 // pre-blurred sprites keep thousands of lights cheap
 // gold, white, then a paler and a deeper gold that are scattered at random on the map so it glimmers
 const spr=['255,194,75','255,255,255','255,228,120','255,178,40'].map(c=>{const s=document.createElement('canvas');s.width=s.height=48;const g=s.getContext('2d'),q=g.createRadialGradient(24,24,0,24,24,24);q.addColorStop(0,'#fff');q.addColorStop(.3,`rgba(${c},1)`);q.addColorStop(.42,`rgba(${c},.35)`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(0,0,48,48);return s});
+// Drawing every light on every frame keeps a whole processor core busy, so that only happens while they move.
+// Once they settle they are drawn once onto a few stacked canvases, one per twinkle phase, and only their opacity changes.
+// After a minute untouched the twinkle slows to a stop, still lit, until someone moves or taps. Out of view, nothing runs. Anything that changes the lights has to call wake().
+const LAYERS=6,TWINKLE_MS=66,REST_MS=60000;let clock=0,speed=1,touched=0,raf=0,nap=0,layers=null,seen=true;
+const sheets=Array.from({length:LAYERS},()=>{const c=cv.cloneNode();c.removeAttribute('id');return c}),stack=$('div.lights');stack.append(...sheets);
+const twinkle=k=>calm?1:.82+.18*Math.sin(clock/700+k*6.2832/LAYERS);
+function run(){clearTimeout(nap);nap=0;if(!raf)raf=requestAnimationFrame(frame)}
+function wake(){touched=performance.now();if(!raf)lastAt=0;layers=null;run()}
+function draw(){cx.clearRect(0,0,vw,vh);if(extra&&extraA>.01){cx.globalAlpha=extraA;cx.drawImage(extra,0,0,vw,vh);cx.globalAlpha=1}stack.hidden=!layers}
+const light=(g,p,alpha,grow)=>{const z=p.r*2.9*grow;g.globalAlpha=Math.min(1,alpha);g.drawImage(spr[p.c],p.x-z,p.y-z,z*2,z*2)};
+function bake(){sheets.forEach((c,k)=>{c.width=cv.width;c.height=cv.height;const g=c.getContext('2d');g.scale(dpr,dpr);for(const p of P)if(p.ph===k&&p.a>.004)light(g,p,p.a,1)});return sheets}
+const shine=()=>sheets.forEach((c,k)=>c.style.opacity=twinkle(k).toFixed(3));
 function frame(now){
-  requestAnimationFrame(frame);if($('#story').hidden||!vw)return;
-  cx.clearRect(0,0,vw,vh);extraA+=(extraT-extraA)*(calm?1:.04);if(extra&&extraA>.01){cx.globalAlpha=extraA;cx.drawImage(extra,0,0,vw,vh)}
-  burst*=.95;const fade=1-.92**(Math.min(250,now-lastAt)/16.7);lastAt=now; // by time, so slow phones fade just as fast
+  raf=0;if(!seen||$('#story').hidden||!vw)return;
+  const dt=lastAt?Math.min(250,now-lastAt)/16.7:1,rest=now-touched>REST_MS;lastAt=now; // by time, so slow phones fade just as fast
+  speed+=((rest?0:1)-speed)*(1-.97**dt);clock+=dt*16.7*speed;
+  if(layers){shine();if(rest&&speed<.02)lastAt=0;else nap=setTimeout(run,TWINKLE_MS);return}
+  extraA=Math.abs(extraT-extraA)<.005?extraT:extraA+(extraT-extraA)*(calm?1:1-.96**dt);
+  draw();
+  burst=burst<.004?0:burst*.95**dt;const fade=1-.92**dt;let moving=burst>0||extraA!==extraT||!calm&&now-moveAt<1320;
   for(const p of P){
-    if(!calm){const u=Math.max(0,Math.min(1,(now-moveAt-p.d)/950)),e=1-(1-u)**3;p.x=p.sx+(p.tx-p.sx)*e;p.y=p.sy+(p.ty-p.sy)*e;p.a+=(p.ta-p.a)*fade}
-    const tw=calm?1:.82+.18*Math.sin(now/700+p.ph),z=p.r*2.9*(1+burst*1.4);cx.globalAlpha=Math.min(1,p.a*tw);cx.drawImage(spr[p.c],p.x-z,p.y-z,z*2,z*2)}
-  cx.globalAlpha=1}
-requestAnimationFrame(frame);
+    if(!calm){const u=Math.max(0,Math.min(1,(now-moveAt-p.d)/950)),e=1-(1-u)**3;p.x=p.sx+(p.tx-p.sx)*e;p.y=p.sy+(p.ty-p.sy)*e;if(Math.abs(p.ta-p.a)<.004)p.a=p.ta;else{p.a+=(p.ta-p.a)*fade;moving=true}}
+    light(cx,p,p.a*twinkle(p.ph),1+burst*1.4)}
+  cx.globalAlpha=1;if(moving)run();else if(!calm){layers=bake();shine();draw();nap=setTimeout(run,TWINKLE_MS)}}
+for(const k of ['pointerdown','pointermove','keydown'])addEventListener(k,()=>{touched=performance.now();if(!raf&&!nap)run()},{passive:true});
+new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;if(seen)run()}).observe(cv);
+run();
 addEventListener('resize',()=>{if(!$('#story').hidden)go(at)});
 
 /* ---------- editing the story (builder only) ---------- */
