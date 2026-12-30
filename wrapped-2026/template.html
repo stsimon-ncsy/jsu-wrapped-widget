@@ -591,7 +591,7 @@ function arrange(k){
       const e=document.createElement('button');e.className='bub fade';e.dataset.place=o.slug;e.setAttribute('aria-pressed',false);e.style.cssText=`left:${x}px;top:${y}px;width:44px;height:44px`;e.innerHTML=`<span class="out" style="left:50%;top:${26+R}px">${esc(o.name)}</span>`;e.onclick=()=>showPlace(o.slug);$('#scene').append(e)}
     for(let i=q;i<n;i++)t[i]=[P[i].x,P[i].y,4,0,0]}
   if(k==='schools'){const ks=schoolKinds(rec),big=Math.max(...ks.map(x=>x[0])),gap=16,room=Math.min(y1-y0-24,470)-gap*(ks.length-1),row=(R,c)=>Math.max(60,2*R*Math.sqrt(c/big));
-    let R=Math.min(vw*.27,150);while(R>20&&ks.reduce((a,x)=>a+row(R,x[0]),0)>room)R-=2;
+    let R=Math.min(vw*.27,150,(vw-206)/2);while(R>20&&ks.reduce((a,x)=>a+row(R,x[0]),0)>room)R-=2;
     const used=ks.reduce((a,x)=>a+row(R,x[0]),0)+gap*(ks.length-1),cx=Math.max(26+R,mid-R*.55-40);let y=y0+12+Math.max(0,(y1-y0-24-used)*.35),q=0;
     for(const [c,label] of ks){const h=row(R,c),m=Math.min(c,n-q),rr=Math.max(5,R*Math.sqrt(c/big));put(disc(m,cx,y+h/2,rr),0,1,q);glimmer(q,m);q+=m;tag(cx+R+18,y+h/2,`<b>${fmt(c)}</b>${label}`,'side');y+=h+gap}
     for(let i=q;i<n;i++)t[i]=[P[i].x,P[i].y,4,0,0]}
