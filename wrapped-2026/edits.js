@@ -12,15 +12,17 @@ export const TEXTS = {
   "active.h": ["Active each month headline", 60], "active.p": ["Active each month line", 160],
   "months.h": ["First connections headline", 60], "months.p": ["First connections line", 160],
   "map.h": ["Map headline", 60], "map.p": ["Map line", 120],
-  "chapters.h": ["Circles headline", 60], "shouts.h": ["Shout-outs headline", 45],
-  "shouts.n1": ["First highlight", 26], "shouts.l1": ["First highlight line", 44], "shouts.n2": ["Second highlight", 26], "shouts.l2": ["Second highlight line", 44], "shouts.n3": ["Third highlight", 26], "shouts.l3": ["Third highlight line", 44],
+  "chapters.h": ["Circles headline", 60],
+  "food.h": ["Food headline", 45], "food.p": ["Food line", 100],
+  "schools.h": ["Schools headline", 60], "schools.p": ["Schools line", 100], "schools.public": ["Public and private schools label", 32], "schools.day": ["Day schools label", 32], "schools.community": ["Community schools label", 32],
+  "grades.h": ["Grades headline", 60], "grades.p": ["Grades line", 120],
   "new.h": ["New faces headline", 80],
   "back.h": ["Came back headline", 50], "back.p": ["Came back line", 120],
   "room.h": ["Biggest event headline", 50], "room.name": ["Biggest event name", 70],
   "wide.h": ["Bigger sky headline", 70], "wide.p": ["Bigger sky line", 140],
   "end.h": ["Last headline", 50]
 };
-export const SCREENS = { cover: "Opening", guess: "Guess", types: "Event types", active: "Active each month", months: "First connections", map: "Map", chapters: "Regions or chapters", shouts: "Shout-outs", new: "New faces", back: "Came back", room: "Biggest event", wide: "Bigger sky" };
+export const SCREENS = { cover: "Opening", guess: "Guess", types: "Event types", active: "Active each month", months: "First connections", map: "Map", chapters: "Regions or chapters", food: "Food", schools: "Schools", grades: "Grades", new: "New faces", back: "Came back", room: "Biggest event", wide: "Bigger sky" };
 // Screens where a picture sits well behind the words. The others are drawn with the lights.
 export const PHOTO_SCREENS = ["cover", "types", "back", "room"];
 export const OWN_SCREENS = ["c1", "c2", "c3"];
@@ -41,6 +43,9 @@ export function baseOf(ours, edits) {
   for (const k of ["teens", "events", "visits", "schools", "fresh", "clubs", "clubSchools", "latte", "shab", "learning", "summer", "prescon", "shabbat"]) r[k] = list.reduce((a, c) => a + (c[k] || 0), 0);
   r.repeat = list.reduce((a, c) => a + c.repeat * c.teens, 0) / r.teens;
   for (const k of ["months", "active"]) r[k] = Array.from({ length: 12 }, (_, i) => list.reduce((a, c) => a + c[k][i], 0));
+  const lists = (k) => list.map((c) => c[k]).filter(Boolean), add = (k) => lists(k).length === list.length ? lists(k).reduce((a, x) => a.map((v, i) => v + x[i])) : null;
+  r.schoolKinds = add("schoolKinds"); r.grades = add("grades"); r.food = {};
+  for (const f of lists("food")) for (const k in f) r.food[k] = (r.food[k] || 0) + f[k];
   if (big) { r.bigN = big.bigN; r.bigName = big.bigName; }
   if (list.every((c) => c.brand === "jsu")) r.brand = "jsu";
   return r;
@@ -98,8 +103,6 @@ export function checkEdits(plainOurs, raw) {
     const w = words(v, TEXTS[k][0], TEXTS[k][1], custom && k === "room.name" ? "cover" : k.split(".")[0], `t:${k}`);
     if (w) t[k] = w;
   }
-  // Our line is about the group we picked, so a different name needs its own line.
-  for (const i of [1, 2, 3]) if (t[`shouts.n${i}`] && !t[`shouts.l${i}`]) bad("You changed the name of a highlight. Say what they did too.", "shouts", `t:shouts.l${i}`, true);
   for (const s of (Array.isArray(e.c) ? e.c : []).slice(0, OWN_SCREENS.length + 1)) {
     const x = plain(s);
     if (!OWN_SCREENS.includes(x.id) || c.some((o) => o.id === x.id)) { bad("There is a screen we do not recognize.", "cover", ""); continue; }

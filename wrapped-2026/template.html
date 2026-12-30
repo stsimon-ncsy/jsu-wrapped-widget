@@ -111,6 +111,8 @@ body.public .stage{height:100dvh;min-height:0}
 .tag{position:absolute;z-index:2;transform:translate(-50%,0);text-align:center;font-weight:600;font-size:15px;line-height:1.15;pointer-events:none;width:140px}
 .tag b{display:block;font-size:32px;font-weight:900;font-stretch:118%;line-height:1}
 .tag.small{font-size:12px;width:92px}
+.tag.side{transform:translate(0,-50%);text-align:left;font-size:17px;width:150px}.tag.side b{font-size:38px;color:#ffd27a}
+.tag.grade{width:84px}.tag.grade b{font-size:27px}
 .nav{position:absolute;left:18px;right:18px;bottom:20px;display:flex;justify-content:space-between;z-index:4}
 .nav button,.ask button,.end button{border:0;border-radius:999px;padding:13px 24px;font-weight:800;cursor:pointer;background:#fff;color:var(--ink)}
 .nav .back,.end #rp{background:#120c38a6;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff4d}
@@ -140,18 +142,20 @@ body.public,html:has(body.public){background:var(--night)}
 .tag.mo{width:28px;font-size:12px}.tag.num{font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums}
 .places{position:absolute;left:16px;right:16px;z-index:3;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .places button{min-height:36px;border:0;border-radius:8px;padding:0 11px;background:#1b1440d9;color:#fff;font-size:14px;font-weight:600;cursor:pointer}.places b{color:#ffd27a;margin-left:5px}.places button[aria-pressed=true]{box-shadow:0 0 0 2px #fff}
-.off #lights,.off .lights,.off #scene .copy,.off #scene .shouts,.off #scene .places{opacity:.35}
+.off #lights,.off .lights,.off #scene .copy,.off #scene .shouts,.off #scene .food,.off #scene .places{opacity:.35}
 .off::after{content:"Hidden from the story";position:absolute;z-index:4;left:50%;top:46%;transform:translate(-50%,-50%);padding:10px 16px;border-radius:8px;background:#fff;color:#1b1440;font-weight:800;white-space:nowrap;pointer-events:none}
 .kids{margin-top:30px}.kids h2{font-size:18px;margin-bottom:10px}
 .kids div{display:flex;flex-wrap:wrap;gap:8px}
 .kids button{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;font-weight:600;font-size:14px;cursor:pointer}
+.food{position:absolute;left:26px;right:26px;top:33%;z-index:2;margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:12px 26px;align-items:baseline;pointer-events:none}
+.food b{font-size:calc(25px + 41px*var(--z));font-weight:900;font-stretch:115%;line-height:1;letter-spacing:-.02em;color:#ffd27a}.food span{font-size:calc(17px + 9px*var(--z));font-weight:600;margin-left:8px}
 .types b{font-size:58px;font-weight:900;font-stretch:118%;line-height:.95;letter-spacing:-.03em}
 .types span{font-size:20px;font-weight:600}
 /* short screens: laptops and phones under the ncsy.org header */
 @media(max-height:640px){.public .copy{top:32px}.public .copy h2{font-size:28px}.public .copy p{font-size:16px;margin-top:8px}
 .public .copy .huge{font-size:70px}.public .copy .huge.long{font-size:56px}.public .copy .huge.xl{font-size:48px}
 .public .ask{bottom:72px;gap:6px}.public .ask output{font-size:42px}
-.public .shouts{gap:16px}.public .shouts b{font-size:23px}.public .shouts span{font-size:15px}.public .types b{font-size:44px}.public .types span{font-size:17px}
+.public .shouts{gap:16px}.public .shouts b{font-size:23px}.public .shouts span{font-size:15px}.public .types b{font-size:44px}.public .types span{font-size:17px}.public .food{gap:8px 20px}.public .food b{font-size:calc(21px + 27px*var(--z))}.public .food span{font-size:calc(15px + 6px*var(--z))}
 .public .nav{bottom:12px}.public .end{inset:28px 0 68px;gap:8px}.public .end h2{font-size:24px}}
 </style>
 </head>
@@ -407,12 +411,18 @@ function guessLine(v,g){
   if(v>1.25*g)return 'Even more than that.';
   return 'So close, and still even more.';
 }
-// Three different chapters each get a moment. Tiny chapters are skipped because their percentages swing wildly.
-function shouts(r){
-  const pool=kids(r).filter(c=>c.teens>=30),used=new Set(),pct=v=>Math.round(v*100)+'%';
-  return [['fresh',c=>c.fresh/c.teens,c=>pct(c.fresh/c.teens)+' of their teens were new faces'],['back',c=>c.repeat,c=>pct(c.repeat)+' connected more than once'],['deep',c=>c.visits/c.teens,c=>'About '+Math.round(c.visits/c.teens)+' moments of connection per teen']]
-    .map(([k,by,line])=>{const c=pool.filter(c=>!used.has(c)).sort((a,b)=>by(b)-by(a))[0];if(!c)return null;used.add(c);return{c,line:line(c)}}).filter(Boolean);
+// Public, day and community schools. The split has to exist and say something.
+const schoolKinds=r=>[['public','public and private schools'],['day','day schools'],['community','community schools']].map(([k,w],i)=>[(r.schoolKinds||[])[i]||0,words('schools.'+k,w)]).filter(x=>x[0]);
+// Shares of the high schoolers whose grade we know, in whole percents that add up to 100.
+function highSchool(r){
+  const g=r.grades||[],hs=g.slice(1,5),tot=hs.reduce((a,b)=>a+b,0);if(tot<20||g.reduce((a,b)=>a+b,0)<r.teens/2)return null;
+  const exact=hs.map(x=>x/tot*100),pct=exact.map(Math.floor);let left=100-pct.reduce((a,b)=>a+b,0);
+  exact.map((x,i)=>[x-pct[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(left-->0)pct[i]++});return pct;
 }
+function gradeLine(r){const jr=r.grades[0]>2,al=r.grades[5]>2;return jr&&al?"We have active middle school juniors too, and don't forget about our alumni!":jr?'And we have active middle school juniors too!':al?"And don't forget about our alumni!":'Every grade counts.'}
+// Latte & Learns, then the foods named in event titles. One-offs are left out.
+const foods=r=>[...(r.latte>2?[['Lattes',r.latte]]:[]),...Object.entries(r.food||{}).filter(x=>x[1]>1)].sort((a,b)=>b[1]-a[1]).slice(0,7);
+const lower=w=>w==='BBQ'?w:w.toLowerCase();
 // What people came to. A chapter needs at least two kinds for the scene to say anything.
 const types=r=>[[r.clubs,'JSU club meetings','types.clubs'],[r.latte,'Latte & Learns','types.latte'],r.shabbat?[r.shabbat,'Shabbat & Chag experiences','types.shabbat']:[r.shab,'Shabbatons','types.shabbat']].filter(t=>t[0]>2);
 // Staff wording if there is any, otherwise ours. Ours is remembered so the editor can show it.
@@ -423,8 +433,11 @@ function buildScenes(){
   const r=rec,s=[];
   s.push({k:'cover'}); if(r.visits)s.push({k:'guess'});
   if(types(r).length>1)s.push({k:'types'});
+  if(foods(r).length>2)s.push({k:'food'});
   if(r.active)s.push({k:'active'});if(r.months)s.push({k:'months'});if(r.map)s.push({k:'map'});
-  if(kids(r).length>1){s.push({k:'chapters'});if(shouts(r).length===3)s.push({k:'shouts'})}
+  if(kids(r).length>1)s.push({k:'chapters'});
+  if(r.schools>2&&schoolKinds(r).length>1)s.push({k:'schools'});
+  if(highSchool(r))s.push({k:'grades'});
   if(r.fresh&&r.fresh<r.teens)s.push({k:'new'});
   if(r.repeat>0&&r.repeat<1)s.push({k:'back'});
   if(r.bigN&&r.bigName&&r.bigN<=r.teens)s.push({k:'room'});
@@ -459,10 +472,12 @@ function go(i){
       $('#gs').oninput=()=>$('#gv').textContent=fmt(+$('#gs').value);$('#gb').onclick=()=>{r.guess=+$('#gs').value;track('guess',k);go(at);burst=1;wake()}}
     else{const avg=r.visits/r.teens;el.innerHTML=big(fmt(r.visits),guessLine(r.visits,r.guess),`You guessed ${fmt(r.guess)}. ${avg>=1.95?`That's about ${Math.round(avg)} moments for every teen.`:r.events?`Across ${fmt(r.events)} events.`:''}`)}}
   if(k==='active')el.innerHTML=H(words('active.h','Month after month, teens showed up'),words('active.p','Teens we connected with each month. Many came back again and again, so they count in every month they came.'));
-  if(k==='map'){const one=framed(r);el.innerHTML=H(words('map.h',r.kind==='national'?`${Object.keys(r.map).filter(s=>s!=='DC').length} states and provinces, all aglow`:one.length===1?`${MAP[one[0]].name}, all aglow`:`${N}, all aglow`),words('map.p','More light, more teens. Tap a place to see its numbers.'))}
+  if(k==='map'){const one=framed(r);el.innerHTML=H(words('map.h',r.kind==='national'?`${Object.keys(r.map).filter(s=>s!=='DC').length} states and provinces, plus ${abroad(r).map(o=>o.name).join(' and ')}`:one.length===1?`${MAP[one[0]].name}, all aglow`:`${N}, all aglow`),words('map.p','More light, more teens. Tap a place to see its numbers.'))}
   if(k==='months')el.innerHTML=H(words('months.h','And this is when each light came on'),words('months.p',`Each teen lights up once, in the month we first connected in ${YEAR}. By December, all ${fmt(r.teens)} were glowing.`))
   if(k==='types')el.innerHTML=H(words('types.h','What brought us together'))+`<div class="shouts types fade">${types(r).map(t=>`<div><b>${fmt(t[0])}</b><span>${words(t[2],t[1])}</span></div>`).join('')}</div>`;
-  if(k==='shouts')el.innerHTML=H(words('shouts.h',`Three ${inside(r)}, three reasons to cheer`))+`<div class="shouts fade">${shouts(r).map((s,i)=>`<div><b>${words('shouts.n'+(i+1),s.c.name)}</b><span>${words('shouts.l'+(i+1),s.line)}</span></div>`).join('')}</div>`;
+  if(k==='food'){const f=foods(r),hi=Math.log(f[0][1]),lo=Math.log(f[f.length-1][1]);el.innerHTML=H(words('food.h','Powered by '+lower(f[0][0])),words('food.p','Going by our event names, this is what was on the menu.'))+`<ul class="food fade">${f.map(([w,c])=>`<li style="--z:${hi>lo?((Math.log(c)-lo)/(hi-lo)).toFixed(2):.5}"><b>${esc(w)}</b><span>${fmt(c)}</span></li>`).join('')}</ul>`}
+  if(k==='schools')el.innerHTML=H(words('schools.h',`Teens came from ${fmt(r.schools)} schools`),words('schools.p','One light for every school.'));
+  if(k==='grades')el.innerHTML=H(words('grades.h','Our high schoolers, grade by grade'),words('grades.p',gradeLine(r)));
   if(k==='chapters')el.innerHTML=H(words('chapters.h',r.kind==='national'?`${kids(r).length} regions, one big year`:`${kids(r).length} chapters, one ${N}`),'Bigger circles, more teens. Tap one.');
   if(k==='new')el.innerHTML=H(words('new.h',`${fmt(r.fresh)} teen${r.fresh===1?'':'s'} joined us for the first time`));
   if(k==='back')el.innerHTML=big(pct+'%',words('back.h','connected more than once'),words('back.p','One moment is a start. The next ones are belonging.'));
@@ -480,6 +495,9 @@ addEventListener('keydown',e=>{if($('#story').hidden||/INPUT|SELECT|TEXTAREA/.te
 /* ---------- the map ---------- */
 const PATHS=Object.fromEntries(Object.entries(MAP).map(([k,m])=>[k,new Path2D(m.d)]));
 let geo=null;
+// Regions outside the US and Canada. They sit in the open water on the national map, not to scale.
+const ABROAD={chile:[.17,.84],israel:[.93,.74]};
+const abroad=r=>r.kind==='national'?regions.filter(o=>ABROAD[o.slug]):[];
 const placed=r=>Object.entries(r.map||{}).sort((a,b)=>b[1]-a[1]);
 // The places a story zooms to. A region's events draw a few teens from far away, and those shouldn't shrink the map,
 // so a small place only counts when this region reaches more teens there than any other region does.
@@ -490,7 +508,7 @@ function drawPlaces(y0,y1){
   let b=[1e9,1e9,-1e9,-1e9];keys.forEach(k=>{const q=MAP[k].box;b=[Math.min(b[0],q[0]),Math.min(b[1],Math.max(q[1],nat?-150:-480)),Math.max(b[2],q[2]),Math.max(b[3],q[3])]});
   row.style.visibility='hidden';row.innerHTML=list.filter(x=>keys.includes(x[0])).slice(0,vh<600?3:5).map(([k,c])=>`<button type="button" data-place="${k}" aria-pressed="false">${esc(MAP[k].name)}<b>${fmt(c)}</b></button>`).join('');$('#scene').append(row);
   const h=row.offsetHeight,room=y1-y0-h-26,s=Math.min((vw-28)/(b[2]-b[0]),room/(b[3]-b[1])),mh=(b[3]-b[1])*s,top=y0+6+(room-mh)*.45,ox=vw/2-(b[0]+b[2])/2*s,oy=top-b[1]*s;
-  geo={lights:{},s,ox,oy,top:y0+2,bottom:y0+6+room+8,to:(x,y)=>[ox+x*s,oy+y*s]};
+  geo={lights:{},box:[ox+b[0]*s,oy+b[1]*s,(b[2]-b[0])*s,mh],s,ox,oy,top:y0+2,bottom:y0+6+room+8,to:(x,y)=>[ox+x*s,oy+y*s]};
   row.style.top=Math.min(y1-h,top+mh+22)+'px';row.style.visibility='';geo.bottom=Math.min(geo.bottom,parseFloat(row.style.top)-6);
   row.onclick=e=>{const p=e.target.closest('button');if(p)showPlace(p.dataset.place)};
   outline();
@@ -500,7 +518,7 @@ function outline(sel){
   const max=Math.max(...Object.values(rec.map)),c=document.createElement('canvas');c.width=vw*2;c.height=vh*2;const g=c.getContext('2d');
   g.setTransform(2*geo.s,0,0,2*geo.s,2*geo.ox,2*geo.oy);g.lineJoin='round';
   for(const k in PATHS){const v=rec.map[k]||0;g.fillStyle=v?`rgba(255,194,75,${.08+.24*Math.sqrt(v/max)})`:'rgba(255,255,255,.1)';g.fill(PATHS[k]);g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=.8/geo.s;g.stroke(PATHS[k])}
-  if(sel){g.strokeStyle='#fff';g.lineWidth=2.2/geo.s;g.stroke(PATHS[sel])}
+  if(PATHS[sel]){g.strokeStyle='#fff';g.lineWidth=2.2/geo.s;g.stroke(PATHS[sel])}
   // soft top and bottom edges, so neighbors never run into the words
   g.setTransform(2,0,0,2,0,0);g.globalCompositeOperation='destination-in';const f=g.createLinearGradient(0,geo.top,0,geo.bottom),e=Math.min(.2,22/(geo.bottom-geo.top));f.addColorStop(0,'#0000');f.addColorStop(e,'#000');f.addColorStop(1-e,'#000');f.addColorStop(1,'#0000');g.fillStyle=f;g.fillRect(0,0,vw,vh);
   extra=c;extraT=1;wake();
@@ -511,8 +529,9 @@ function placeAt(X,Y){
   for(const k in rec.map){if(hit.isPointInPath(PATHS[k],x,y))return k;const q=MAP[k].box,d=Math.hypot(Math.max(q[0]-x,0,x-q[2]),Math.max(q[1]-y,0,y-q[3]))*geo.s;if(d<near){near=d;best=k}}
   return best;
 }
-const placeWords=k=>`<h2>${esc(MAP[k].name)}</h2><div class="trio" aria-live="polite">${[[rec.map[k],'teens'],[rec.mapEvents[k],'event'+(rec.mapEvents[k]===1?'':'s')],[rec.mapVisits[k],'moments of connection']].map(([n,w])=>`<span><b>${fmt(n)}</b>${w}</span>`).join('')}</div>`;
-function showPlace(k){outline(k);const [a,b]=geo.lights[k]||[0,0],all=Object.values(geo.lights).reduce((m,x)=>Math.max(m,x[1]),0);for(let i=0;i<all;i++){P[i].ta=i>=a&&i<b?1:.22;if(calm)P[i].a=P[i].ta}wake();document.querySelectorAll('.places button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.place===k));$('#scene .copy').innerHTML=placeWords(k)}
+const placeStats=k=>{const o=!MAP[k]&&regions.find(o=>o.slug===k);return o?[o.name,o.teens,o.events,o.visits]:[MAP[k].name,rec.map[k],rec.mapEvents[k],rec.mapVisits[k]]};
+const placeWords=k=>{const [name,teens,events,visits]=placeStats(k);return `<h2>${esc(name)}</h2><div class="trio" aria-live="polite">${[[teens,'teens'],[events,'event'+(events===1?'':'s')],[visits,'moments of connection']].map(([n,w])=>`<span><b>${fmt(n)}</b>${w}</span>`).join('')}</div>`};
+function showPlace(k){outline(k);const [a,b]=geo.lights[k]||[0,0],all=Object.values(geo.lights).reduce((m,x)=>Math.max(m,x[1]),0);for(let i=0;i<all;i++){P[i].ta=i>=a&&i<b?1:.22;if(calm)P[i].a=P[i].ta}wake();document.querySelectorAll('[data-place]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.place===k));$('#scene .copy').innerHTML=placeWords(k)}
 
 /* ---------- the lights ---------- */
 let P=[],burst=0,extra=null,extraA=0,extraT=0,vw=0,vh=0,moveAt=0,lastAt=0,dpr=1;
@@ -567,8 +586,22 @@ function arrange(k){
       while(q<from+m)t[q++]=[...geo.to((x0+x1)/2,(a+b)/2),0,0,1];
       geo.lights[id]=[from,q];
       const s=Math.max(2.4,Math.min(9,Math.sqrt((x1-x0)*(b-a)*geo.s**2*m/tries/m)*.9));for(let i=from;i<q;i++)t[i][2]=s;glimmer(from,q-from)}
+    for(const o of abroad(rec)){const [fx,fy]=ABROAD[o.slug],m=Math.min(n-q,Math.max(1,Math.round(o.teens/S))),R=Math.max(7,Math.sqrt(m)*2.1),x=Math.max(40,Math.min(vw-40,geo.box[0]+geo.box[2]*fx)),y=geo.box[1]+geo.box[3]*fy;
+      put(disc(m,x,y,R),0,1,q);glimmer(q,m);geo.lights[o.slug]=[q,q+m];q+=m;
+      const e=document.createElement('button');e.className='bub fade';e.dataset.place=o.slug;e.setAttribute('aria-pressed',false);e.style.cssText=`left:${x}px;top:${y}px;width:44px;height:44px`;e.innerHTML=`<span class="out" style="left:50%;top:${26+R}px">${esc(o.name)}</span>`;e.onclick=()=>showPlace(o.slug);$('#scene').append(e)}
     for(let i=q;i<n;i++)t[i]=[P[i].x,P[i].y,4,0,0]}
-  if(k==='shouts'||k==='types'){const at=clear('#scene h2,#scene .shouts b,#scene .shouts span'),dim=Math.max(.13,Math.min(.6,500/n));for(let i=0;i<n;i++)t[i]=[...at(),5,i%2,dim]}
+  if(k==='schools'){const ks=schoolKinds(rec),big=Math.max(...ks.map(x=>x[0])),gap=16,room=Math.min(y1-y0-24,470)-gap*(ks.length-1),row=(R,c)=>Math.max(60,2*R*Math.sqrt(c/big));
+    let R=Math.min(vw*.27,150);while(R>20&&ks.reduce((a,x)=>a+row(R,x[0]),0)>room)R-=2;
+    const used=ks.reduce((a,x)=>a+row(R,x[0]),0)+gap*(ks.length-1),cx=Math.max(26+R,mid-R*.55-40);let y=y0+12+Math.max(0,(y1-y0-24-used)*.35),q=0;
+    for(const [c,label] of ks){const h=row(R,c),m=Math.min(c,n-q),rr=Math.max(5,R*Math.sqrt(c/big));put(disc(m,cx,y+h/2,rr),0,1,q);glimmer(q,m);q+=m;tag(cx+R+18,y+h/2,`<b>${fmt(c)}</b>${label}`,'side');y+=h+gap}
+    for(let i=q;i<n;i++)t[i]=[P[i].x,P[i].y,4,0,0]}
+  if(k==='grades'){const pct=highSchool(rec),W=Math.min(vw-40,460),col=W/4,left=mid-W/2,base=y1-34,top=y0+44,M=Math.max(...pct),shares=pct.map(p=>Math.floor(p/100*n));
+    // the lights are shared out between the four grades, because about one in four teens has no grade on file
+    let s=col*.8,per=1;const most=Math.max(...shares);for(;s>.4;s*=.97){per=Math.max(1,Math.floor(col*.8/s));if(Math.ceil(most/per)*s<=base-top)break}
+    let q=0;shares.forEach((c,g)=>{const x0=left+col*g+(col-(per-1)*s)/2;for(let i=0;i<c;i++)t[q++]=[x0+(i%per)*s,base-10-(i/per|0)*s,s,0,1];tag(left+col*(g+.5),base-10-Math.ceil(c/per)*s-34,`<b>${pct[g]}%</b>`,'grade');tag(left+col*(g+.5),base+6,'Grade '+(g+9),'grade')});glimmer(0,q);for(let i=q;i<n;i++)t[i]=[mid,base,4,0,0]}
+  // longer wording pushes the list down, and what no longer fits drops off the end
+  if(k==='food'){const f=$('#scene .food');f.style.top=Math.max(vh*.33,y0+8)+'px';while(f.children.length>1&&f.offsetTop+f.offsetHeight>y1)f.lastChild.remove()}
+  if(k==='food'||k==='types'){const at=clear('#scene h2,#scene .copy p,#scene .food b,#scene .food span,#scene .shouts b,#scene .shouts span'),dim=Math.max(.13,Math.min(.6,500/n));for(let i=0;i<n;i++)t[i]=[...at(),5,i%2,dim]}
   if(k==='new'){const f=Math.round(rec.fresh/S),b=n-f,q=Math.sqrt(f)+Math.sqrt(b),R=Math.min((vw-70)/2,(y1-y0-72)/2*q/Math.max(Math.sqrt(f),Math.sqrt(b))),r1=R*Math.sqrt(f)/q,r2=R*Math.sqrt(b)/q,m=Math.max(r1,r2),gap=(vw-2*r1-2*r2)/3,x1=gap+r1,x2=vw-gap-r2,y=Math.max(y0+m,Math.min(vh*.5,y1-m-64));put(disc(f,x1,y,r1),0,1);put(disc(b,x2,y,r2),1,.9,f);const cl=v=>Math.max(75,Math.min(vw-75,v));tag(cl(x1),y+m+16,`<b style="color:#ffd27a">${fmt(rec.fresh)}</b>new this year`);tag(cl(x2),y+m+16,`<b>${fmt(rec.teens-rec.fresh)}</b>already family`)}
   if(k==='back'){const m=Math.round(n*rec.repeat);const Q=Math.min(vw*.35,(y1-y0)/2),yy=Math.max(y0+Q,Math.min(vh*.62,y1-Q));put(disc(m,mid,yy,Q));for(let i=m;i<n;i++){let x,y=0;for(let q=0;q<20&&y<y0+4;q++){const a=r()*6.28,R=Q*(1.15+r()*.55);x=mid+Math.cos(a)*R;y=yy+Math.sin(a)*R}t[i]=[x,Math.max(y,y0+4),6,1,.35]}}
   if(k==='room'){const m=Math.round(rec.bigN/S);const ry=Math.max(vh*.5,y0);const w=vw*.64,h=Math.min(vh*.28,y1-ry),cols=Math.max(1,Math.ceil(Math.sqrt(m*w/h))),rows=Math.ceil(m/cols),g=Math.min(w/cols,h/rows);for(let i=0;i<m;i++){const y=i/cols|0,inRow=y===rows-1?m-y*cols:cols;t[i]=[mid+(i%cols-(inRow-1)/2)*g,ry+(y+.5)*g,g,0,1]}for(let i=m;i<n;i++)t[i]=[r()*vw,Math.max(y0,vh*.42)+r()*(vh-Math.max(y0,vh*.42)),5,1,.16]}
@@ -613,7 +646,7 @@ addEventListener('resize',()=>{if(!$('#story').hidden)go(at)});
 /* ---------- editing the story (builder only) ---------- */
 let lastScreen='',esent=null,redraw=0,tried=false,kept=true,sending=false;
 const store={get(k){try{return JSON.parse(localStorage.getItem('wrapped26:'+k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem('wrapped26:'+k):localStorage.setItem('wrapped26:'+k,JSON.stringify(v));return true}catch{return false}}};
-const FIELDS={cover:['teens','cover.h','cover.p'],guess:['visits','guess.h'],types:['types.h','clubs','types.clubs','latte','types.latte','shabbat','types.shabbat'],active:['active.h','active.p'],months:['months.h','months.p'],map:['map.h','map.p'],chapters:['chapters.h'],shouts:['shouts.h','shouts.n1','shouts.l1','shouts.n2','shouts.l2','shouts.n3','shouts.l3'],new:['fresh','new.h'],back:['repeat','back.h','back.p'],room:['bigN','room.h','room.name'],wide:['wide.h','wide.p'],end:['end.h']};
+const FIELDS={cover:['teens','cover.h','cover.p'],guess:['visits','guess.h'],types:['types.h','clubs','types.clubs','latte','types.latte','shabbat','types.shabbat'],active:['active.h','active.p'],months:['months.h','months.p'],map:['map.h','map.p'],chapters:['chapters.h'],food:['food.h','food.p'],schools:['schools.h','schools.p','schools.public','schools.day','schools.community'],grades:['grades.h','grades.p'],new:['fresh','new.h'],back:['repeat','back.h','back.p'],room:['bigN','room.h','room.name'],wide:['wide.h','wide.p'],end:['end.h']};
 const same=(a,b)=>{const s=o=>Object.entries(o||{}).sort((x,y)=>x[0]<y[0]?-1:1),f=e=>JSON.stringify([s(e.n),s(e.t),s(e.p).map(([k,v])=>[k,v.id||v.data,v.at]),(e.c||[]).map(s),s(e.m),e.h||[]]);return f(a)===f(b)};
 const canEdit=()=>!pub&&!!EDITS_URL,key=()=>keyOf(rec),current=()=>drafts[key()]||live[key()]||NONE,isOwn=k=>OWN_SCREENS.includes(k);
 const checked=()=>checkEdits(OURS.get(key()),current());
@@ -649,7 +682,6 @@ function editor(k){
   $('#etitle').textContent=`${isOwn(k)?'Your own screen':'Edit this screen'} (${at+1} of ${scenes.length})`;
   const screen=key()+k;if(screen===lastScreen)return;lastScreen=screen;
   $('#ehint').textContent=isOwn(k)?'This screen is all yours.':rec.kind==='custom'?'Leave our wording or write your own.':'Leave a box empty to keep ours.';
-  if(k==='shouts')$('#ehint').textContent='We pick these from the numbers: most new faces, most who came back, and most moments per teen. Change any of them, or leave a box empty to keep ours.';
   const has=x=>scenes.some(s=>s.k===x),custom=rec.kind==='custom';
   const see=SCREENS[k]&&k!=='cover'?`<label class="tick"><input type="checkbox" data-see ${(current().h||[]).includes(k)?'':'checked'}>Show this screen in the story</label>`:'';
   $('#efields').innerHTML=see+(isOwn(k)?ownFields(k):custom&&k==='cover'?customCover():(FIELDS[k]||[]).map(f=>field(f)).join('')+(PHOTO_SCREENS.includes(k)?photoField(k):'')

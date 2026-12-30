@@ -26,6 +26,9 @@ records.forEach((r) => {
   if (!Array.isArray(r.active) || r.active.length !== 12 || r.active.some((n, i) => n < r.months[i] || n > r.teens)) problems.push(`${key}: teens active each month do not fit the other totals`);
   if (r.map && (Object.keys(r.map).some((k) => !map[k]) || Object.values(r.map).reduce((sum, n) => sum + n, 0) > r.teens)) problems.push(`${key}: map does not fit the teens`);
   if (r.map && Object.keys(r.map).some((k) => !(r.mapEvents[k] > 0 && r.mapEvents[k] <= r.events && r.mapVisits[k] >= r.map[k] && r.mapVisits[k] <= r.visits))) problems.push(`${key}: events or moments on the map do not fit the totals`);
+  if (r.schoolKinds && (r.schoolKinds.length !== 3 || r.schoolKinds.reduce((sum, n) => sum + n, 0) !== r.schools)) problems.push(`${key}: school types do not add up to the schools`);
+  if (!Array.isArray(r.grades) || r.grades.length !== 6 || r.grades.reduce((sum, n) => sum + n, 0) > r.teens) problems.push(`${key}: grades do not fit the teens`);
+  if (!r.food || Object.values(r.food).some((n) => !(n > 0 && n <= r.events))) problems.push(`${key}: food events do not fit the events`);
   seen.add(key);
 });
 

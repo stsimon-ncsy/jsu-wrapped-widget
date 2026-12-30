@@ -97,9 +97,9 @@ assert(html.includes(`/photo/${pid}`) && /confirmed they have permission/.test(h
 await form(e.link, { do: "approve", version: await version(e.link) }); assert.equal((await live())[K].p.cover.id, pid);
 await form(`${B}/admin/restore`, { story: K }, { cookie });
 
-// a renamed highlight needs its own line
-assert.match((await post({ story: "national:national", ...by, edits: { t: { "shouts.n1": "Canada" } } }))[1].error, /highlight/);
-assert.equal(checkEdits(DATA.find((r) => r.kind === "national"), { t: { "shouts.n1": "Canada", "shouts.l1": "Most new clubs" } }).errors.length, 0);
+// the newer screens can be reworded and hidden, and the retired highlights screen can't
+assert.equal(checkEdits(DATA.find((r) => r.kind === "national"), { t: { "food.h": "Powered by pizza", "schools.day": "yeshivas", "grades.p": "Hi" }, h: ["food", "schools", "grades"] }).errors.length, 0);
+assert.equal((await post({ story: "national:national", ...by, edits: { t: { "shouts.n1": "Canada" } } }))[0], 400);
 
 // own screens
 assert.match((await post({ story: K, ...by, edits: { c: [{ id: "c1", big: "40+" }] } }))[1].error, /headline/);
