@@ -76,7 +76,7 @@ trigger and tag pick them up. Every event sends exactly the five fields the live
   value of any field left out
 
 Story events: `story_view`, `card_view`, `guess`, `explore` (opened a region or chapter from the map),
-`story_complete`, `share_click`. Builder events: `builder_open`, `download_click`, `link_copy`,
+`story_complete`, `share_click`, `screen_save` (saved or shared one screen as an image; `card_type` says which). Builder events: `builder_open`, `download_click`, `link_copy`,
 `caption_copy`, `stats_copy`. `story_view` and `story_complete` count once per story per page load.
 Numbers and wording that staff type in are never sent. Add `analytics=0` to the page address to test without tracking.
 

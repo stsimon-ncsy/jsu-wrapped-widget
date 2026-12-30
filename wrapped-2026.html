@@ -116,6 +116,7 @@ body.public .stage{height:100dvh;min-height:0}
 .nav{position:absolute;left:18px;right:18px;bottom:20px;display:flex;justify-content:space-between;z-index:4}
 .nav button,.ask button,.end button{border:0;border-radius:999px;padding:13px 24px;font-weight:800;cursor:pointer;background:#fff;color:var(--ink)}
 .nav .back,.end #rp{background:#120c38a6;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff4d}
+.nav .keep{display:flex;align-items:center;gap:7px;padding-inline:17px}.keep svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .ask{position:absolute;left:26px;right:26px;bottom:96px;z-index:4;display:grid;gap:14px;text-align:center}
 .ask output{font-size:58px;font-weight:900;font-stretch:120%;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .ask input{width:100%;accent-color:var(--gold);height:34px}
@@ -125,7 +126,7 @@ body.public .stage{height:100dvh;min-height:0}
 .end img{height:100%;min-height:0;border-radius:14px;box-shadow:0 14px 40px #0006}
 .end .two{display:flex;gap:9px}
 .end button{padding:12px 18px}
-.fade{animation:f .5s both}@keyframes f{from{opacity:0}}
+.fade{animation:f .5s both}.still .fade{animation:none}@keyframes f{from{opacity:0}}
 @media(max-width:860px){.maker{grid-template-columns:minmax(0,1fr);gap:26px;padding-inline:18px}.preview{position:static;order:-1;max-width:330px;margin:auto}.top{padding:18px}.top select{min-width:0}.top .field,.modes{width:100%}.modes button{flex:1;padding-inline:8px}
 .row select{padding-inline:9px 4px}.row{grid-template-columns:minmax(0,1fr) 104px;padding:12px 0}.photo{text-align:center}.row .reset{justify-self:start;padding-block:4px}.row .reset[hidden]{display:none!important}}
 body.public,html:has(body.public){background:var(--night)}
@@ -202,7 +203,7 @@ body.public,html:has(body.public){background:var(--night)}
     <canvas id="lights" aria-hidden="true"></canvas><div class="lights" aria-hidden="true" hidden></div>
     <div class="bars" id="bars"></div>
     <div id="scene" aria-live="polite"></div>
-    <div class="nav"><button class="back" id="back">Back</button><button id="next">Next</button></div>
+    <div class="nav"><button class="back" id="back">Back</button><button class="back keep" id="keep" aria-label="Save this screen as an image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg><span role="status">Save</span></button><button id="next">Next</button></div>
   </div>
   <div class="linkbox">
     <label for="slink" id="slabel"></label>
@@ -606,12 +607,12 @@ function picture(k){
   if(p){const u=photoUrl(p);if(im.getAttribute('src')!==u)im.src=u;im.style.objectPosition=`${p.at}% ${p.at}%`}
 }
 $('#pic').onerror=()=>$('#stage').classList.remove('has');
-function go(i){
+function go(i,still){$('#stage').classList.toggle('still',!!still);
   at=Math.max(0,Math.min(scenes.length-1,i));const r=rec,k=scenes[at].k,el=$('#scene');
   [...$('#bars').children].forEach((b,j)=>b.classList.toggle('on',j<=at));
   const sky=SKY[k==='end'?6:Math.min(5,Math.round(at*5/Math.max(1,scenes.length-2)))];
   const A=$('#skyA'),B=$('#skyB');A.style.background=B.style.background||sky;B.style.transition='none';B.style.opacity=0;B.style.background=sky;B.offsetWidth;B.style.transition='';B.style.opacity=1;
-  $('#back').style.visibility=at?'visible':'hidden';$('#next').style.visibility=k==='end'||(k==='guess'&&r.guess==null)?'hidden':'visible';
+  $('#back').style.visibility=at?'visible':'hidden';$('#next').style.visibility=k==='end'||(k==='guess'&&r.guess==null)?'hidden':'visible';$('#keep').style.visibility=$('#next').style.visibility;
   const H=(h,p='')=>`<div class="copy fade"><h2>${h}</h2>${p?`<p>${p}</p>`:''}</div>`,big=(n,h,p='')=>`<div class="copy fade"><div class="huge ${String(n).length>6?'xl':String(n).length>4?'long':''}">${n}</div><h2 style="font-size:28px;margin-top:10px">${h}</h2>${p?`<p>${p}</p>`:''}</div>`;
   const N=r.name,pct=Math.round(r.repeat*100);
   if(isOwn(k)){const c=r.c.find(c=>c.id===k);el.innerHTML=c.big?big(esc(c.big),esc(c.h||'Your headline'),esc(c.p||'')):H(esc(c.h||'Your headline'),esc(c.p||''));
@@ -641,6 +642,64 @@ function go(i){
 $('#next').onclick=()=>go(at+1);$('#back').onclick=()=>go(at-1);
 $('#stage').addEventListener('click',e=>{if(e.target.closest('button,input,.end,.ask')||scenes[at].k==='chapters'&&e.target.closest('.copy'))return;const b=$('#stage').getBoundingClientRect();if(scenes[at].k==='map'){const s=placeAt(e.clientX-b.left,e.clientY-b.top);if(s){showPlace(s);return}}const left=e.clientX-b.left<b.width*.3;if(!left&&$('#next').style.visibility==='hidden')return;go(at+(left?-1:1))});
 addEventListener('keydown',e=>{if($('#story').hidden||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight'&&$('#next').style.visibility!=='hidden')go(at+1);if(e.key==='ArrowLeft')go(at-1)});
+
+/* ---------- saving one screen as a status-sized image ---------- */
+// Redraws the screen that is showing on a 1080 by 1920 canvas: the background, the lights where they settle, then every word where the
+// page put it. The buttons and progress bar are left out, and the logo, name and address go in their place.
+async function screenImage(){
+  const k=scenes[at].k,W=1080,H=1920,c=document.createElement('canvas'),g=c.getContext('2d'),st=$('#stage'),el=$('#scene'),p=(rec.p||{})[k];c.width=W;c.height=H;
+  let pic=null;if(p&&st.classList.contains('has')){pic=new Image();pic.crossOrigin='anonymous';pic.src=photoUrl(p);try{await pic.decode()}catch{pic=null}}
+  if(scenes[at].k!==k)return null;
+  const shade=stops=>{const q=g.createLinearGradient(0,0,0,H);stops.forEach(([a,b])=>q.addColorStop(a,b));g.fillStyle=q;g.fillRect(0,0,W,H)};
+  shade($('#skyB').style.background.match(/rgb\([^)]*\)|#[0-9a-f]{6}/gi).map((v,i)=>[i,v]));
+  if(pic){const z=Math.max(W/pic.naturalWidth,H/pic.naturalHeight),w=pic.naturalWidth*z,h=pic.naturalHeight*z;g.drawImage(pic,(W-w)*p.at/100,(H-h)*p.at/100,w,h);
+    shade(st.classList.contains('dense')?[[0,'#120c38bf'],[1,'#120c38bf']]:[[0,'#120c38f5'],[.34,'#120c38cc'],[.64,'#120c3826'],[1,'#120c38b8']])}
+  // Lay the screen out again at the picture's proportions, so it fills the width whatever the shape of the window. All of this happens
+  // before the browser paints, and the screen is put back at the end, along with any place or circle that was tapped.
+  const tapped=$('#scene [aria-pressed=true]'),place=tapped&&tapped.dataset.place,bub=[...el.querySelectorAll('.bub')].indexOf(tapped);
+  const again=()=>{go(at,true);if(place)showPlace(place);else if(bub>=0)el.querySelectorAll('.bub')[bub].click()};
+  const edges=()=>{const t=st.getBoundingClientRect().top;return [$('#scene .copy').getBoundingClientRect().top-t,$('#next').getBoundingClientRect().top-t]};
+  const had=st.style.cssText,moved=moveAt,[a0,b0]=edges();st.style.minHeight=0;st.style.height=vh+1480*vw/1080-(b0-a0)+'px';
+  try{again();const [a,b]=edges(),box=st.getBoundingClientRect(),s=Math.min(W/vw,1480/(b-a)),ox=(W-vw*s)/2,oy=268+(1480-(b-a)*s)*.4-a*s;
+  g.save();g.translate(ox,oy);g.scale(s,s);
+  if(extra&&extraT)g.drawImage(extra,0,0,vw,vh);
+  for(const q of P)if(q.ta>.004)light(g,{r:q.r,c:q.c,x:q.tx,y:q.ty},q.ta,1);
+  g.restore();g.globalAlpha=1;g.fillStyle='#fff';g.textAlign='left';g.textBaseline='alphabetic';
+  const font=(weight,wide,px,gap=0)=>{const w=wide>=118?'expanded':wide>=106?'semi-expanded':'normal';g.fontStretch=w;if('letterSpacing' in g)g.letterSpacing=gap+'px';g.font=`${weight} ${w} ${px}px Archivo, sans-serif`};
+  // a picture can't be tapped, and whoever sees it never made a guess, so those words change while it is drawn
+  const undo=[],swap=(e,to)=>{if(e){const was=e.innerHTML;undo.push(()=>e.innerHTML=was);e.textContent=to(e.textContent)}};
+  if(k==='map'||k==='chapters')swap($('#scene .copy>p'),v=>v.replace(/\s*\bTap [^.]*\.?\s*$/,''));
+  if(k==='guess'){swap($('#scene .copy h2'),()=>'moments of connection this year');swap($('#scene .copy p'),v=>v.replace(/^You guessed [\d,]+\. /,''))}
+  const X=v=>ox+(v-box.left)*s,Y=v=>oy+(v-box.top)*s;
+  for(const e of el.querySelectorAll('*')){if(e.closest('.go'))continue;const cs=getComputedStyle(e),on=e.getAttribute('aria-pressed')==='true';if(!on&&/^(transparent|rgba\(.*, 0\))$/.test(cs.backgroundColor))continue;
+    const q=e.getBoundingClientRect(),rad=/%/.test(cs.borderRadius)?q.width/2:parseFloat(cs.borderRadius)||0;g.beginPath();g.roundRect(X(q.left),Y(q.top),q.width*s,q.height*s,rad*s);g.fillStyle=cs.backgroundColor;g.fill();if(on){g.strokeStyle='#fff';g.lineWidth=2*s;g.stroke()}}
+  const walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),at1=document.createRange();
+  for(let t;t=walk.nextNode();){const e=t.parentElement;if(e.closest('.go'))continue;const cs=getComputedStyle(e);font(cs.fontWeight,parseFloat(cs.fontStretch)||100,parseFloat(cs.fontSize)*s,(parseFloat(cs.letterSpacing)||0)*s);g.fillStyle=cs.color;
+    const put=(from,to)=>{at1.setStart(t,from);at1.setEnd(t,to);const qs=at1.getClientRects();if(!qs.length)return;if(qs.length>1&&to-from>1){for(let i=from;i<to;i++)put(i,i+1);return}
+      const q=qs[0],v=t.data.slice(from,to),m=g.measureText(v);if(!m.width)return;const up=m.fontBoundingBoxAscent,dn=m.fontBoundingBoxDescent;
+      // matching the width on the page keeps the words apart in browsers that ignore letter spacing here
+      g.save();g.translate(X(q.left),Y(q.top)+q.height*s*up/(up+dn));g.scale(q.width*s/m.width,1);g.fillText(v,0,0);g.restore()};
+    for(const m of t.data.matchAll(/\S+/g))put(m.index,m.index+m[0].length)}
+  undo.forEach(f=>f());
+  const show=logoNow(),lh=100;let x=72;
+  if(show!=='jsu'){g.drawImage(imgs.ncsy,120,264,726,518,x,104,lh*726/518,lh);x+=lh*726/518+24}
+  if(show!=='ncsy'){g.save();g.beginPath();g.roundRect(x,104,lh,lh,18);g.clip();g.drawImage(imgs.jsu,x,104,lh,lh);g.restore();x+=lh+24}
+  g.fillStyle='#fff';let z=42;do font(850,112,z--);while(z>20&&g.measureText(rec.name).width>W-72-x);g.fillText(rec.name,x,148);font(450,100,36);g.fillText(YEAR+' Wrapped',x,192);
+  font(650,100,36);g.fillText('Play it at ncsy.org/wrapped2026',72,1836);
+  return c;
+  }finally{st.style.cssText=had;again();moveAt=moved} // the lights go back without flying in again
+}
+$('#keep').onclick=async()=>{
+  const b=$('#keep'),say=$('#keep span'),k=scenes[at].k,own=isOwn(k)?'custom':k;b.disabled=true;let done='Saved';
+  try{const c=await screenImage(),f=c&&new File([await new Promise(r=>c.toBlob(r,'image/jpeg',.94))],`${rec.slug}-${own}-wrapped.jpg`,{type:'image/jpeg'});
+    if(!f)done='Save';
+    else{track('screen_save',own);
+      const down=()=>{const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)};
+      // phones get the share sheet, which posts to WhatsApp or saves to photos; computers get a file
+      if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]}))try{await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')done='Save';else down()}
+      else down()}
+  }catch{done='Try again'}
+  b.disabled=false;say.textContent=done;if(done!=='Save')setTimeout(()=>{say.textContent='Save'},2500)};
 
 /* ---------- the map ---------- */
 const PATHS=Object.fromEntries(Object.entries(MAP).map(([k,m])=>[k,new Path2D(m.d)]));

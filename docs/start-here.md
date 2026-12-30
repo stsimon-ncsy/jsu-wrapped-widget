@@ -81,6 +81,14 @@ It is a draft in that browser until it is sent and approved. Then its link works
 - "Show each chapter in the story" adds or removes the screen with a circle for each chapter.
 - The logo on the status image can be NCSY, JSU or both. Like the other image changes, it is not saved.
 
+## Saving one screen
+
+Every screen except the last one (and the guess, until it is made) has a Save button that turns it into a 1080 by 1920 picture for a
+WhatsApp or Instagram status. The buttons are left out, and the logo, the name and ncsy.org/wrapped2026 are added. Phones open the share
+sheet, computers download a file. `screenImage()` in `template.html` redraws the screen on a canvas, so new kinds of content on a screen
+(anything that is not text, a filled box, a light or the photo) must be added there too. Some in-app browsers, such as the one inside
+Instagram, block both sharing and downloads. There, people have to open the page in their usual browser first.
+
 ## Hiding a screen
 
 Every screen in the builder except the opening and the last one has a "Show this screen in the story" box. Untick it and the screen
