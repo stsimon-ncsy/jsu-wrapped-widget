@@ -224,6 +224,14 @@ label{display:block;margin-top:12px;font-size:14.5px}
 @media(max-height:700px){#ty{min-height:130px}.sig img{height:56px}.end,.sig{margin-top:8px}.team{margin-top:10px}#bergst{height:84px}.berg .top{padding:28px 22px 6px}.berg .low{padding-top:8px}.berg .low p{margin-top:7px}#ai{padding-top:28px}#clock{min-height:200px}}
 #type #time{min-height:8.4em}
 @media(max-height:700px){#latte .stage{min-height:84px;margin-top:4px}#latte .rows{gap:3px 10px}#latte p{margin-top:8px}}
+/* the journey: one light out of the finale's flame, followed from JSU club to a home of its own */
+#journey{background:#120c38;color:#ffe45c;transition:background-color .8s,color .8s;cursor:pointer}
+#journey .cap h2{color:inherit;font-size:clamp(34px,11.4cqw,52px)}#journey .cap p{color:inherit;font-size:clamp(17px,4.9cqw,21px);line-height:1.3;margin-top:8px}
+#jst{min-height:180px;margin-top:8px}
+#steps{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:relative;z-index:3}
+#steps button{width:100%;min-height:44px;padding:0;border:0;border-radius:6px;background:none;font:700 clamp(13px,3.9cqw,16px)/1.1 'Big Shoulders Display';opacity:.5;transition:opacity .4s}
+#steps button::before{content:"";display:block;width:9px;height:9px;margin:0 auto 5px;border:2px solid currentColor;border-radius:9px;transition:background-color .4s,transform .4s}
+#steps .on button{opacity:1}#steps .on button::before{background:currentColor}#steps .now button::before{transform:scale(1.5)}#steps button:hover{background:none;opacity:1}
 /* around the card: doodles of the year, the same color as the screen's text */
 body::before{content:"";position:fixed;inset:0;background:currentColor;opacity:.13;-webkit-mask:var(--tile) 0 0/440px 440px repeat;mask:var(--tile) 0 0/440px 440px repeat;transition:color .45s}
 body{--cw:min(100vw,calc(var(--h) * .54 * var(--zm,1)))}
@@ -465,6 +473,23 @@ body{--cw:min(100vw,calc(var(--h) * .54 * var(--zm,1)))}
 <p class="foot" id="foot"><b>This isn't a video.</b> Your screen is drawing every light, live. Touch the flame to find some names.</p>
 </section>
 
+<section id="journey" data-icons="">
+<p class="sr">The flame's lights fall away until one is left. It is followed through a life: a JSU club at school, learning from an open book, singing at a Shabbaton, the Kotel in Israel, a year in yeshiva, a chuppah, and a home with Shabbos candles in the window. At the end, a whole neighborhood of homes is lit, with the flame above it.</p>
+<div class="cap" id="jcap" aria-live="polite">
+<div><h2>Now follow just one.</h2><p>Let's call him Jacob.</p></div>
+<div><h2>He comes to JSU club.</h2><p>Honestly? For the pizza.</p></div>
+<div><h2>Then he stays to learn.</h2><p>Turns out he has questions.</p></div>
+<div><h2>Then a Shabbaton.</h2><p>Twenty-five hours he won't stop talking about.</p></div>
+<div><h2>Then a summer in Israel.</h2><p>It isn't just a story anymore.</p></div>
+<div><h2>Then a year in yeshiva.</h2><p>Now people bring their questions to him.</p></div>
+<div><h2>Then a chuppah.</h2><p>And everyone from that Shabbaton is dancing.</p></div>
+<div><h2>Then a home.</h2><p>With candles in the window every Friday.</p></div>
+<div><h2>Inspiring the Jewish future.</h2><p>It started when somebody typed a name.</p></div>
+</div>
+<div class="stage" id="jst" aria-hidden="true"></div>
+<ol id="steps" aria-label="Steps in the journey"><li><button data-j="1">Club</button></li><li><button data-j="2">Learning</button></li><li><button data-j="3">Shabbaton</button></li><li><button data-j="4">Israel</button></li><li><button data-j="5">Yeshiva</button></li><li><button data-j="6">Life</button></li></ol>
+</section>
+
 <section class="gum mv" id="thanks" data-icons="heart check">
 <h2>To everyone who typed a name this year</h2>
 <p class="sr">Thank you.</p>
@@ -528,7 +553,7 @@ const fitWords=()=>{const b=cw.parentNode;if(!b.clientWidth)return;
 // Measuring is slow, so nothing is measured before the opening plays: each screen is done one ahead of the reader, and the
 // rest one at a time in idle moments once the opening has finished. Done again only when the card changes size.
 let zk='',zt=0;const zd=new Set(),idle=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:500}):f=>setTimeout(f,50);
-const fitOne=i=>{const s=S[i],H=deck.clientHeight;if(!ready||!s||!H||zd.has(i))return;zd.add(i);if(s.id==='open'||s.id==='cover'||s===FN||s===AS)return;
+const fitOne=i=>{const s=S[i],H=deck.clientHeight;if(!ready||!s||!H||zd.has(i))return;zd.add(i);if(s.id==='open'||s.id==='cover'||s===FN||s===AS||s===JR)return;
  const room=s.id==='words'?H*.5:s.id==='rush'?H-12:s.id==='berg'?H-6:s.querySelector('.stage,#flame')?H*(s.id==='latte'?.74:s.id==='year'?.6:s.id==='around'?.54:s.id==='chan'||s.id==='why'?.8:.68):H-12;s.classList.add('ms');
  const ok=z=>{s.style.setProperty('--z',z);return s.offsetHeight<=room&&s.scrollWidth<=s.clientWidth+1};
  let lo=1,hi=1.45;if(ok(hi))lo=hi;else if(ok(lo))for(let i=0;i<7;i++){const m=(lo+hi)/2;ok(m)?lo=m:hi=m}
@@ -904,7 +929,7 @@ thanks(s){const b=box($('ty'),s),hs=Math.min(b.h*.42,b.w*.4),hy=b.h*.77,o=[...fi
 const tint=(c,bg)=>{$('dots').style.color=c;const n=document.querySelector('nav');n.style.color=c;n.style.setProperty('--hov',bg);document.body.style.backgroundColor=bg;document.body.style.color=c;$('side').style.color=c};
 // Leaving act three or the finale: pick the swarm up from the last thing those screens drew.
 const pickUp=s=>{if(!s)return;const m=s===AS&&aT>10&&AD,f=s===FN&&fT>10&&FD;if(!m&&!f)return;for(let i=0;i<NW;i++){const j=m?(i%AN)*102:(i*10%NT)*12;X[i]=(m?AD[j+6]:FD[j+5])+ww/2;Y[i]=(m?AD[j+7]:FD[j+6]+fY)+wh/2;VX[i]=VY[i]=0;SZ[i]=2.6;AL[i]=1;const c=m?(AD[j+9]>.35?CR.lemon:[92,168,128]):[255,178,60];for(let k=0;k<3;k++)CC[i*3+k]=TC[i*3+k]=c[k]/255}wal=1};
-const wgo=(s,end)=>{if(!s||!(ready||(begun&&s===OPN)))return;cancelAnimationFrame(wraf);wraf=0;wsize();if(!wg&&!wgo.t){wgo.t=1;wsetup()}const same=wsec===s;if(wsec&&!same){pickUp(wsec);wsec.classList.remove('hold','hush','wait')}
+const wgo=(s,end)=>{if(!s||!(ready||(begun&&s===OPN)))return;cancelAnimationFrame(wraf);wraf=0;wsize();if(!wg&&!wgo.t){wgo.t=1;wsetup()}const same=wsec===s;if(wsec&&!same){pickUp(wsec);wsec.classList.remove('hold','hush','wait');if(wsec===JR){jn=0;JR.style.backgroundColor=JR.style.color=''}}
  wsec=s;wT=0;wquiet=0;wamb=null;twal=1;if(!same)card.classList.add('meas');const f=SC[{around:'clock',sabb:'week'}[s.id]||s.id]?.(s);card.classList.remove('meas');if(!f)return;wtick=f.tick||[];wend=wtick.length?5:0;wsteps=f.steps;
  if(end||calm.matches){wfast=true;while(wsteps.length)wsteps.shift()[1]();if(f.end)f.end();wT=60;for(const t of wtick)t(60);if(f.end)f.end();snap();wdraw();wfast=false;if(!calm.matches){wake()}return}wake()};
 // The typing game lights the name up letter by letter.
@@ -918,6 +943,41 @@ for(const t of ['pointerleave','pointercancel'])card.addEventListener(t,()=>{mon
 let lsx=0;deck.addEventListener('scroll',()=>{const d=deck.scrollLeft-lsx;lsx=deck.scrollLeft;if(calm.matches||Math.abs(d)>ww*.6||!wsec)return;for(let i=0;i<NW;i++)VX[i]-=d*(2+HR[i]*7);wake()},{passive:true});
 wc.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(wraf);wraf=0});wc.addEventListener('webglcontextrestored',()=>{wsetup();wake()});
 let wrz=0;new ResizeObserver(()=>{if(!ready||!wsec||(card.clientWidth===ww&&card.clientHeight===wh))return;clearTimeout(wrz);wrz=setTimeout(()=>{const v=typed;wgo(S[at],true);if(wsec.id==='type')typeTo('ariella cohen'.slice(0,v))},120)}).observe(card);
+// The journey. Drawn on a board 100 wide; the first JN lights are always the same ones, so it really is one light we follow.
+// Each stop: background, text color, where the flame's base sits, how tall it is, and the picture. It plays by itself; a tap moves on.
+const JR=$('journey'),JN=420,JD=3.1;let jn=0;
+const jr=(g,x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},jp=(g,c,...p)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.fill()},jo=(g,x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+const SKIN=['#e8b48c','#c98d62','#f2c9a5','#a86f48'],WOOD='#8a5a34';
+// A person: head, shoulders, and a kippah or longer hair. y is the bottom, s the height.
+const jper=(g,x,y,s,c,i=0,hair)=>{const r=s*.17;if(hair){g.fillStyle='#4a2c1d';g.beginPath();g.ellipse(x,y-s*.76,r*1.35,r*1.65,0,0,7);g.fill()}g.fillStyle=c;g.beginPath();g.moveTo(x-s*.3,y);g.bezierCurveTo(x-s*.32,y-s*.62,x-s*.12,y-s*.64,x,y-s*.64);g.bezierCurveTo(x+s*.12,y-s*.64,x+s*.32,y-s*.62,x+s*.3,y);g.fill();jo(g,x,y-s*.8,r,SKIN[i%4]);g.fillStyle=hair?'#4a2c1d':'#23378f';g.beginPath();g.arc(x,y-s*.83,r,Math.PI*1.12,Math.PI*1.88);g.fill()};
+const jbook=(g,x,y,w,ln)=>{const h=w*.5;for(const m of [-1,1]){const P=(e,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(x,y+e);g.bezierCurveTo(x+m*w*.12,y-h*.16+e,x+m*w*.35,y-h*.16+e,x+m*w*.5,y+e);g.lineTo(x+m*w*.5,y+h+e);g.bezierCurveTo(x+m*w*.35,y+h*.84+e,x+m*w*.12,y+h*.84+e,x,y+h+e);g.fill()};P(w*.045,'#23378f');P(0,'#ffffff');if(ln)for(let i=0;i<ln;i++)jr(g,x+(m<0?-w*.44:w*.07),y+h*(.2+i*.15),w*.37*(i%3===2?.7:1),h*.05,'#8f7be0')}};
+const jstars=(g,H,n,c='#ffffff')=>{let q=5;for(let i=0;i<n;i++){q=q*16807%2147483647;const x=q%1000/10;q=q*16807%2147483647;jo(g,x,q%1000/1000*H,.55,c)}};
+const jhouse=(g,x,y,w,wall,roof)=>{jr(g,x-w/2,y-w*.62,w,w*.62,wall);jp(g,roof,x-w*.6,y-w*.6,x,y-w*1.08,x+w*.6,y-w*.6);jr(g,x-w*.33,y-w*.46,w*.24,w*.24,'#ffe45c');jr(g,x+w*.09,y-w*.46,w*.24,w*.24,'#ffe45c');jr(g,x-w*.09,y-w*.24,w*.18,w*.24,WOOD)};
+const JS=[
+{bg:'#120c38',fg:'#ffe45c',f:[50,64,26],d(g,H){jstars(g,H,90,'#8f7be0')},n:700},
+{bg:'#ffc9dc',fg:'#1a0f2e',f:[50,56,11],d(g){jr(g,12,2,76,37,WOOD);jr(g,15,5,70,31,'#0f5c3c');g.fillStyle='#fff';g.font=BIG(25);g.textAlign='center';g.textBaseline='middle';g.fillText('JSU',50,21.5);[['#23378f',10],['#c2185b',30],['#0f5c3c',50],['#8f7be0',70],['#e2574c',90]].forEach(([c,x],i)=>jper(g,x,99,i===2?48:43,c,i,i%2));jr(g,0,92,100,6,WOOD);for(const x of [20,40,60,80]){jp(g,'#ffc23c',x-6,82,x+6,82,x,93);jr(g,x-6.5,80,13,3,'#b5703c');jo(g,x-2,85,1.3,'#e2574c');jo(g,x+2,86,1.3,'#e2574c')}}},
+{bg:'#c9b8ff',fg:'#1a0f2e',f:[50,52,20],d(g){jbook(g,50,56,92,5);g.fillStyle='#c2185b';g.textAlign='center';g.textBaseline='middle';g.font="700 13px 'Atkinson Hyperlegible',serif";[['ש',14,38],['ל',30,18],['ו',70,16],['ם',86,36]].forEach(([c,x,y])=>g.fillText(c,x,y))},t:(x,y)=>y<48?40+(x/25|0):0},
+{bg:'#1a0f2e',fg:'#ffe45c',f:[50,36,24],d(g,H){jstars(g,34,26,'#8f7be0');for(const [c,o] of [['#ffffff',0],['#6f9be8',2.1],['#ffc9dc',4.2]]){g.strokeStyle=c;g.lineWidth=2.6;g.beginPath();for(let y=36;y<=70;y++)g.lineTo(50+Math.sin(y*.42+o)*2.6,y);g.stroke()}const X=[6,21,36,64,79,94],Y=[92,96,99,99,96,92],C=['#e2574c','#ffe45c','#c9b8ff','#ff8cb8','#6f9be8','#ffffff'];g.lineWidth=5;g.lineCap='round';X.forEach((x,i)=>{if(i&&i!==3){g.strokeStyle=C[i];g.beginPath();g.moveTo(X[i-1],Y[i-1]-20);g.lineTo(x,Y[i]-20);g.stroke()}});X.forEach((x,i)=>jper(g,x,Y[i],37,C[i],i,i>2));jper(g,50,100,33,'#0f8a58',2);},t:(x,y)=>y>52?60:y<34?70:0},
+{bg:'#a9dcf7',fg:'#1a0f2e',f:[50,76,16],d(g){jo(g,86,13,9,'#ffc23c');g.fillStyle='#ffffff';g.beginPath();g.ellipse(30,15,17,3.6,0,0,7);g.fill();jp(g,'#23378f',14,14,9,5,14,5,20,13);jp(g,'#23378f',27,16,20,26,26,26,37,16);jr(g,20,14.2,24,1.4,'#6f9be8');let q=9;const C=['#f0d9a6','#e3c283','#d6b06c'];for(let r=0;r<7;r++){let x=-(r%2)*6;while(x<100){q=q*16807%2147483647;const w=11+q%8;jr(g,Math.max(0,x),34+r*8,Math.min(w-.9,100-x),7.1,C[q%3]);x+=w}}for(const [x,y] of [[16,48],[38,40],[67,56],[85,42]]){jo(g,x,y,2.8,'#3f8f4f');jo(g,x+3,y+1.5,2.2,'#3f8f4f')}jr(g,0,90,100,8,'#c99a55');[['#23378f',12],['#ffffff',29],['#0f8a58',50],['#ffffff',71],['#23378f',88]].forEach(([c,x],i)=>jper(g,x,96,i===2?25:22,c,i))},t:(x,y)=>y<29&&x<70?50:0},
+{bg:'#0f5c3c',fg:'#ffe45c',f:[50,85,25],d(g){let q=3;const C=['#e2574c','#ffe45c','#c9b8ff','#ffffff','#ffb43c','#6f9be8','#ff8cb8'];for(let r=0;r<3;r++){let x=3;while(x<94){q=q*16807%2147483647;const w=3+q%3,h=11+q%4;jr(g,x,2+r*17+15-h,w-.5,h,C[q%7]);x+=w}jr(g,1,17+r*17,98,2,WOOD)}jper(g,19,98,44,'#23378f',2);jper(g,81,98,44,'#c9b8ff',1);jr(g,6,90,88,6,WOOD);jbook(g,33,80,21,0);jbook(g,67,80,21,0)}},
+{bg:'#3a1f6b',fg:'#ffffff',f:[50,51,20],d(g,H){jstars(g,100,40,'#c9b8ff');for(const x of [10,87])jr(g,x,18,3,80,'#ffc23c');g.fillStyle='#ffffff';g.beginPath();g.moveTo(5,8);g.lineTo(95,8);g.lineTo(95,20);for(let i=0;i<6;i++)g.quadraticCurveTo(87.5-i*15,31,80-i*15,20);g.fill();for(let i=0;i<13;i++)jo(g,6+i*7.3,8,3,i%3?'#ff8cb8':'#5fb87a');jp(g,'#ffffff',64,62,46,99,84,99);jper(g,64,86,36,'#ffffff',0,1);g.fillStyle='rgba(255,255,255,1)';jp(g,'#e9defc',60,51,55,78,58,78,63,52);jper(g,36,99,48,'#6f9be8',2);jr(g,27.5,55,17,2.4,'#1a0f2e');jr(g,31,47,10,8,'#1a0f2e')},t:(x,y)=>y<34&&y>19?80:0},
+{bg:'#120c38',fg:'#ffe45c',f:[42,71,13],d(g,H){jstars(g,40,40,'#c9b8ff');jo(g,85,14,7,'#fff3dc');jo(g,88,12,6,'#120c38');jr(g,12,46,76,50,'#f0d9a6');jp(g,'#e2574c',5,47,50,14,95,47);jr(g,70,18,7,16,'#c98d62');jr(g,19,54,42,31,'#ffe9a0');jr(g,22,78,36,4,'#ffffff');for(const x of [32,42])jr(g,x-1.3,71,2.6,8,'#ffffff');jo(g,32,68.5,1.9,'#ff8a1f');jper(g,25,79,17,'#23378f',2);jper(g,51,79,16,'#c2185b',0,1);jr(g,17,85,46,2.6,'#ffffff');jr(g,67,58,16,38,WOOD);jo(g,70,78,1.2,'#ffc23c');g.save();g.translate(85.6,66);g.rotate(-.3);jr(g,-1.2,-4,2.4,8,'#23378f');g.restore();jr(g,0,95,100,4,'#3f8f4f')}},
+{bg:'#120c38',fg:'#ffe45c',f:[50,49,46],d(g,H){jstars(g,56,60,'#c9b8ff');const W=['#f0d9a6','#c9b8ff','#ffc9dc','#a9dcf7'],R=['#e2574c','#8f7be0','#c2185b','#3f8f4f'];[[10,72,15],[29,68,14],[48,70,15],[68,67,14],[88,71,15]].forEach(([x,y,w],i)=>jhouse(g,x,y,w,W[i%4],R[(i+1)%4]));[[18,98,22],[43,96,21],[68,98,23],[92,96,20]].forEach(([x,y,w],i)=>jhouse(g,x,y,w,W[(i+2)%4],R[i%4]))},t:(x,y)=>y>54?90:70}];
+const jflame=(g,x,y,h)=>{for(const [k,c] of [[1,'#ff7a1a'],[.68,'#ffc23c'],[.36,'#ffffff']]){const q=h*k;g.fillStyle=c;g.beginPath();g.moveTo(x+q*.05,y-q);g.bezierCurveTo(x+q*.1,y-q*.7,x+q*.36,y-q*.5,x+q*.33,y-q*.26);g.bezierCurveTo(x+q*.3,y,x-q*.3,y,x-q*.33,y-q*.26);g.bezierCurveTo(x-q*.36,y-q*.55,x-q*.02,y-q*.68,x+q*.05,y-q);g.fill()}};
+const jset=n=>{const s=JR,j=JS[n],b=box($('jst'),s),k=Math.min(b.w/100,b.h/102),q={x:b.x+(b.w-100*k)/2,y:b.y+(b.h-100*k)/2,w:100*k,h:100*k};jn=n;
+ [...$('jcap').children].forEach((e,i)=>e.classList.toggle('on',i===n));[...$('steps').children].forEach((e,i)=>{e.classList.toggle('on',i<n);e.classList.toggle('now',i===Math.min(n,6)-1);e.firstChild.setAttribute('aria-current',i===Math.min(n,6)-1?'step':'false')});
+ s.style.backgroundColor=j.bg;s.style.color=j.fg;if(S[at]===s)tint(j.fg,j.bg);
+ const m=j.n||NW-JN,rest=mixUp(fill(q,(g,w)=>{g.scale(w/100,w/100);j.d(g,100);g.globalCompositeOperation='destination-out';jflame(g,...j.f)},m,1.16,j.t?(c,x,y)=>j.t(x/k,y/k):0)).slice(0,m),fl=fill(q,(g,w)=>{g.scale(w/100,w/100);jflame(g,...j.f)},JN,1.3,()=>99).slice(0,JN).sort((a,b)=>a[1]-b[1]);
+ // the first stop keeps only a few stars; every other light sinks out of sight
+ while(rest.length<NW-JN){const i=rest.length;rest.push([wrn()*ww,wh+20+wrn()*80,[90,70,160],2,0,0])}
+ const by=q.y+j.f[1]*k,bx=q.x+j.f[0]*k,fh=j.f[2]*k;
+ wamb=(i,t)=>{if(t===99){const u=(by-TY[i])/fh;O[0]=Math.sin(wT*3.1+u*3)*fh*.05*u*u+Math.sin(wT*8+u*6)*fh*.012*u;O[1]=-Math.abs(Math.sin(wT*4.3))*fh*.035*u;O[2]=1+.12*Math.sin(wT*7+HR[i]*30)}
+  else if(t===60)O[0]=Math.sin(wT*2.3)*(q.y+q.h-TY[i])*.09;else if(t===50){O[0]=(((wT*.13)%1)*1.5-.45)*q.w;O[1]=-O[0]*.03}
+  else if(t>=40&&t<50){O[1]=Math.sin(wT*1.7+t*1.9)*k*2.6;O[0]=Math.cos(wT*1.1+t)*k*1.2}else if(t===80)O[1]=Math.sin(wT*1.8+TX[i]*.03)*k*1.1;else if(t===70)O[2]=.75+.5*Math.sin(wT*2+HR[i]*40)};
+ to([...fl,...rest],{keep:1,sw:n?11:4,k:n?1:.55,del:(p,r)=>p[4]===99?0:n?.05+r*.5:r*.9})};
+const jgo=n=>{jset(n);if(wfast)return;if(calm.matches){snap();wdraw();return}wsteps=[];for(let i=n+1;i<JS.length;i++)wsteps.push([wT+JD*(i-n)-(n?0:.6),()=>jset(i)]);wake()};
+JR.addEventListener('click',e=>{const b=e.target.closest('button');if(b)jgo(+b.dataset.j);else if(jn<JS.length-1)jgo(jn+1)});
+SC.journey=()=>({steps:[[0,()=>jgo(jn)]]});
 // The doodles around the card: one tile, drawn from the icons above, made once.
 const tile=[['pencil',30,40,-20],['check',150,20,8],['cup',270,60,-6],['clock',380,30,12],['nametag',60,170,10],['calendar',200,150,-8],['heart',330,190,14],['envelope',20,300,-12],['dreidel',140,290,6],['sparkle',260,310,-4],['candles',370,320,10],['magnifier',90,400,-14],['clipboard',300,410,6]]
  .map(([n,x,y,a])=>`<g transform="translate(${x} ${y}) rotate(${a} 28 28) scale(.56)">${document.getElementById('i-'+n).innerHTML}</g>`).join('');
