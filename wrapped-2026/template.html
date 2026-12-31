@@ -112,7 +112,6 @@ body.public .stage{height:100dvh;min-height:0}
 .tag b{display:block;font-size:32px;font-weight:900;font-stretch:118%;line-height:1}
 .tag.small{font-size:12px;width:92px}
 .tag.side{transform:translate(0,-50%);text-align:left;font-size:17px;width:150px}.tag.side b{font-size:38px;color:#ffd27a}
-.tag.side i{display:block;font-style:normal;font-size:15px;margin-top:4px;color:#ffe98a}
 .tag.grade{width:84px}.tag.grade b{font-size:27px}
 .nav{position:absolute;left:18px;right:18px;bottom:20px;display:flex;justify-content:space-between;z-index:4}
 .nav button,.ask button,.end button{border:0;border-radius:999px;padding:13px 24px;font-weight:800;cursor:pointer;background:#fff;color:var(--ink)}
@@ -127,6 +126,16 @@ body.public .stage{height:100dvh;min-height:0}
 .end .pv{position:relative;width:100%;min-height:0}.end img{position:absolute;inset:0;margin:auto;height:100%;width:auto;max-width:100%;object-fit:contain;border-radius:14px;box-shadow:0 14px 40px #0006}
 .end .two{display:flex;gap:9px}
 .end button{padding:12px 18px}
+.end .two{flex-wrap:wrap;justify-content:center}
+.all{margin:auto;border:0;padding:0;background:var(--night);color:#fff;width:min(100%,760px);max-width:none;height:100dvh;max-height:none}
+.all[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}.all::backdrop{background:var(--night)}
+.allbar{padding:18px 20px 12px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}.allbar h2{font-size:25px;line-height:1.1;font-weight:850;font-stretch:112%}.allbar p{grid-column:1/-1;font-size:16px;line-height:1.35;min-height:2.7em}
+.all button{border:0;border-radius:999px;padding:13px 22px;font-weight:800;cursor:pointer}.allbar button{background:#ffffff1f;color:#fff}
+.shots{overflow:auto;padding:4px 20px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;align-content:start}
+.shots label{position:relative;display:block;aspect-ratio:9/16;border-radius:10px;background:#ffffff14;cursor:pointer}.shots img{display:block;width:100%;height:100%;border-radius:10px;opacity:.38}
+.shots input{position:absolute;right:7px;top:7px;width:24px;height:24px;margin:0;accent-color:var(--gold);z-index:1}.shots input:checked+img{opacity:1}.shots label:focus-within{outline:3px solid #fff;outline-offset:2px}
+.shots .sent::after{content:"Shared";position:absolute;left:7px;bottom:7px;background:#fff;color:var(--ink);font-size:12px;font-weight:700;border-radius:6px;padding:3px 7px}
+.allgo{padding:12px 20px calc(16px + env(safe-area-inset-bottom))}.allgo button{width:100%;background:var(--gold);color:var(--ink)}.allgo button:disabled{background:#ffffff2e;color:#fff;cursor:default}
 .fade{animation:f .5s both}.still .fade{animation:none}@keyframes f{from{opacity:0}}
 @media(max-width:860px){.maker{grid-template-columns:minmax(0,1fr);gap:26px;padding-inline:18px}.preview{position:static;order:-1;max-width:330px;margin:auto}.top{padding:18px}.top select{min-width:0}.top .field,.modes{width:100%}.modes button{flex:1;padding-inline:8px}
 .row select{padding-inline:9px 4px}.row{grid-template-columns:minmax(0,1fr) 104px;padding:12px 0}.photo{text-align:center}.row .reset{justify-self:start;padding-block:4px}.row .reset[hidden]{display:none!important}}
@@ -206,6 +215,7 @@ body.public,html:has(body.public){background:var(--night)}
     <div id="scene" aria-live="polite"></div>
     <div class="nav"><button class="back" id="back">Back</button><button class="back keep" id="keep" aria-label="Save this screen as an image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg><span role="status">Save</span></button><button id="next">Next</button></div>
   </div>
+  <dialog class="all" id="all" aria-labelledby="allh"><div class="allbar"><h2 id="allh">Share all screens</h2><button id="allx">Close</button><p id="allsay" role="status"></p></div><div class="shots" id="shots"></div><div class="allgo"><button id="allgo"></button></div></dialog>
   <div class="linkbox">
     <label for="slink" id="slabel"></label>
     <div><input type="text" id="slink" readonly><button id="scopy">Copy link</button></div>
@@ -414,8 +424,7 @@ function guessLine(v,g){
   return 'So close, and still even more.';
 }
 // Public, day and community schools. The split has to exist and say something.
-// JSU clubs are only mentioned for public and private schools, not for day or community schools
-const schoolKinds=r=>[['public','public and private schools'],['day','day schools'],['community','community schools']].map(([k,w],i)=>[(r.schoolKinds||[])[i]||0,words('schools.'+k,w),i?0:(r.clubKinds||[])[0]||0]).filter(x=>x[0]);
+const schoolKinds=r=>[['public','public and private schools'],['day','day schools'],['community','community schools']].map(([k,w],i)=>[(r.schoolKinds||[])[i]||0,words('schools.'+k,w)]).filter(x=>x[0]);
 // Shares of the high schoolers whose grade we know, in whole percents that add up to 100.
 function highSchool(r){
   const g=r.grades||[],hs=g.slice(1,5),tot=hs.reduce((a,b)=>a+b,0);if(tot<20||g.reduce((a,b)=>a+b,0)<r.teens/2)return null;
@@ -486,14 +495,15 @@ function go(i,still){$('#stage').classList.toggle('still',!!still);
   if(k==='back')el.innerHTML=big(pct+'%',words('back.h','connected more than once'),words('back.p','One moment is a start. The next ones are belonging.'));
   if(k==='room')el.innerHTML=big(fmt(r.bigN),words('room.h','at one event'),esc(r.bigName));
   if(k==='wide')el.innerHTML=H(words('wide.h',`You're one glow in a much bigger sky`),words('wide.p',`${fmt(r.wider)} teens ${r.kind==='chapter'?'across '+r.region:'across NCSY and JSU'}. The gold ones are yours.`));
-  if(k==='end'){poster();el.innerHTML=`<div class="end fade"><h2>${words('end.h','Pass the light on')}</h2><div class="pv"><img alt="Your Wrapped image" src="${$('#poster').toDataURL('image/jpeg',.85)}"></div><div class="two"><button id="sh">Share</button><button id="rp">${trail.length?`Back to ${esc(trail[trail.length-1].name)}`:'Play again'}</button></div></div>`;
+  if(k==='end'){poster();el.innerHTML=`<div class="end fade"><h2>${words('end.h','Pass the light on')}</h2><div class="pv"><img alt="Your Wrapped image" src="${$('#poster').toDataURL('image/jpeg',.85)}"></div><div class="two"><button id="sh">Share</button><button id="sa">Share all screens</button><button id="rp">${trail.length?`Back to ${esc(trail[trail.length-1].name)}`:'Play again'}</button></div></div>`;
+    $('#sa').onclick=shareAll;
     $('#rp').onclick=()=>{if(trail.length){const f=trail.pop();load(f.kind+':'+f.slug,'chapters')}else{r.guess=null;go(0)}};
     $('#sh').onclick=async()=>{track('share_click','end');const f=new File([await blob()],r.slug+'-wrapped.png',{type:'image/png'}),d={files:[f],text:caption()};if(navigator.canShare&&navigator.canShare(d)){try{await navigator.share(d)}catch{}}else{save();copy(caption(),'Image downloaded and caption copied.')}}}
-  $('#stage').classList.toggle('off',(r.h||[]).includes(k));picture(k);arrange(k);trackCard(k);editor(k);
+  $('#stage').classList.toggle('off',(r.h||[]).includes(k));picture(k);arrange(k);if(!making){trackCard(k);editor(k)}
 }
 $('#next').onclick=()=>go(at+1);$('#back').onclick=()=>go(at-1);
 $('#stage').addEventListener('click',e=>{if(e.target.closest('button,input,.end,.ask')||scenes[at].k==='chapters'&&e.target.closest('.copy'))return;const b=$('#stage').getBoundingClientRect();if(scenes[at].k==='map'){const s=placeAt(e.clientX-b.left,e.clientY-b.top);if(s){showPlace(s);return}}const left=e.clientX-b.left<b.width*.3;if(!left&&$('#next').style.visibility==='hidden')return;go(at+(left?-1:1))});
-addEventListener('keydown',e=>{if($('#story').hidden||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight'&&$('#next').style.visibility!=='hidden')go(at+1);if(e.key==='ArrowLeft')go(at-1)});
+addEventListener('keydown',e=>{if($('#story').hidden||$('#all').open||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight'&&$('#next').style.visibility!=='hidden')go(at+1);if(e.key==='ArrowLeft')go(at-1)});
 
 /* ---------- saving one screen as a status-sized image ---------- */
 // Redraws the screen that is showing on a 1080 by 1920 canvas: the background, the lights where they settle, then every word where the
@@ -539,7 +549,7 @@ async function screenImage(){
   g.fillStyle='#fff';let z=42;do font(850,112,z--);while(z>20&&g.measureText(rec.name).width>W-72-x);g.fillText(rec.name,x,148);font(450,100,36);g.fillText(YEAR+' Wrapped',x,192);
   font(650,100,36);g.fillText('Play it at ncsy.org/wrapped2026',72,1836);
   return c;
-  }finally{st.style.cssText=had;again();moveAt=moved} // the lights go back without flying in again
+  }finally{st.style.cssText=had;if(!making)again();moveAt=moved} // the lights go back without flying in again
 }
 $('#keep').onclick=async()=>{
   const b=$('#keep'),say=$('#keep span'),k=scenes[at].k,own=isOwn(k)?'custom':k;b.disabled=true;let done='Saved';
@@ -552,6 +562,61 @@ $('#keep').onclick=async()=>{
       else down()}
   }catch{done='Try again'}
   b.disabled=false;say.textContent=done;if(done!=='Save')setTimeout(()=>{say.textContent='Save'},2500)};
+
+/* ---------- sharing every screen at once ---------- */
+// The pictures are made as soon as the panel opens, because phones only open the share sheet straight after a tap. The second tap shares.
+let making=false,shots=[];
+const PHONE=matchMedia('(pointer:coarse)').matches,
+  // Chrome refuses to share more than 10 files at a time, so longer stories go in two parts there. Safari has no such limit.
+  MOST=/iPhone|iPad|Macintosh/.test(navigator.userAgent)?30:10;
+const canSend=()=>PHONE&&navigator.canShare&&shots.length&&navigator.canShare({files:[shots[0].file]});
+const ticked=()=>shots.filter(s=>s.box.checked&&!s.sent);
+function allButton(){
+  const b=$('#allgo'),n=ticked().length;b.disabled=making||!n;
+  if(!making)b.textContent=!n?'Tick a screen to share':canSend()?n>MOST?`Share the first ${MOST}`:shots.some(s=>s.sent)?`Share the other ${n}`:`Share ${n} screen${n===1?'':'s'}`:`Download ${n} picture${n===1?'':'s'}`;
+}
+function clearShots(){shots.forEach(s=>URL.revokeObjectURL(s.url));shots=[];$('#shots').innerHTML=''}
+async function shareAll(){
+  if(making)return;
+  const r=rec,box=$('#all'),b=$('#allgo'),guess=r.guess,list=scenes.filter(s=>!(r.h||[]).includes(s.k)&&(s.k!=='guess'||r.visits)),ok=()=>box.open&&rec===r;
+  track('share_all_open','end');clearShots();box.showModal();making=true;b.disabled=true;$('#allsay').textContent='Making your pictures. This takes a few seconds.';
+  try{
+    // whoever sees the picture never made a guess, so the answer is shown even if this person skipped it
+    if(guess==null)r.guess=r.cap;
+    for(const[i,s]of list.entries()){
+      b.textContent=`Making ${i+1} of ${list.length}`;await new Promise(f=>setTimeout(f,30));if(!ok())break;
+      go(scenes.findIndex(x=>x.k===s.k),true);
+      const c=s.k==='end'?$('#poster'):await screenImage();if(!ok())break;if(!c)continue;
+      const data=await new Promise(f=>c.toBlob(f,'image/jpeg',.92));if(c!==$('#poster'))c.width=c.height=0;if(!ok())break;if(!data)continue;
+      const file=new File([data],`${r.slug}-${String(i+1).padStart(2,'0')}-${isOwn(s.k)?'custom':s.k}.jpg`,{type:'image/jpeg'}),url=URL.createObjectURL(file),l=document.createElement('label'),name=isOwn(s.k)?(r.c.find(c=>c.id===s.k).h||'Your own screen'):SCREENS[s.k]||'Summary';
+      l.innerHTML=`<input type="checkbox" checked><img alt="${esc(name)}" src="${url}">`;$('#shots').append(l);shots.push({file,url,el:l,box:l.firstChild,sent:false});
+    }
+  }catch(e){console.error(e)}
+  if(rec===r){r.guess=guess;making=false;go(scenes.length-1,true)}else{making=false;if(box.open)box.close()}
+  if(!box.open){clearShots();return}
+  $('#allsay').textContent=!shots.length?'The pictures could not be made. Close this and try again.':canSend()?shots.length>MOST?`Untick any you don't want. Your phone can share ${MOST} at a time, so this takes two goes.`:"Untick any you don't want, then share to WhatsApp or anywhere else.":PHONE?"This browser can't share pictures. Press and hold a picture to save it, or open this page in Chrome or Safari.":"Untick any you don't want. They download together in one zip file.";
+  allButton();
+}
+$('#shots').onchange=e=>{const s=shots.find(s=>s.box===e.target);if(s){s.sent=false;s.el.classList.remove('sent')}allButton()};
+$('#allx').onclick=()=>$('#all').close();
+$('#all').onclose=()=>{if(!making)clearShots();wake()};
+$('#allgo').onclick=async()=>{
+  const now=ticked().slice(0,canSend()?MOST:99),files=now.map(s=>s.file),b=$('#allgo'),say=t=>$('#allsay').textContent=t;if(!files.length)return;
+  if(!canSend()){track('share_all','end');const one=files.length===1,u=URL.createObjectURL(one?files[0]:await zip(files)),a=document.createElement('a');a.href=u;a.download=one?files[0].name:rec.slug+'-wrapped-screens.zip';a.click();setTimeout(()=>URL.revokeObjectURL(u),9000);say(one?'Downloaded.':'Downloaded. Open the zip file to get your pictures.');return}
+  b.disabled=true;
+  try{await navigator.share({files});track('share_all','end');now.forEach(s=>{s.sent=true;s.el.classList.add('sent')});
+    const left=ticked().length;if(left)say(`${left} more to go. Share them the same way.`);else{say('All shared.');shots.forEach(s=>{s.sent=false;s.el.classList.remove('sent')})}}
+  catch(e){if(e.name!=='AbortError')say("Your phone couldn't share these together. Untick some and try again, or press and hold a picture to save it.")}
+  allButton()};
+// A plain zip with nothing compressed, since JPEGs already are. One file avoids the browser's "allow several downloads?" question.
+async function zip(files){
+  const T=Array.from({length:256},(_,n)=>{for(let i=0;i<8;i++)n=n&1?n>>>1^0xedb88320:n>>>1;return n>>>0}),d=new Date(),time=d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1,day=d.getFullYear()-1980<<9|d.getMonth()+1<<5|d.getDate(),out=[],index=[];let pos=0,size=0;
+  const head=(...v)=>{const b=new DataView(new ArrayBuffer(v.reduce((n,x)=>n+x[0],0)));let i=0;for(const[n,x]of v){n===4?b.setUint32(i,x,true):b.setUint16(i,x,true);i+=n}return b};
+  for(const f of files){const data=new Uint8Array(await f.arrayBuffer()),name=new TextEncoder().encode(f.name);let c=~0;for(const x of data)c=T[(c^x)&255]^c>>>8;c=~c>>>0;
+    const same=[[2,20],[2,0],[2,0],[2,time],[2,day],[4,c],[4,data.length],[4,data.length],[2,name.length],[2,0]];
+    out.push(head([4,0x04034b50],...same),name,data);index.push(head([4,0x02014b50],[2,20],...same,[2,0],[2,0],[2,0],[4,0],[4,pos]),name);pos+=30+name.length+data.length;size+=46+name.length}
+  return new Blob([...out,...index,head([4,0x06054b50],[2,0],[2,0],[2,files.length],[2,files.length],[4,size],[4,pos],[2,0])],{type:'application/zip'});
+}
 
 /* ---------- the map ---------- */
 const PATHS=Object.fromEntries(Object.entries(MAP).map(([k,m])=>[k,new Path2D(m.d)]));
@@ -652,13 +717,9 @@ function arrange(k){
       const e=document.createElement('button');e.className='bub fade';e.dataset.place=o.slug;e.setAttribute('aria-pressed',false);e.style.cssText=`left:${x}px;top:${y}px;width:44px;height:44px`;e.innerHTML=`<span class="out" style="left:50%;top:${26+R}px">${esc(o.name)}</span>`;e.onclick=()=>showPlace(o.slug);$('#scene').append(e)}
     for(let i=q;i<n;i++)t[i]=[P[i].x,P[i].y,4,0,0]}
   if(k==='schools'){const ks=schoolKinds(rec),big=Math.max(...ks.map(x=>x[0])),gap=16,room=Math.min(y1-y0-24,470)-gap*(ks.length-1),row=(R,c)=>Math.max(60,2*R*Math.sqrt(c/big));
-    const clubbed=ks.some(x=>x[2]); // that count needs a taller label
-    let R=Math.min(vw*.27,150,(vw-206)/2);const high=(R,j)=>Math.max(row(R,ks[j][0]),ks[j][2]?100:0),all=R=>ks.reduce((a,x,j)=>a+high(R,j),0);while(R>20&&all(R)>room)R-=2;
-    const used=all(R)+gap*(ks.length-1),cx=Math.max(26+R,mid-R*.55-40);let y=y0+12+Math.max(0,(y1-y0-24-used)*.35),q=0;
-    for(const [j,[c,label,club]] of ks.entries()){const h=high(R,j),m=Math.min(c,n-q),rr=Math.max(5,R*Math.sqrt(c/big));put(disc(m,cx,y+h/2,rr),0,1,q);glimmer(q,m);
-      // schools with a JSU club glow a hotter gold, and the others keep their usual light
-      if(clubbed)for(let i=q;i<q+m;i++)if(i<q+club){t[i][3]=2;t[i][4]=1;t[i][2]*=1.3}else if(t[i][3]===2)t[i][3]=0;
-      q+=m;tag(cx+R+18,y+h/2,`<b>${fmt(c)}</b>${label}${club?`<i>${fmt(club)} with a JSU club</i>`:''}`,'side');y+=h+gap}
+    let R=Math.min(vw*.27,150,(vw-206)/2);while(R>20&&ks.reduce((a,x)=>a+row(R,x[0]),0)>room)R-=2;
+    const used=ks.reduce((a,x)=>a+row(R,x[0]),0)+gap*(ks.length-1),cx=Math.max(26+R,mid-R*.55-40);let y=y0+12+Math.max(0,(y1-y0-24-used)*.35),q=0;
+    for(const [c,label] of ks){const h=row(R,c),m=Math.min(c,n-q),rr=Math.max(5,R*Math.sqrt(c/big));put(disc(m,cx,y+h/2,rr),0,1,q);glimmer(q,m);q+=m;tag(cx+R+18,y+h/2,`<b>${fmt(c)}</b>${label}`,'side');y+=h+gap}
     for(let i=q;i<n;i++)t[i]=[P[i].x,P[i].y,4,0,0]}
   if(k==='grades'){const pct=highSchool(rec),W=Math.min(vw-40,460),col=W/4,left=mid-W/2,base=y1-34,top=y0+44,M=Math.max(...pct),shares=pct.map(p=>Math.floor(p/100*n));
     // the lights are shared out between the four grades, because about one in four teens has no grade on file
@@ -692,7 +753,7 @@ const light=(g,p,alpha,grow)=>{const z=p.r*2.9*grow;g.globalAlpha=Math.min(1,alp
 function bake(){sheets.forEach((c,k)=>{c.width=cv.width;c.height=cv.height;const g=c.getContext('2d');g.scale(dpr,dpr);for(const p of P)if(p.ph===k&&p.a>.004)light(g,p,p.a,1)});return sheets}
 const shine=()=>sheets.forEach((c,k)=>c.style.opacity=twinkle(k).toFixed(3));
 function frame(now){
-  raf=0;if(!seen||$('#story').hidden||!vw)return;
+  raf=0;if(!seen||$('#story').hidden||$('#all').open||!vw)return; // nothing runs behind the share panel
   const dt=lastAt?Math.min(250,now-lastAt)/16.7:1,rest=now-touched>REST_MS;lastAt=now; // by time, so slow phones fade just as fast
   speed+=((rest?0:1)-speed)*(1-.97**dt);clock+=dt*16.7*speed;
   if(layers){shine();if(rest&&speed<.02)lastAt=0;else nap=setTimeout(run,TWINKLE_MS);return}

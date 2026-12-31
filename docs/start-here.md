@@ -91,6 +91,13 @@ sheet, computers download a file. `screenImage()` in `template.html` redraws the
 (anything that is not text, a filled box, a light or the photo) must be added there too. Some in-app browsers, such as the one inside
 Instagram, block both sharing and downloads. There, people have to open the page in their usual browser first.
 
+## Sharing every screen at once
+
+The last screen has a "Share all screens" button. It opens a panel, makes a picture of every screen (plus the summary image) and lets
+people untick any they don't want. Hidden screens are left out. The second tap opens the phone's share sheet, because phones only allow
+that straight after a tap. Chrome refuses more than 10 files at a time, so longer stories go in two parts on Android. Computers download
+one zip file. Where sharing is blocked, people can press and hold a picture to save it. The code is `shareAll()` in `template.html`.
+
 ## Hiding a screen
 
 Every screen in the builder except the opening and the last one has a "Show this screen in the story" box. Untick it and the screen
@@ -107,7 +114,6 @@ The numbers cover January 1 to December 27, 2026, from the NCSY database. They d
 - **The map** (`map`) covers US states and Canadian provinces, for the national and region stories. It uses the state of the teen's school, or the home state if the school has none. 92% of teens could be placed. Places with fewer than 5 teens are left out. Israel and Chile are drawn in the open water on the national map, not to scale, using their own region records. Tapping a place shows its teens, events (`mapEvents`) and moments of connection (`mapVisits`). These follow the teens, not where the event was held: an event counts once in every state it drew teens from, so state events add up to more than the total. Lights are scattered inside each state and do not mark schools or homes.
 - **Chapter and region** are where the *event* was filed, not where the teen lives. Summer programs and PresCon follow the teen's home chapter.
 - **Schools by type** (`schoolKinds`: public and private, day, community) follow the school type on each teen's record. The first group is labeled "public and private schools" because it also holds private schools that aren't Jewish. 267 of the 2,038 schools have no type, so they are shared out in the same proportions as the rest. The screen is left out where most schools have no type.
-- **Schools with a JSU club** (`clubKinds`, same three groups, adding up to `clubSchools`) are schools with at least one club meeting in the year. On the schools screen, the public and private ones glow a hotter gold with their count underneath. JSU clubs are deliberately not mentioned for day or community schools. 18 of the 555 have no type and are shared out like the rest.
 - **Grades** (`grades`: grade 8 and under, 9, 10, 11, 12, graduated) use the current school year. About one in four teens has no grade on file, so the screen shows only shares of the high schoolers whose grade we know. It needs 20 of them, and a grade for at least half the teens.
 - **Food** (`food`) counts events with that food in the name, so it misses anything served but not named. "Lattes" is the Latte & Learn count. The screen needs three items with at least two events each.
 - **The three highlights screen was removed** on December 30, 2026, because the picks looked random.

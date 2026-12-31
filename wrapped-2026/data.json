@@ -186,12 +186,7 @@
    "Cholent": 2,
    "Bagels": 1,
    "Wings": 1
-  },
-  "clubKinds": [
-   513,
-   14,
-   28
-  ]
+  }
  },
  {
   "name": "Southern",
@@ -351,12 +346,7 @@
    "BBQ": 1,
    "Frozen yogurt": 1,
    "Ice cream": 1
-  },
-  "clubKinds": [
-   100,
-   4,
-   5
-  ]
+  }
  },
  {
   "name": "West Coast",
@@ -456,12 +446,7 @@
    "Cookies": 1,
    "Hamantaschen": 1,
    "Sushi": 1
-  },
-  "clubKinds": [
-   83,
-   0,
-   4
-  ]
+  }
  },
  {
   "name": "Canada",
@@ -561,12 +546,7 @@
    "Ice cream": 2,
    "Challah": 1,
    "Sushi": 1
-  },
-  "clubKinds": [
-   47,
-   7,
-   8
-  ]
+  }
  },
  {
   "name": "NY JSU",
@@ -658,12 +638,7 @@
    "BBQ": 4,
    "Donuts": 1,
    "Pizza": 1
-  },
-  "clubKinds": [
-   55,
-   0,
-   1
-  ]
+  }
  },
  {
   "name": "Atlantic Seaboard",
@@ -765,12 +740,7 @@
    "Donuts": 1,
    "Ice cream": 1,
    "Pizza": 1
-  },
-  "clubKinds": [
-   38,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "Tri-State",
@@ -954,12 +924,7 @@
    1054,
    305
   ],
-  "food": {},
-  "clubKinds": [
-   17,
-   0,
-   1
-  ]
+  "food": {}
  },
  {
   "name": "NJ JSU",
@@ -1048,12 +1013,7 @@
    "Frozen yogurt": 3,
    "BBQ": 2,
    "Challah": 1
-  },
-  "clubKinds": [
-   48,
-   0,
-   4
-  ]
+  }
  },
  {
   "name": "Midwest",
@@ -1153,12 +1113,7 @@
    "Donuts": 2,
    "Cookies": 1,
    "Hamantaschen": 1
-  },
-  "clubKinds": [
-   59,
-   2,
-   2
-  ]
+  }
  },
  {
   "name": "Southwest",
@@ -1244,12 +1199,7 @@
    "Ice cream": 2,
    "BBQ": 1,
    "Pizza": 1
-  },
-  "clubKinds": [
-   29,
-   2,
-   2
-  ]
+  }
  },
  {
   "name": "Central East",
@@ -1341,12 +1291,7 @@
    "Challah": 1,
    "Cholent": 1,
    "Hamantaschen": 1
-  },
-  "clubKinds": [
-   27,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "Greater Boston",
@@ -1428,12 +1373,7 @@
   "food": {
    "BBQ": 1,
    "Pizza": 1
-  },
-  "clubKinds": [
-   9,
-   0,
-   1
-  ]
+  }
  },
  {
   "name": "Israel",
@@ -1648,12 +1588,7 @@
    "BBQ": 1,
    "Ice cream": 1,
    "Sushi": 1
-  },
-  "clubKinds": [
-   19,
-   5,
-   2
-  ]
+  }
  },
  {
   "name": "Atlanta",
@@ -1720,12 +1655,7 @@
    1050,
    276
   ],
-  "food": {},
-  "clubKinds": [
-   17,
-   0,
-   1
-  ]
+  "food": {}
  },
  {
   "name": "JSU 5 Towns",
@@ -1798,12 +1728,7 @@
    "Challah": 3,
    "Ice cream": 3,
    "Donuts": 1
-  },
-  "clubKinds": [
-   4,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "Broward",
@@ -1872,12 +1797,7 @@
   ],
   "food": {
    "Challah": 1
-  },
-  "clubKinds": [
-   16,
-   3,
-   2
-  ]
+  }
  },
  {
   "name": "LA - City",
@@ -1949,12 +1869,7 @@
    "BBQ": 1,
    "Cookies": 1,
    "Pizza": 1
-  },
-  "clubKinds": [
-   9,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "Thornhill",
@@ -2024,12 +1939,7 @@
   "food": {
    "Challah": 1,
    "Ice cream": 1
-  },
-  "clubKinds": [
-   10,
-   1,
-   0
-  ]
+  }
  },
  {
   "name": "Boca Raton",
@@ -2098,12 +2008,7 @@
   ],
   "food": {
    "Ice cream": 1
-  },
-  "clubKinds": [
-   7,
-   0,
-   3
-  ]
+  }
  },
  {
   "name": "LA - Valley",
@@ -2172,12 +2077,7 @@
   ],
   "food": {
    "Sushi": 1
-  },
-  "clubKinds": [
-   13,
-   0,
-   1
-  ]
+  }
  },
  {
   "name": "JSU Bergen County",
@@ -2249,12 +2149,7 @@
    "Gelato": 4,
    "BBQ": 1,
    "Challah": 1
-  },
-  "clubKinds": [
-   15,
-   0,
-   1
-  ]
+  }
  },
  {
   "name": "Greater Miami",
@@ -2323,12 +2218,7 @@
   ],
   "food": {
    "BBQ": 1
-  },
-  "clubKinds": [
-   12,
-   0,
-   1
-  ]
+  }
  },
  {
   "name": "JSU Brooklyn",
@@ -2395,12 +2285,7 @@
    136,
    145
   ],
-  "food": {},
-  "clubKinds": [
-   10,
-   0,
-   0
-  ]
+  "food": {}
  },
  {
   "name": "Montreal",
@@ -2467,12 +2352,7 @@
    103,
    34
   ],
-  "food": {},
-  "clubKinds": [
-   1,
-   1,
-   4
-  ]
+  "food": {}
  },
  {
   "name": "Greater Washington",
@@ -2542,12 +2422,7 @@
   "food": {
    "BBQ": 1,
    "Sushi": 1
-  },
-  "clubKinds": [
-   9,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "JSU Manhattan",
@@ -2616,12 +2491,7 @@
   ],
   "food": {
    "Pizza": 1
-  },
-  "clubKinds": [
-   17,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "Cleveland",
@@ -2692,12 +2562,7 @@
    "Ice cream": 6,
    "Cholent": 1,
    "Pizza": 1
-  },
-  "clubKinds": [
-   14,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "Teaneck",
@@ -2834,12 +2699,7 @@
   "food": {
    "Frozen yogurt": 12,
    "Pizza": 1
-  },
-  "clubKinds": [
-   10,
-   0,
-   1
-  ]
+  }
  },
  {
   "name": "North Shore",
@@ -2913,12 +2773,7 @@
    "Challah": 1,
    "Donuts": 1,
    "Sushi": 1
-  },
-  "clubKinds": [
-   8,
-   0,
-   2
-  ]
+  }
  },
  {
   "name": "Greater Boston",
@@ -2988,12 +2843,7 @@
   "food": {
    "BBQ": 1,
    "Pizza": 1
-  },
-  "clubKinds": [
-   9,
-   0,
-   1
-  ]
+  }
  },
  {
   "name": "Las Vegas",
@@ -3063,12 +2913,7 @@
   "food": {
    "BBQ": 1,
    "Challah": 1
-  },
-  "clubKinds": [
-   6,
-   0,
-   2
-  ]
+  }
  },
  {
   "name": "Silicon Valley",
@@ -3135,12 +2980,7 @@
    115,
    86
   ],
-  "food": {},
-  "clubKinds": [
-   9,
-   0,
-   0
-  ]
+  "food": {}
  },
  {
   "name": "Baltimore",
@@ -3210,12 +3050,7 @@
   "food": {
    "BBQ": 1,
    "Challah": 1
-  },
-  "clubKinds": [
-   12,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "JSU Central & Southern NJ",
@@ -3284,12 +3119,7 @@
   ],
   "food": {
    "Ice cream": 23
-  },
-  "clubKinds": [
-   13,
-   0,
-   1
-  ]
+  }
  },
  {
   "name": "Saint Louis",
@@ -3363,12 +3193,7 @@
    "Cookies": 1,
    "Donuts": 1,
    "Sushi": 1
-  },
-  "clubKinds": [
-   12,
-   2,
-   0
-  ]
+  }
  },
  {
   "name": "Ottawa",
@@ -3435,12 +3260,7 @@
    56,
    35
   ],
-  "food": {},
-  "clubKinds": [
-   16,
-   0,
-   0
-  ]
+  "food": {}
  },
  {
   "name": "Portland",
@@ -3509,12 +3329,7 @@
   ],
   "food": {
    "Hamantaschen": 1
-  },
-  "clubKinds": [
-   14,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "Tampa",
@@ -3584,12 +3399,7 @@
   "food": {
    "Frozen yogurt": 1,
    "Pizza": 1
-  },
-  "clubKinds": [
-   22,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "Palm Beach",
@@ -3658,12 +3468,7 @@
   ],
   "food": {
    "Pizza": 1
-  },
-  "clubKinds": [
-   12,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "Philadelphia",
@@ -3733,12 +3538,7 @@
   "food": {
    "BBQ": 3,
    "Pizza": 1
-  },
-  "clubKinds": [
-   5,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "Houston",
@@ -3805,12 +3605,7 @@
    90,
    57
   ],
-  "food": {},
-  "clubKinds": [
-   10,
-   0,
-   0
-  ]
+  "food": {}
  },
  {
   "name": "Denver",
@@ -3880,12 +3675,7 @@
   "food": {
    "Ice cream": 2,
    "Pizza": 1
-  },
-  "clubKinds": [
-   3,
-   2,
-   2
-  ]
+  }
  },
  {
   "name": "BG-Cubed Baltimore",
@@ -4022,12 +3812,7 @@
   "food": {
    "Challah": 2,
    "Ice cream": 1
-  },
-  "clubKinds": [
-   7,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "JSU Metro West",
@@ -4097,12 +3882,7 @@
   "food": {
    "Ice cream": 39,
    "BBQ": 1
-  },
-  "clubKinds": [
-   10,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "JSU Westchester",
@@ -4169,12 +3949,7 @@
    24,
    3
   ],
-  "food": {},
-  "clubKinds": [
-   7,
-   0,
-   0
-  ]
+  "food": {}
  },
  {
   "name": "Minneapolis",
@@ -4244,12 +4019,7 @@
   "food": {
    "Challah": 1,
    "Sushi": 1
-  },
-  "clubKinds": [
-   19,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "East Bay",
@@ -4318,12 +4088,7 @@
   ],
   "food": {
    "BBQ": 2
-  },
-  "clubKinds": [
-   7,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "Dallas",
@@ -4392,12 +4157,7 @@
   ],
   "food": {
    "BBQ": 1
-  },
-  "clubKinds": [
-   8,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "Richmond",
@@ -4464,12 +4224,7 @@
    73,
    73
   ],
-  "food": {},
-  "clubKinds": [
-   9,
-   0,
-   0
-  ]
+  "food": {}
  },
  {
   "name": "5 Towns",
@@ -4607,12 +4362,7 @@
   ],
   "food": {
    "Ice cream": 1
-  },
-  "clubKinds": [
-   4,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "South Miami",
@@ -4679,12 +4429,7 @@
    118,
    44
   ],
-  "food": {},
-  "clubKinds": [
-   3,
-   0,
-   0
-  ]
+  "food": {}
  },
  {
   "name": "Detroit",
@@ -4754,12 +4499,7 @@
   "food": {
    "BBQ": 1,
    "Hamantaschen": 1
-  },
-  "clubKinds": [
-   7,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "Vancouver",
@@ -4826,12 +4566,7 @@
    54,
    42
   ],
-  "food": {},
-  "clubKinds": [
-   2,
-   0,
-   1
-  ]
+  "food": {}
  },
  {
   "name": "Cherry Hill",
@@ -4902,12 +4637,7 @@
    "Donuts": 1,
    "Ice cream": 1,
    "Sushi": 1
-  },
-  "clubKinds": [
-   3,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "Chicagoland",
@@ -4974,12 +4704,7 @@
    56,
    47
   ],
-  "food": {},
-  "clubKinds": [
-   2,
-   0,
-   0
-  ]
+  "food": {}
  },
  {
   "name": "Santiago",
@@ -5113,12 +4838,7 @@
    49,
    39
   ],
-  "food": {},
-  "clubKinds": [
-   3,
-   0,
-   0
-  ]
+  "food": {}
  },
  {
   "name": "TYA Baltimore",
@@ -5256,12 +4976,7 @@
    22,
    11
   ],
-  "food": {},
-  "clubKinds": [
-   5,
-   0,
-   0
-  ]
+  "food": {}
  },
  {
   "name": "4G/Chicago Girls",
@@ -5401,12 +5116,7 @@
    "BBQ": 1,
    "Challah": 1,
    "Pizza": 1
-  },
-  "clubKinds": [
-   6,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "Kansas City",
@@ -5477,12 +5187,7 @@
    "Ice cream": 8,
    "Pizza": 2,
    "Hamantaschen": 1
-  },
-  "clubKinds": [
-   11,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "JSU Port Washington",
@@ -5549,12 +5254,7 @@
    30,
    3
   ],
-  "food": {},
-  "clubKinds": [
-   1,
-   0,
-   0
-  ]
+  "food": {}
  },
  {
   "name": "Miami Beach",
@@ -5621,12 +5321,7 @@
    12,
    0
   ],
-  "food": {},
-  "clubKinds": [
-   1,
-   1,
-   0
-  ]
+  "food": {}
  },
  {
   "name": "Stamford",
@@ -5696,12 +5391,7 @@
   "food": {
    "Frozen yogurt": 3,
    "Donuts": 2
-  },
-  "clubKinds": [
-   5,
-   0,
-   1
-  ]
+  }
  },
  {
   "name": "Greater Hartford",
@@ -5770,12 +5460,7 @@
   ],
   "food": {
    "Donuts": 1
-  },
-  "clubKinds": [
-   3,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "Austin",
@@ -5842,12 +5527,7 @@
    22,
    7
   ],
-  "food": {},
-  "clubKinds": [
-   6,
-   0,
-   0
-  ]
+  "food": {}
  },
  {
   "name": "Columbus",
@@ -5919,12 +5599,7 @@
    "Pizza": 3,
    "BBQ": 2,
    "Challah": 1
-  },
-  "clubKinds": [
-   2,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "Jerusalem Area",
@@ -6065,12 +5740,7 @@
   ],
   "food": {
    "BBQ": 1
-  },
-  "clubKinds": [
-   3,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "Cincinnati",
@@ -6139,12 +5809,7 @@
   ],
   "food": {
    "Ice cream": 5
-  },
-  "clubKinds": [
-   3,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "Savannah",
@@ -6213,12 +5878,7 @@
   ],
   "food": {
    "Challah": 1
-  },
-  "clubKinds": [
-   3,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "Monsey",
@@ -6356,12 +6016,7 @@
   ],
   "food": {
    "Challah": 1
-  },
-  "clubKinds": [
-   1,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "Jacksonville",
@@ -6428,12 +6083,7 @@
    28,
    19
   ],
-  "food": {},
-  "clubKinds": [
-   5,
-   0,
-   0
-  ]
+  "food": {}
  },
  {
   "name": "Modi'in",
@@ -6574,12 +6224,7 @@
    28,
    9
   ],
-  "food": {},
-  "clubKinds": [
-   1,
-   0,
-   0
-  ]
+  "food": {}
  },
  {
   "name": "San Antonio",
@@ -6646,12 +6291,7 @@
    11,
    19
   ],
-  "food": {},
-  "clubKinds": [
-   2,
-   0,
-   0
-  ]
+  "food": {}
  },
  {
   "name": "Queens",
@@ -6857,12 +6497,7 @@
    26,
    1
   ],
-  "food": {},
-  "clubKinds": [
-   7,
-   0,
-   0
-  ]
+  "food": {}
  },
  {
   "name": "Orlando",
@@ -6931,12 +6566,7 @@
   ],
   "food": {
    "Challah": 1
-  },
-  "clubKinds": [
-   8,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "JSU Syosset",
@@ -7003,12 +6633,7 @@
    15,
    7
   ],
-  "food": {},
-  "clubKinds": [
-   1,
-   0,
-   0
-  ]
+  "food": {}
  },
  {
   "name": "Milwaukee",
@@ -7077,12 +6702,7 @@
   ],
   "food": {
    "BBQ": 1
-  },
-  "clubKinds": [
-   1,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "Raleigh",
@@ -7149,12 +6769,7 @@
    9,
    6
   ],
-  "food": {},
-  "clubKinds": [
-   3,
-   0,
-   0
-  ]
+  "food": {}
  },
  {
   "name": "Gush Etzion",
@@ -7364,12 +6979,7 @@
    13,
    0
   ],
-  "food": {},
-  "clubKinds": [
-   3,
-   0,
-   0
-  ]
+  "food": {}
  },
  {
   "name": "Atlanta Day School",
@@ -7503,12 +7113,7 @@
    33,
    0
   ],
-  "food": {},
-  "clubKinds": [
-   2,
-   0,
-   0
-  ]
+  "food": {}
  },
  {
   "name": "Nashville",
@@ -7577,12 +7182,7 @@
   ],
   "food": {
    "BBQ": 2
-  },
-  "clubKinds": [
-   6,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "Passaic",
@@ -7716,12 +7316,7 @@
    4,
    1
   ],
-  "food": {},
-  "clubKinds": [
-   1,
-   0,
-   1
-  ]
+  "food": {}
  },
  {
   "name": "Charleston",
@@ -7788,12 +7383,7 @@
    9,
    10
   ],
-  "food": {},
-  "clubKinds": [
-   6,
-   0,
-   0
-  ]
+  "food": {}
  },
  {
   "name": "JSU Roslyn",
@@ -7862,12 +7452,7 @@
   ],
   "food": {
    "Challah": 1
-  },
-  "clubKinds": [
-   1,
-   0,
-   0
-  ]
+  }
  },
  {
   "name": "JSU Monsey",
@@ -7934,12 +7519,7 @@
    5,
    10
   ],
-  "food": {},
-  "clubKinds": [
-   1,
-   0,
-   0
-  ]
+  "food": {}
  },
  {
   "name": "Albany",
@@ -8006,12 +7586,7 @@
    1,
    1
   ],
-  "food": {},
-  "clubKinds": [
-   0,
-   0,
-   1
-  ]
+  "food": {}
  },
  {
   "name": "SF & Marin",
@@ -8078,12 +7653,7 @@
    20,
    0
   ],
-  "food": {},
-  "clubKinds": [
-   2,
-   0,
-   0
-  ]
+  "food": {}
  },
  {
   "name": "Rochester",
@@ -8150,12 +7720,7 @@
    10,
    3
   ],
-  "food": {},
-  "clubKinds": [
-   1,
-   0,
-   0
-  ]
+  "food": {}
  },
  {
   "name": "Calgary",
@@ -8224,12 +7789,7 @@
   ],
   "food": {
    "Pizza": 15
-  },
-  "clubKinds": [
-   0,
-   0,
-   1
-  ]
+  }
  },
  {
   "name": "Durham, NC",
@@ -8296,12 +7856,7 @@
    8,
    8
   ],
-  "food": {},
-  "clubKinds": [
-   2,
-   0,
-   0
-  ]
+  "food": {}
  },
  {
   "name": "Greensboro",
@@ -8368,12 +7923,7 @@
    4,
    1
   ],
-  "food": {},
-  "clubKinds": [
-   1,
-   0,
-   0
-  ]
+  "food": {}
  },
  {
   "name": "Edmonton",
@@ -8642,12 +8192,7 @@
    3,
    4
   ],
-  "food": {},
-  "clubKinds": [
-   3,
-   0,
-   0
-  ]
+  "food": {}
  },
  {
   "name": "JSU Oceanside",
@@ -8714,12 +8259,7 @@
    0,
    0
   ],
-  "food": {},
-  "clubKinds": [
-   1,
-   0,
-   0
-  ]
+  "food": {}
  },
  {
   "name": "Greater New Haven",
@@ -8787,11 +8327,6 @@
    1,
    1
   ],
-  "food": {},
-  "clubKinds": [
-   1,
-   0,
-   0
-  ]
+  "food": {}
  }
 ]
