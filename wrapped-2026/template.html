@@ -52,7 +52,7 @@ select,input[type=text]{border:1.5px solid var(--line);background:#fff;border-ra
 .acts .main{grid-column:1/-1;background:var(--ink);color:#fff;padding:14px}
 .say{min-height:1.5em;margin-top:9px;font-size:14px;color:var(--quiet)}
 .stagewrap{display:grid;place-items:center;padding:6px 16px 40px}
-.stage{position:relative;width:min(100%,410px);height:min(800px,calc(100dvh - 225px));min-height:600px;border-radius:26px;overflow:hidden;color:#fff;background:var(--night);user-select:none;touch-action:manipulation}
+.stage{position:relative;width:min(100%,410px);height:min(800px,calc(100dvh - 225px));min-height:600px;border-radius:26px;overflow:hidden;color:#fff;background:var(--night);user-select:none;-webkit-user-select:none;touch-action:pan-y pinch-zoom}
 .note{background:#fff7e8;border:1.5px solid #e2b566;border-radius:9px;padding:11px 14px;margin-bottom:16px;font-size:15px}
 .ph{display:grid;gap:2px;text-align:center}
 .unphoto{border:0;background:none;padding:5px 4px;font-weight:600;font-size:13px;text-decoration:underline;cursor:pointer}
@@ -502,6 +502,12 @@ function go(i,still){$('#stage').classList.toggle('still',!!still);
   $('#stage').classList.toggle('off',(r.h||[]).includes(k));picture(k);arrange(k);if(!making){trackCard(k);editor(k)}
 }
 $('#next').onclick=()=>go(at+1);$('#back').onclick=()=>go(at-1);
+// Swipe: a sideways drag with a finger or a mouse moves one screen, under the same rules as the buttons. The click that can follow a drag is ignored.
+{let id=null,sx=0,sy=0,slid=false;const st=$('#stage');
+st.addEventListener('pointerdown',e=>{if(!e.isPrimary){id=null;return}slid=false;id=e.button===0&&!e.target.closest('input')&&!$('#all').open?e.pointerId:null;sx=e.clientX;sy=e.clientY});
+addEventListener('pointerup',e=>{if(e.pointerId!==id)return;id=null;const x=e.clientX-sx,y=e.clientY-sy;if(Math.abs(x)<40||Math.abs(x)<Math.abs(y)*1.5)return;slid=true;const b=$(x<0?'#next':'#back');if(b.style.visibility!=='hidden')b.click()});
+addEventListener('pointercancel',()=>id=null);
+st.addEventListener('click',e=>{if(slid&&e.detail){slid=false;e.stopPropagation();e.preventDefault()}},true);st.addEventListener('dragstart',e=>e.preventDefault())}
 $('#stage').addEventListener('click',e=>{if(e.target.closest('button,input,.end,.ask')||scenes[at].k==='chapters'&&e.target.closest('.copy'))return;const b=$('#stage').getBoundingClientRect();if(scenes[at].k==='map'){const s=placeAt(e.clientX-b.left,e.clientY-b.top);if(s){showPlace(s);return}}const left=e.clientX-b.left<b.width*.3;if(!left&&$('#next').style.visibility==='hidden')return;go(at+(left?-1:1))});
 addEventListener('keydown',e=>{if($('#story').hidden||$('#all').open||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight'&&$('#next').style.visibility!=='hidden')go(at+1);if(e.key==='ArrowLeft')go(at-1)});
 

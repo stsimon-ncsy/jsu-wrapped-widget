@@ -15,7 +15,7 @@ html,body{height:100%}
 body{margin:0;display:grid;place-items:center;background:var(--gum);font:400 16px/1.42 'Atkinson Hyperlegible',system-ui,sans-serif;overflow:hidden;transition:background-color .45s,color .45s}
 /* The card: a phone-shaped stage. Around it, the same color as the screen, darkened. */
 #card{position:relative;width:min(100vw,calc(var(--h) * .54));height:var(--h);border-radius:24px;overflow:hidden;container-type:inline-size;box-shadow:0 0 0 100vmax rgb(0 0 0/.22),0 18px 50px rgb(0 0 0/.3)}
-#deck{height:100%;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;outline:0}
+#deck{height:100%;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;outline:0;user-select:none;-webkit-user-select:none}#deck input{user-select:text;-webkit-user-select:text}
 #deck::-webkit-scrollbar,section::-webkit-scrollbar{display:none}section{scrollbar-width:none}
 /* each screen's contents are scaled by --z so they fill the card (set in JS); .ms is the measuring state */
 section>*{zoom:var(--z,1)}
@@ -147,7 +147,7 @@ label{display:block;margin-top:12px;font-size:14.5px}
 .opc .main p{font:400 18px/1.35 Archivo,system-ui,sans-serif;max-width:30ch}
 .opc .data h2{color:var(--lemon);font-weight:900;font-size:clamp(38px,13cqw,56px);line-height:.95}
 .opc .data{opacity:0}
-#open.go .main{animation:out .5s 2.1s both}#open.go .data{animation:in .6s 3.6s both}
+#open.go .main{animation:out .35s 1.25s both}#open.go .data{animation:in .45s 1.75s both}
 @keyframes out{to{opacity:0;visibility:hidden}}@keyframes in{to{opacity:1}}
 /* the year as a flame, on the 309,538 screen */
 #flame{width:100%;flex:1 1 0;min-height:110px;display:block;margin:14px 0 8px}
@@ -450,23 +450,28 @@ $('months').innerHTML='JFMAMJJASOND'.split('').map(c=>`<span>${c}</span>`).join(
 const WD=[["payment",42],["event",40],["registration",33],["update",33],["page",31],["email",31],["jsu",27],["donation",26],["teen",25],["region",25],["link",20],["form",18],["attendance",17],["error",16],["phone",15],["medical",14],["issue",14],["iceburg",14],["cognito",14],["fix",13],["status",12],["advisor",12],["filter",11],["notification",10],["template",10],["website",10],["verification",10],["parent",10],["missing",10],["password",10],["listing",10],["refund",9],["duplicate",8],["login",8],["button",8],["account",8],["sensepass",8],["profile",7],["campminder",7],["privacy",7],["summer",7],["dashboard",6],["validation",6],["bug",6],["lambda",6],["mobile",5],["israel",5],["sync",3],["merge",3]],wmax=WD[0][1],HOT=new Set(["duplicate","bug","sync","merge","error","fix","missing"]),cw=$('cloud').firstChild;let sd=11;const wr=()=>(sd=sd*16807%2147483647)/2147483647;
 const wl=WD.map(([w,c],i)=>{const a=wr()*6.283,d=140+wr()*180;return [wr(),`<span class="${HOT.has(w)?'hot':i%3===2?'pn':''}${c<wmax*.22?' lt':''}" style="--s:${(.85+2.5*Math.sqrt(c/wmax)).toFixed(2)};--k:${i};--x:${Math.round(Math.cos(a)*d)}px;--y:${Math.round(Math.sin(a)*d)}px;--r:${Math.round((wr()-.5)*60)}deg">${w}</span>`]});
 cw.innerHTML=wl.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(' ');
-// Shrink the words until they fit the space left on the screen; only on load and when that space changes size.
-let cwh='';const fitWords=()=>{const b=cw.parentNode,k=b.clientWidth+'x'+b.clientHeight;if(!b.clientWidth||k===cwh)return;cwh=k;
- let f=Math.min(18,b.clientWidth/17);do{cw.style.setProperty('--f',f.toFixed(2)+'px');f*=.94}while(f>6&&(cw.offsetHeight>b.clientHeight||cw.scrollWidth>b.clientWidth))};
-new ResizeObserver(fitWords).observe(cw.parentNode);
+// Shrink the words until they fit the space left on the screen; runs right after that screen is scaled.
+const fitWords=()=>{const b=cw.parentNode;if(!b.clientWidth)return;
+ const top=Math.min(18,b.clientWidth/17),ok=n=>{cw.style.setProperty('--f',(top*.94**n).toFixed(2)+'px');return cw.offsetHeight<=b.clientHeight&&cw.scrollWidth<=b.clientWidth};
+ let lo=0,hi=Math.floor(Math.log(6/top)/Math.log(.94));while(lo<hi){const m=(lo+hi)>>1;ok(m)?hi=m:lo=m+1}ok(lo)};
 // Fill each screen: scale its contents up (at most 1.45x) as far as they still fit, checked in the screen's tallest state.
-// The words and flame screens leave the cloud or flame out of the measure and keep part of the height for it. Runs on load and on resize only.
-let zk='';const zoomFit=()=>{const H=deck.clientHeight,key=deck.clientWidth+'x'+H;if(!H||key===zk)return;zk=key;
- for(const s of S){if(s.id==='open'||s.id==='cover')continue;const room=s.id==='words'?H*.55:s.querySelector('#flame')?H*.66:H-12;s.classList.add('ms');
-  const ok=z=>{s.style.setProperty('--z',z);return s.offsetHeight<=room&&s.scrollWidth<=s.clientWidth+1};
-  let lo=1,hi=1.45;if(ok(hi))lo=hi;else if(ok(lo))for(let i=0;i<7;i++){const m=(lo+hi)/2;ok(m)?lo=m:hi=m}
-  s.style.setProperty('--z',lo.toFixed(3));s.classList.remove('ms')}};
-new ResizeObserver(zoomFit).observe(deck);
+// The words and flame screens leave the cloud or flame out of the measure and keep part of the height for it.
+// Measuring is slow, so nothing is measured before the opening plays: each screen is done one ahead of the reader, and the
+// rest one at a time in idle moments once the opening has finished. Done again only when the card changes size.
+let zk='',zt=0;const zd=new Set(),idle=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:500}):f=>setTimeout(f,50);
+const fitOne=i=>{const s=S[i],H=deck.clientHeight;if(!ready||!s||!H||zd.has(i))return;zd.add(i);if(s.id==='open'||s.id==='cover')return;
+ const room=s.id==='words'?H*.55:s.querySelector('#flame')?H*.66:H-12;s.classList.add('ms');
+ const ok=z=>{s.style.setProperty('--z',z);return s.offsetHeight<=room&&s.scrollWidth<=s.clientWidth+1};
+ let lo=1,hi=1.45;if(ok(hi))lo=hi;else if(ok(lo))for(let i=0;i<7;i++){const m=(lo+hi)/2;ok(m)?lo=m:hi=m}
+ s.style.setProperty('--z',lo.toFixed(3));s.classList.remove('ms');if(s.id==='words')fitWords()};
+const fitNear=()=>{fitOne(at);fitOne(at+1)};
+const fitRest=()=>{if(zt||!ready||(at<1&&oe<1))return;const i=S.findIndex((_,i)=>!zd.has(i));if(i>=0)zt=idle(()=>{zt=0;fitOne(i);fitRest()})};
+new ResizeObserver(()=>{const k=deck.clientWidth+'x'+deck.clientHeight;if(k===zk)return;zk=k;zd.clear();fitNear();fitRest()}).observe(deck);
 let at=-1;
-const mark=()=>{const n=Math.round(deck.scrollLeft/deck.clientWidth);if(n===at)return;at=n;const s=S[n],cs=getComputedStyle(s);
+const mark=()=>{const n=Math.round(deck.scrollLeft/deck.clientWidth);if(n===at)return;at=n;fitNear();const s=S[n],cs=getComputedStyle(s);
  [...$('dots').children].forEach((d,i)=>d.className=i<=n?'on':'');
  $('at').textContent=`Screen ${n+1} of ${S.length}`;$('prev').disabled=n===0;$('next').disabled=n===S.length-1;
- S.forEach((x,i)=>x.inert=i!==n);for(const id of ['ai','rush','words'])$(id).classList.toggle('go',s===$(id));$('cover').classList.toggle('go',s===$('cover')&&ready);$('chan').classList.toggle('go',s===$('chan')&&ready);$('why').classList.toggle('go',s===$('why')&&ready);s===$('open')?openGo():openStop();
+ S.forEach((x,i)=>x.inert=i!==n);for(const id of ['ai','rush','words'])$(id).classList.toggle('go',s===$(id));$('cover').classList.toggle('go',s===$('cover')&&ready);$('chan').classList.toggle('go',s===$('chan')&&ready);$('why').classList.toggle('go',s===$('why')&&ready);s===$('open')?openGo():openStop();fitRest();
  const [l,r]=(s.dataset.icons||'').split(' '),side=$('side');side.hidden=!l;side.querySelector('.l use').setAttribute('href','#i-'+l);side.querySelector('.r use').setAttribute('href','#i-'+r);
  side.classList.remove('pop');void side.offsetWidth;side.classList.add('pop');
  const bg=s.classList.contains('berg')?getComputedStyle(s.querySelector('.low')).backgroundColor:cs.backgroundColor;
@@ -477,6 +482,11 @@ const mark=()=>{const n=Math.round(deck.scrollLeft/deck.clientWidth);if(n===at)r
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const go=n=>deck.scrollTo({left:Math.max(0,Math.min(S.length-1,n))*deck.clientWidth,behavior:calm.matches?'auto':'smooth'});
 deck.addEventListener('scroll',mark,{passive:true});
+// Fingers and trackpads swipe the deck natively. This lets a mouse drag do the same, one screen at a time.
+let mx=null,my=0,slid=false;
+deck.addEventListener('pointerdown',e=>{slid=false;mx=e.pointerType==='mouse'&&e.button===0&&!e.target.closest('input,#finale')?e.clientX:null;my=e.clientY});
+addEventListener('pointerup',e=>{if(mx===null)return;const x=e.clientX-mx,y=e.clientY-my;mx=null;if(Math.abs(x)>=40&&Math.abs(x)>Math.abs(y)*1.5){slid=true;go(at+(x<0?1:-1))}});
+deck.addEventListener('click',e=>{if(slid&&e.detail){slid=false;e.stopPropagation()}},true);deck.addEventListener('dragstart',e=>e.preventDefault());
 $('next').onclick=()=>go(at+1);$('prev').onclick=()=>go(at-1);// Play it again: back to the start, with both name guesses and the typing game cleared.
 $('again').onclick=()=>{done.clear();for(const [p,a,t] of [['pick','ans','top'],['pick2','ans2','top2']]){$(p).hidden=false;$(a).textContent='';$(t).hidden=true}
  $('both').hidden=true;box.value='';t0=0;out.textContent='Nothing you type here is saved.';go(0)};
@@ -488,7 +498,7 @@ const spots=g=>{const o=[];for(let r=0,y=0;y<120;y+=g*.866,r++)for(let x=-6+(r%2
 let pts,gap;
 const draw=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const d=(devicePixelRatio||1)*(cv.getBoundingClientRect().width/w||1);
  cv.width=w*d;cv.height=h*d;cx.setTransform(1,0,0,1,0,0);
- if(!pts){let g=7,p;do{g-=.01;p=spots(g)}while(p.length<total);pts=p.slice(-total).reverse();gap=g}
+ if(!pts){let g=3.89,p;/* 3.88 gives exactly 363 dots */do{g-=.01;p=spots(g)}while(p.length<total);pts=p.slice(-total).reverse();gap=g}
  const k=Math.min(w/80,h/124);cx.setTransform(d*k,0,0,d*k,d*(w-k*72)/2,d*(h-k*120)/2);
  pts.forEach(([x,y],i)=>{cx.beginPath();cx.arc(x,y,gap*.36,0,7);cx.fillStyle=dark.has(i)?'#fff':'#1a0f2e';cx.fill()})};
 let lastW=0;const ro=new ResizeObserver(()=>{const w=deck.clientWidth;if(w!==lastW){lastW=w;if(at>0)deck.scrollTo({left:at*w,behavior:'instant'})}draw()});ro.observe(cv);ro.observe(deck);
@@ -506,23 +516,24 @@ const fit=()=>{if(!ready||cover.clientHeight===coverH)return;coverH=cover.client
  cover.style.setProperty('--t0',t.toFixed(2)+'s')};
 // The Chanukah sheet writes itself the same way, then the words underneath come in.
 const pace=(sec,t=.4,k=.04)=>{for(const li of sec.querySelectorAll('li')){const w=li.querySelector('.w'),dur=.1+w.textContent.length*k;li.style.cssText=`--del:${t.toFixed(2)}s;--dur:${dur.toFixed(2)}s;--w:${w.offsetWidth+4}px`;t+=dur+.15}sec.style.setProperty('--t0',(t+.2).toFixed(2)+'s')};
-document.fonts.ready.then(()=>{ready=true;zk='';zoomFit();fit();cwh='';fitWords();pace(chan);pace(why,.4,.022);ow=0;const c=S[at];cover.classList.toggle('go',c===cover);chan.classList.toggle('go',c===chan);why.classList.toggle('go',c===why);if(c===$('open'))openGo()});
+document.fonts.ready.then(()=>{ready=true;zd.clear();fitNear();fit();pace(chan);pace(why,.4,.022);ow=0;const c=S[at];cover.classList.toggle('go',c===cover);chan.classList.toggle('go',c===chan);why.classList.toggle('go',c===why);
+ // The opening is already playing: put it under the caption's final size, without starting over.
+ if(c===OPN&&olay())odraw(oe);fitRest()});
 new ResizeObserver(fit).observe(cover);
 // Opening: the main Wrapped's first screen, a flame of lights (one per ten teens), drawn once.
-// After a moment the lights fall into rows of bits; about 2.4 seconds of movement, then nothing runs.
+// After a moment the lights fall into rows of bits; about 1.5 seconds of movement, then nothing runs.
 const OPN=$('open'),oc=$('lights'),og=oc.getContext('2d'),NL=5640,OF=new Path2D('M503 725C430 690 382 620 382 530C382 380 480 310 603 274C540 320 502 380 502 445C502 530 584 550 584 628C584 670 555 702 503 725Z');
 const spr=['255,194,75','255,255,255','255,228,120','255,178,40'].map(c=>{const e=document.createElement('canvas');e.width=e.height=48;const g=e.getContext('2d'),q=g.createRadialGradient(24,24,0,24,24,24);q.addColorStop(0,'#fff');q.addColorStop(.3,`rgba(${c},1)`);q.addColorStop(.42,`rgba(${c},.35)`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(0,0,48,48);return e});
 let LP=[],ow=0,oh=0,cell=6,glowR=2,oraf=0,otm=0,oe=0,ot0=0,seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+// The flame's points in its own units, found once; every size after that only scales them. A spacing of 3.261 gives 5,640.
+let GU=3.26104,UP=null;const unit=()=>{let p;og.save();og.setTransform(1,0,0,1,0,0);
+ for(;;GU*=.999){p=[];let row=0;for(let y=274;y<=725;y+=GU*.866,row++)for(let x=382+(row%2)*GU/2;x<=604;x+=GU)if(og.isPointInPath(OF,x,y))p.push([x,y]);if(p.length>=NL)break}
+ og.restore();seed=11;while(p.length>NL)p.splice(rnd()*p.length|0,1);return p};
 const olay=()=>{const w=OPN.clientWidth,h=OPN.clientHeight;if(!w||!h)return false;if(w===ow&&h===oh&&LP.length)return true;ow=w;oh=h;
  const d=(devicePixelRatio||1)*(oc.getBoundingClientRect().width/w||1);oc.width=w*d;oc.height=h*d;og.setTransform(d,0,0,d,0,0);
  const opc=OPN.querySelector('.opc'),y0=opc.offsetTop+opc.offsetHeight+16,y1=h-80,mid=w/2;
- const fh=Math.min(h*.56,y1-y0),k=fh/451,fy=Math.max(y0,Math.min(h*.3,y1-fh)),ox=mid-493*k,oy=fy-274*k,in_=(x,y)=>og.isPointInPath(OF,(x-ox)/k,(y-oy)/k);
- og.save();og.setTransform(1,0,0,1,0,0);let g=Math.sqrt(222*k*fh/NL)*1.3,pts=[];
- const grid=g=>{const p=[];let row=0;for(let y=fy;y<=fy+fh;y+=g*.866,row++)for(let x=mid-111*k+(row%2)*g/2;x<=mid+111*k;x+=g)if(in_(x,y))p.push([x,y]);return p};
- let hi=g;for(let t=0;t<80&&(pts=grid(g)).length<NL;t++){hi=g;g*=.97}
- for(let t=0;t<8;t++){const q=(g+hi)/2,p=grid(q);if(p.length>=NL){g=q;pts=p}else hi=q}
- seed=11;while(pts.length>NL)pts.splice(rnd()*pts.length|0,1);
- og.restore();pts=pts.sort((a,b)=>a[1]-b[1]||a[0]-b[0]);glowR=Math.max(.7,Math.min(4.2,g*.33))*2.9;
+ const fh=Math.min(h*.56,y1-y0),k=fh/451,fy=Math.max(y0,Math.min(h*.3,y1-fh)),g=GU*k;
+ const pts=(UP=UP||unit()).map(([x,y])=>[mid+(x-493)*k,fy+(y-274)*k]);glowR=Math.max(.7,Math.min(4.2,g*.33))*2.9;
  const W=w-44,H=y1-y0;cell=Math.sqrt(W*H/NL);let cols;for(;;){cols=Math.floor(W/cell);if(Math.ceil(NL/cols)*cell<=H)break;cell*=.98}
  const gx=22+(W-cols*cell)/2;seed=7;
  LP=pts.map(([x,y],i)=>({x,y,tx:gx+(i%cols)*cell,ty:y0+Math.floor(i/cols)*cell,c:[0,0,0,2,3][rnd()*5|0],b:rnd()<.42,d:(y-fy)/fh*.42+rnd()*.12}));return true};
@@ -531,9 +542,9 @@ const odraw=e=>{og.clearRect(0,0,ow,oh);const z=cell*.78;
   if(v<1){og.globalAlpha=1-v;og.drawImage(spr[p.c],x-glowR,y-glowR,glowR*2,glowR*2)}
   if(v>0){og.globalAlpha=v*(p.b?1:.35);og.fillStyle=p.b?'#ffe45c':'#c9b8ff';og.fillRect(x-z/2,y-z/2,z,z)}}
  og.globalAlpha=1};
-const ostep=now=>{oraf=0;oe=Math.min(1,(now-ot0)/2400);odraw(oe);if(oe<1)oraf=requestAnimationFrame(ostep)};
+const ostep=now=>{oraf=0;oe=Math.min(1,(now-ot0)/1500);odraw(oe);if(oe<1)oraf=requestAnimationFrame(ostep);else fitRest()};
 function openStop(){clearTimeout(otm);cancelAnimationFrame(oraf);oraf=0;oe=0;OPN.classList.remove('go')}
-function openGo(){openStop();if(!olay())return;void OPN.offsetWidth;OPN.classList.add('go');if(calm.matches){oe=1;odraw(1);return}odraw(0);otm=setTimeout(()=>{ot0=performance.now();oraf=requestAnimationFrame(ostep)},1800)}
+function openGo(){openStop();if(!olay())return;void OPN.offsetWidth;OPN.classList.add('go');if(calm.matches){oe=1;odraw(1);return}odraw(0);otm=setTimeout(()=>{ot0=performance.now();oraf=requestAnimationFrame(ostep)},1100)}
 new ResizeObserver(()=>{const was=ow+'x'+oh;if(!olay()||was===ow+'x'+oh)return;if(!oraf)odraw(oe)}).observe(OPN);
 // The doodles around the card: one tile, drawn from the icons above, made once.
 const tile=[['pencil',30,40,-20],['check',150,20,8],['cup',270,60,-6],['clock',380,30,12],['nametag',60,170,10],['calendar',200,150,-8],['heart',330,190,14],['envelope',20,300,-12],['dreidel',140,290,6],['sparkle',260,310,-4],['candles',370,320,10],['magnifier',90,400,-14],['clipboard',300,410,6]]
