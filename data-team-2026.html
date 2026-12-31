@@ -86,7 +86,7 @@ label{display:block;margin-top:12px;font-size:14.5px}
 .berg{padding:0}
 .berg .top{background:var(--lilac);color:var(--ink);padding:34px 22px 16px}
 .berg .low{flex:1;background:var(--ink);color:#fff;padding:16px 22px 74px;display:flex;flex-direction:column;border-top:3px solid var(--lemon)}
-.berg .big{color:var(--lemon);margin-top:6px}
+.berg .big{color:var(--lemon);margin-top:6px}.berg .dont{color:var(--lemon);margin-top:0}
 .berg .tip{font:700 17px/1.2 'Big Shoulders Display';margin-top:12px}
 /* AI names */
 .names{margin:22px 0 0;font:900 clamp(32px,12.4cqw,52px)/1.04 'Big Shoulders Display'}
@@ -97,6 +97,7 @@ label{display:block;margin-top:12px;font-size:14.5px}
 #ai.go .late{animation:late .6s 3.2s both}
 .shout{font:700 18px/1.2 'Big Shoulders Display';margin-top:14px;color:var(--lilac)}
 .shout .nm{display:inline}.shout .nm i{color:inherit}
+.tag .lend{display:block;font-weight:700;font-size:.48em;line-height:1.15;margin-top:.25em;color:var(--lilac)}
 .tag{font:900 clamp(38px,13.5cqw,56px)/.92 'Big Shoulders Display';color:var(--lemon);margin-top:auto;max-width:none}
 @keyframes dim{to{color:rgb(255 255 255/.38)}}@keyframes hot{50%{transform:translateY(-.2em)}to{color:var(--gum)}}@keyframes late{from{opacity:0}}
 .team{font:900 clamp(30px,11cqw,46px)/1 'Big Shoulders Display';margin-top:18px}
@@ -266,7 +267,7 @@ body{--cw:min(100vw,calc(var(--h) * .54 * var(--zm,1)))}
 <canvas id="flame" role="img" aria-label="A flame of 363 dots, one for each day of 2026 so far. 349 are filled in, for the days someone entered attendance."></canvas>
 <p class="big">309,538<small>times</small></p>
 <p>That's how many times someone logged a teen at an event, up 46% from last year. Behind it: 64,232 people and 16,129 events.</p>
-<p class="src">Each dot in the flame is a day. On the 349 filled in, someone entered attendance. Attendance entered January 1 to December 29, 2026.</p>
+<p class="src">Each dot in the flame is a day. The 349 filled in are days someone entered attendance. Attendance entered January 1 to December 29, 2026.</p>
 </section>
 
 <section class="lilac" data-icons="keyboard clock">
@@ -314,14 +315,14 @@ body{--cw:min(100vw,calc(var(--h) * .54 * var(--zm,1)))}
 <li class="n3"><span class="w">Hanukah</span><span class="t">1</span></li>
 </ul>
 <h2 class="after">We entered one holiday six different ways</h2>
-<p class="after">Teens aren't any easier: seven spellings of Zachary this year, and eight of Isaac and Yitzchak.</p>
+<p class="after">Teens aren't any easier: seven spellings of Zachary this year, and eight between Isaac and Yitzchak.</p>
 </section>
 
 <section class="pine" data-icons="nametag nametag">
 <h2>Somebody typed that twice</h2>
 <div class="badges" aria-hidden="true"><div class="badge"><b>HELLO</b><small>my name is</small><span>Jacob</span></div><div class="badge"><b>HELLO</b><small>my name is</small><span>Jacob</span></div></div>
 <p class="big">4,668<small>duplicate records merged</small></p>
-<p>Remember the second Jacob? This year 4,668 “new” teen records, up 32% from last year, turned out to belong to 3,899 teens we already had.</p>
+<p>Remember the second Jacob? 4,668 “new” teen records this year turned out to belong to 3,899 teens we already had. That’s 32% more than last year.</p>
 <p>Two teens had eight extra records each. They're not eight times as busy.</p>
 </section>
 
@@ -343,7 +344,7 @@ body{--cw:min(100vw,calc(var(--h) * .54 * var(--zm,1)))}
 </section>
 
 <section class="lemon" id="words" data-icons="magnifier heart">
-<p class="kick">You've seen behind the data. Now see what runs it.</p>
+<p class="kick">You've seen the data. Now see what keeps it running.</p>
 <h2>Behind the behind-the-scenes</h2>
 <p class="lede2">The words that came up most in this year's requests to fix, upgrade and build our systems and website.</p>
 <div class="cloud" id="cloud" role="img" aria-label="The most common words in 2026 request titles, biggest first: payment, event, registration, update, page, email, jsu, donation, teen, region, link, form, and down to duplicate, bug, sync and merge."><div></div></div>
@@ -363,11 +364,24 @@ body{--cw:min(100vw,calc(var(--h) * .54 * var(--zm,1)))}
 <section class="berg" data-top="var(--ink)" data-bottom="#fff" data-icons="berg envelope">
 <div class="top"><h2>While you were sleeping</h2><p class="tip">What you see: 3,235 Iceburg reports, run by 196 people.</p></div>
 <div class="low">
+<p class="tip dont">What you don't:</p>
 <p class="big">17,003<small>attendance reports at 4 AM</small></p>
 <p>If you have an event that day, the list is sitting in your inbox before the coffee's on.</p>
 <p>Plus 4,668 duplicate records merged, quietly.</p>
 <p class="src">Most of our work happens below the surface. Automatic daily attendance emails in 2026, Eastern time.</p>
 </div>
+</section>
+
+<section class="ink" id="ai" data-icons="sparkle heart">
+<h2>Meet the AI behind the data.</h2>
+<div class="names">
+<span class="nm" role="img" aria-label="Saadia Simon"></span><small class="role">Mission → Data → Tech</small>
+<span class="nm" role="img" aria-label="Baila Bachrach"></span><small class="role">Cleaner Data. Smarter Systems.</small>
+<span class="nm" role="img" aria-label="Libbie Bader"></span><small class="role">Turning Data into Direction</small>
+</div>
+<p class="shout">Shoutout to <span class="nm" role="img" aria-label="Eliyahu Rose"></span>, JSU Data Specialist, Expansion and Global Campus<small class="role">Putting JSU Growth on the Map</small></p>
+<p class="tag late">People lead.<span class="lend">AI lends a hand.</span></p>
+<p class="late">AI helps us do better work, and we hope it keeps doing the same for yours.</p>
 </section>
 
 <section class="pad writes" id="why" data-icons="heart magnifier">
@@ -379,18 +393,6 @@ body{--cw:min(100vw,calc(var(--h) * .54 * var(--zm,1)))}
 <li class="n3"><span class="w">Where are we making the deepest impact?</span></li>
 </ul>
 <h2 class="after">Every name you enter helps us answer a bigger question.</h2>
-</section>
-
-<section class="ink" id="ai" data-icons="sparkle heart">
-<h2>Meet the AI behind the data.</h2>
-<div class="names">
-<span class="nm" role="img" aria-label="Saadia Simon"></span><small class="role">Connecting Data to Strategy</small>
-<span class="nm" role="img" aria-label="Baila Bachrach"></span><small class="role">Making It All Work</small>
-<span class="nm" role="img" aria-label="Libbie Bader"></span><small class="role">Finding the Story in the Data</small>
-</div>
-<p class="shout">Shoutout to <span class="nm" role="img" aria-label="Eliyahu Rose"></span>, JSU Data Specialist, Expansion and Global Campus</p>
-<p class="tag late">People lead.<br>AI lends a hand.</p>
-<p class="late">AI helps us do better work, and we hope it keeps doing the same for yours.</p>
 </section>
 
 <section class="gum" data-icons="heart check">
