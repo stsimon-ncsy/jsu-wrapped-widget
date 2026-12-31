@@ -112,6 +112,7 @@ body.public .stage{height:100dvh;min-height:0}
 .tag b{display:block;font-size:32px;font-weight:900;font-stretch:118%;line-height:1}
 .tag.small{font-size:12px;width:92px}
 .tag.side{transform:translate(0,-50%);text-align:left;font-size:17px;width:150px}.tag.side b{font-size:38px;color:#ffd27a}
+.tag.side i{display:block;font-style:normal;font-size:15px;margin-top:4px;color:#ffe98a}
 .tag.grade{width:84px}.tag.grade b{font-size:27px}
 .nav{position:absolute;left:18px;right:18px;bottom:20px;display:flex;justify-content:space-between;z-index:4}
 .nav button,.ask button,.end button{border:0;border-radius:999px;padding:13px 24px;font-weight:800;cursor:pointer;background:#fff;color:var(--ink)}
@@ -123,7 +124,7 @@ body.public .stage{height:100dvh;min-height:0}
 .ask button{background:var(--gold)}
 .end{position:absolute;inset:36px 0 84px;z-index:3;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:13px;justify-items:center;padding:0 26px}
 .end h2{font-size:29px;line-height:1.05;font-weight:850;font-stretch:112%;text-align:center}
-.end img{height:100%;min-height:0;border-radius:14px;box-shadow:0 14px 40px #0006}
+.end .pv{position:relative;width:100%;min-height:0}.end img{position:absolute;inset:0;margin:auto;height:100%;width:auto;max-width:100%;object-fit:contain;border-radius:14px;box-shadow:0 14px 40px #0006}
 .end .two{display:flex;gap:9px}
 .end button{padding:12px 18px}
 .end .two{flex-wrap:wrap;justify-content:center}
@@ -424,7 +425,8 @@ function guessLine(v,g){
   return 'So close, and still even more.';
 }
 // Public, day and community schools. The split has to exist and say something.
-const schoolKinds=r=>[['public','public and private schools'],['day','day schools'],['community','community schools']].map(([k,w],i)=>[(r.schoolKinds||[])[i]||0,words('schools.'+k,w)]).filter(x=>x[0]);
+// JSU clubs are only mentioned for public and private schools, not for day or community schools
+const schoolKinds=r=>[['public','public and private schools'],['day','day schools'],['community','community schools']].map(([k,w],i)=>[(r.schoolKinds||[])[i]||0,words('schools.'+k,w),i?0:(r.clubKinds||[])[0]||0]).filter(x=>x[0]);
 // Shares of the high schoolers whose grade we know, in whole percents that add up to 100.
 function highSchool(r){
   const g=r.grades||[],hs=g.slice(1,5),tot=hs.reduce((a,b)=>a+b,0);if(tot<20||g.reduce((a,b)=>a+b,0)<r.teens/2)return null;
@@ -495,7 +497,7 @@ function go(i,still){$('#stage').classList.toggle('still',!!still);
   if(k==='back')el.innerHTML=big(pct+'%',words('back.h','connected more than once'),words('back.p','One moment is a start. The next ones are belonging.'));
   if(k==='room')el.innerHTML=big(fmt(r.bigN),words('room.h','at one event'),esc(r.bigName));
   if(k==='wide')el.innerHTML=H(words('wide.h',`You're one glow in a much bigger sky`),words('wide.p',`${fmt(r.wider)} teens ${r.kind==='chapter'?'across '+r.region:'across NCSY and JSU'}. The gold ones are yours.`));
-  if(k==='end'){poster();el.innerHTML=`<div class="end fade"><h2>${words('end.h','Pass the light on')}</h2><img alt="Your Wrapped image" src="${$('#poster').toDataURL('image/jpeg',.85)}"><div class="two"><button id="sh">Share</button><button id="sa">Share all screens</button><button id="rp">${trail.length?`Back to ${esc(trail[trail.length-1].name)}`:'Play again'}</button></div></div>`;
+  if(k==='end'){poster();el.innerHTML=`<div class="end fade"><h2>${words('end.h','Pass the light on')}</h2><div class="pv"><img alt="Your Wrapped image" src="${$('#poster').toDataURL('image/jpeg',.85)}"></div><div class="two"><button id="sh">Share</button><button id="sa">Share all screens</button><button id="rp">${trail.length?`Back to ${esc(trail[trail.length-1].name)}`:'Play again'}</button></div></div>`;
     $('#sa').onclick=shareAll;
     $('#rp').onclick=()=>{if(trail.length){const f=trail.pop();load(f.kind+':'+f.slug,'chapters')}else{r.guess=null;go(0)}};
     $('#sh').onclick=async()=>{track('share_click','end');const f=new File([await blob()],r.slug+'-wrapped.png',{type:'image/png'}),d={files:[f],text:caption()};if(navigator.canShare&&navigator.canShare(d)){try{await navigator.share(d)}catch{}}else{save();copy(caption(),'Image downloaded and caption copied.')}}}
@@ -717,9 +719,13 @@ function arrange(k){
       const e=document.createElement('button');e.className='bub fade';e.dataset.place=o.slug;e.setAttribute('aria-pressed',false);e.style.cssText=`left:${x}px;top:${y}px;width:44px;height:44px`;e.innerHTML=`<span class="out" style="left:50%;top:${26+R}px">${esc(o.name)}</span>`;e.onclick=()=>showPlace(o.slug);$('#scene').append(e)}
     for(let i=q;i<n;i++)t[i]=[P[i].x,P[i].y,4,0,0]}
   if(k==='schools'){const ks=schoolKinds(rec),big=Math.max(...ks.map(x=>x[0])),gap=16,room=Math.min(y1-y0-24,470)-gap*(ks.length-1),row=(R,c)=>Math.max(60,2*R*Math.sqrt(c/big));
-    let R=Math.min(vw*.27,150,(vw-206)/2);while(R>20&&ks.reduce((a,x)=>a+row(R,x[0]),0)>room)R-=2;
-    const used=ks.reduce((a,x)=>a+row(R,x[0]),0)+gap*(ks.length-1),cx=Math.max(26+R,mid-R*.55-40);let y=y0+12+Math.max(0,(y1-y0-24-used)*.35),q=0;
-    for(const [c,label] of ks){const h=row(R,c),m=Math.min(c,n-q),rr=Math.max(5,R*Math.sqrt(c/big));put(disc(m,cx,y+h/2,rr),0,1,q);glimmer(q,m);q+=m;tag(cx+R+18,y+h/2,`<b>${fmt(c)}</b>${label}`,'side');y+=h+gap}
+    const clubbed=ks.some(x=>x[2]); // that count needs a taller label
+    let R=Math.min(vw*.27,150,(vw-206)/2);const high=(R,j)=>Math.max(row(R,ks[j][0]),ks[j][2]?100:0),all=R=>ks.reduce((a,x,j)=>a+high(R,j),0);while(R>20&&all(R)>room)R-=2;
+    const used=all(R)+gap*(ks.length-1),cx=Math.max(26+R,mid-R*.55-40);let y=y0+12+Math.max(0,(y1-y0-24-used)*.35),q=0;
+    for(const [j,[c,label,club]] of ks.entries()){const h=high(R,j),m=Math.min(c,n-q),rr=Math.max(5,R*Math.sqrt(c/big));put(disc(m,cx,y+h/2,rr),0,1,q);glimmer(q,m);
+      // schools with a JSU club glow a hotter gold, and the others keep their usual light
+      if(clubbed)for(let i=q;i<q+m;i++)if(i<q+club){t[i][3]=2;t[i][4]=1;t[i][2]*=1.3}else if(t[i][3]===2)t[i][3]=0;
+      q+=m;tag(cx+R+18,y+h/2,`<b>${fmt(c)}</b>${label}${club?`<i>${fmt(club)} with a JSU club</i>`:''}`,'side');y+=h+gap}
     for(let i=q;i<n;i++)t[i]=[P[i].x,P[i].y,4,0,0]}
   if(k==='grades'){const pct=highSchool(rec),W=Math.min(vw-40,460),col=W/4,left=mid-W/2,base=y1-34,top=y0+44,M=Math.max(...pct),shares=pct.map(p=>Math.floor(p/100*n));
     // the lights are shared out between the four grades, because about one in four teens has no grade on file
