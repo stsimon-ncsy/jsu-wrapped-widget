@@ -6288,8 +6288,149 @@
     target.style.maxWidth = "1180px";
     target.innerHTML = "";
     relayStoryFrameEvents(target, frame);
+    installStoryForm(target, frame);
     target.appendChild(frame);
     fitStoryFrame(target, frame);
+  }
+
+  // What the story may put in the form panel. Links can only go to our own sites.
+  function getStoryFormRequest(data) {
+    var asked = data && data.jsuWrappedForm;
+
+    if (!asked || typeof asked !== "object") {
+      return null;
+    }
+
+    function words(value) {
+      return String(value || "").replace(/\s+/g, " ").trim().slice(0, 200);
+    }
+
+    return {
+      title: words(asked.title) || "Get involved",
+      story: words(asked.story),
+      region: words(asked.region),
+      link: words(asked.link),
+      links: (Array.isArray(asked.links) ? asked.links : []).slice(0, 4).filter(function (link) {
+        return link && /^https:\/\/([a-z0-9-]+\.)?(ncsy|jsu)\.org\//.test(String(link.url));
+      }).map(function (link) {
+        return { way: link.way === "donate" ? "donate" : "contact", text: words(link.text), url: String(link.url) };
+      })
+    };
+  }
+
+  // The Gravity Form on the page opens over the story, so nobody leaves it. Fields are found by their CSS class in
+  // Gravity Forms (wrapped-story, wrapped-region, wrapped-link), and the chapter field also by its label.
+  function installStoryForm(target, frame) {
+    var doc = root.document;
+    var panel = doc.getElementById("jsuw-wrapped-interest");
+    var dialog = doc.createElement("dialog");
+    var asked = null;
+    var sent = {};
+
+    if (!panel || !panel.querySelector("form") || typeof dialog.showModal !== "function") {
+      return;
+    }
+
+    dialog.className = "jsuw-form-dialog";
+    dialog.setAttribute("aria-label", "Get involved");
+    panel.parentNode.insertBefore(dialog, panel);
+    dialog.appendChild(panel);
+
+    var card = panel.querySelector(".jsuw-form-card") || panel;
+    var links = doc.createElement("p");
+    var close = doc.createElement("button");
+    links.className = "jsuw-form-links";
+    close.type = "button";
+    close.className = "jsuw-form-close";
+    close.textContent = "Close";
+    card.appendChild(links);
+    card.appendChild(close);
+
+    function track(name, card) {
+      if (sent.event && getAnalyticsPreference(target, {})) {
+        pushAnalyticsPayload(getStoryFrameEvent({ jsuWrapped: Object.assign({}, sent, { event: "jsu_wrapped_" + name, card_type: card }) }));
+      }
+    }
+
+    function fill() {
+      Array.prototype.forEach.call(panel.querySelectorAll(".gfield"), function (field) {
+        var input = field.querySelector("input, textarea");
+        var label = field.querySelector(".gfield_label");
+        var is = function (name) { return field.classList.contains(name); };
+        var value = is("wrapped-region") ? asked.region : is("wrapped-link") ? asked.link
+          : is("wrapped-story") || (label && /^\s*chapter\b/i.test(label.textContent)) ? asked.story : null;
+
+        // Never replace what someone typed, only what an earlier story filled in.
+        if (input && value !== null && (!input.value || input.value === input.getAttribute("data-jsuw-filled"))) {
+          input.value = value;
+          input.setAttribute("data-jsuw-filled", value);
+        }
+      });
+    }
+
+    close.onclick = function () { dialog.close(); };
+    dialog.addEventListener("click", function (event) {
+      if (event.target === dialog) {
+        dialog.close();
+      }
+    });
+    dialog.addEventListener("close", function () { frame.focus(); });
+    links.addEventListener("click", function (event) {
+      var way = event.target.getAttribute("data-way");
+      if (way) {
+        track("involved_click", way);
+      }
+    });
+    if (root.jQuery) {
+      // Sent without leaving the page. The same trigger also covers a failed attempt, which draws the form again.
+      root.jQuery(doc).on("gform_confirmation_loaded", function () { track("form_submit", "form"); });
+      root.jQuery(doc).on("gform_post_render", function () {
+        if (asked) {
+          fill();
+        }
+      });
+    }
+
+    root.addEventListener("message", function (message) {
+      if (message.source !== frame.contentWindow) {
+        return;
+      }
+
+      if (message.data && message.data.jsuWrapped) {
+        sent = message.data.jsuWrapped;
+        return;
+      }
+
+      var request = getStoryFormRequest(message.data);
+
+      if (!request) {
+        return;
+      }
+
+      asked = request;
+      var heading = card.querySelector("h2");
+      if (heading) {
+        heading.textContent = asked.title;
+      }
+      links.innerHTML = "";
+      asked.links.forEach(function (link) {
+        var a = doc.createElement("a");
+        a.href = link.url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.setAttribute("data-way", link.way);
+        a.textContent = link.text;
+        links.appendChild(a);
+      });
+      fill();
+      panel.hidden = false;
+      panel.setAttribute("aria-hidden", "false");
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+      dialog.scrollTop = 0;
+      message.source.postMessage({ jsuWrappedForm: "open" }, "*");
+    });
   }
 
   // The site header sits above the widget, so size the frame to the space that is really left under it.
@@ -6357,6 +6498,7 @@
     createCards: createCards,
     findChapter: findChapter,
     getStoryFrameEvent: getStoryFrameEvent,
+    getStoryFormRequest: getStoryFormRequest,
     getStoryFrameUrl: getStoryFrameUrl,
     findStoryRecord: findStoryRecord,
     formatNumber: formatNumber,

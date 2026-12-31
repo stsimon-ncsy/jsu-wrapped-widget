@@ -144,6 +144,82 @@ body:has(#jsu-wrapped-wordpress-shell) {
   display: none !important;
 }
 
+/* The form over the 2026 story */
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog {
+  background: #17103f;
+  border: 0;
+  border-radius: 22px;
+  color: #ffffff;
+  margin: auto;
+  max-height: 92vh;
+  max-height: calc(100dvh - 24px);
+  max-width: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0;
+  width: min(480px, calc(100vw - 24px));
+}
+
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog::backdrop {
+  background: rgba(18, 12, 56, 0.72);
+}
+
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .jsuw-form-panel {
+  margin: 0;
+  max-width: none;
+  padding: 0;
+}
+
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .jsuw-form-card {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .jsuw-form-card::before {
+  content: none;
+}
+
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog textarea {
+  height: 84px;
+  min-height: 84px;
+}
+
+/* Gravity Forms needs 16px here, or iPhones zoom in on the field */
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .jsuw-form-card input:not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]),
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .jsuw-form-card textarea,
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .jsuw-form-card select {
+  font-size: 16px;
+}
+
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .jsuw-form-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 18px 0 0;
+}
+
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .jsuw-form-links a {
+  color: #ffd27a;
+  font-weight: 700;
+  padding: 8px 0;
+  text-decoration: underline;
+}
+
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .jsuw-form-close {
+  background: none;
+  border: 0;
+  color: #ffffff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: 8px 6px;
+  position: absolute;
+  right: 18px;
+  top: 16px;
+}
+
 #jsu-wrapped-wordpress-shell .jsuw-form-panel {
   color: var(--jsuw-shell-ink);
   margin: clamp(14px, 3vw, 28px) auto 0;
@@ -12108,8 +12184,149 @@ body:has(#jsu-wrapped-wordpress-shell) {
     target.style.maxWidth = "1180px";
     target.innerHTML = "";
     relayStoryFrameEvents(target, frame);
+    installStoryForm(target, frame);
     target.appendChild(frame);
     fitStoryFrame(target, frame);
+  }
+
+  // What the story may put in the form panel. Links can only go to our own sites.
+  function getStoryFormRequest(data) {
+    var asked = data && data.jsuWrappedForm;
+
+    if (!asked || typeof asked !== "object") {
+      return null;
+    }
+
+    function words(value) {
+      return String(value || "").replace(/\s+/g, " ").trim().slice(0, 200);
+    }
+
+    return {
+      title: words(asked.title) || "Get involved",
+      story: words(asked.story),
+      region: words(asked.region),
+      link: words(asked.link),
+      links: (Array.isArray(asked.links) ? asked.links : []).slice(0, 4).filter(function (link) {
+        return link && /^https:\/\/([a-z0-9-]+\.)?(ncsy|jsu)\.org\//.test(String(link.url));
+      }).map(function (link) {
+        return { way: link.way === "donate" ? "donate" : "contact", text: words(link.text), url: String(link.url) };
+      })
+    };
+  }
+
+  // The Gravity Form on the page opens over the story, so nobody leaves it. Fields are found by their CSS class in
+  // Gravity Forms (wrapped-story, wrapped-region, wrapped-link), and the chapter field also by its label.
+  function installStoryForm(target, frame) {
+    var doc = root.document;
+    var panel = doc.getElementById("jsuw-wrapped-interest");
+    var dialog = doc.createElement("dialog");
+    var asked = null;
+    var sent = {};
+
+    if (!panel || !panel.querySelector("form") || typeof dialog.showModal !== "function") {
+      return;
+    }
+
+    dialog.className = "jsuw-form-dialog";
+    dialog.setAttribute("aria-label", "Get involved");
+    panel.parentNode.insertBefore(dialog, panel);
+    dialog.appendChild(panel);
+
+    var card = panel.querySelector(".jsuw-form-card") || panel;
+    var links = doc.createElement("p");
+    var close = doc.createElement("button");
+    links.className = "jsuw-form-links";
+    close.type = "button";
+    close.className = "jsuw-form-close";
+    close.textContent = "Close";
+    card.appendChild(links);
+    card.appendChild(close);
+
+    function track(name, card) {
+      if (sent.event && getAnalyticsPreference(target, {})) {
+        pushAnalyticsPayload(getStoryFrameEvent({ jsuWrapped: Object.assign({}, sent, { event: "jsu_wrapped_" + name, card_type: card }) }));
+      }
+    }
+
+    function fill() {
+      Array.prototype.forEach.call(panel.querySelectorAll(".gfield"), function (field) {
+        var input = field.querySelector("input, textarea");
+        var label = field.querySelector(".gfield_label");
+        var is = function (name) { return field.classList.contains(name); };
+        var value = is("wrapped-region") ? asked.region : is("wrapped-link") ? asked.link
+          : is("wrapped-story") || (label && /^\s*chapter\b/i.test(label.textContent)) ? asked.story : null;
+
+        // Never replace what someone typed, only what an earlier story filled in.
+        if (input && value !== null && (!input.value || input.value === input.getAttribute("data-jsuw-filled"))) {
+          input.value = value;
+          input.setAttribute("data-jsuw-filled", value);
+        }
+      });
+    }
+
+    close.onclick = function () { dialog.close(); };
+    dialog.addEventListener("click", function (event) {
+      if (event.target === dialog) {
+        dialog.close();
+      }
+    });
+    dialog.addEventListener("close", function () { frame.focus(); });
+    links.addEventListener("click", function (event) {
+      var way = event.target.getAttribute("data-way");
+      if (way) {
+        track("involved_click", way);
+      }
+    });
+    if (root.jQuery) {
+      // Sent without leaving the page. The same trigger also covers a failed attempt, which draws the form again.
+      root.jQuery(doc).on("gform_confirmation_loaded", function () { track("form_submit", "form"); });
+      root.jQuery(doc).on("gform_post_render", function () {
+        if (asked) {
+          fill();
+        }
+      });
+    }
+
+    root.addEventListener("message", function (message) {
+      if (message.source !== frame.contentWindow) {
+        return;
+      }
+
+      if (message.data && message.data.jsuWrapped) {
+        sent = message.data.jsuWrapped;
+        return;
+      }
+
+      var request = getStoryFormRequest(message.data);
+
+      if (!request) {
+        return;
+      }
+
+      asked = request;
+      var heading = card.querySelector("h2");
+      if (heading) {
+        heading.textContent = asked.title;
+      }
+      links.innerHTML = "";
+      asked.links.forEach(function (link) {
+        var a = doc.createElement("a");
+        a.href = link.url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.setAttribute("data-way", link.way);
+        a.textContent = link.text;
+        links.appendChild(a);
+      });
+      fill();
+      panel.hidden = false;
+      panel.setAttribute("aria-hidden", "false");
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+      dialog.scrollTop = 0;
+      message.source.postMessage({ jsuWrappedForm: "open" }, "*");
+    });
   }
 
   // The site header sits above the widget, so size the frame to the space that is really left under it.
@@ -12177,6 +12394,7 @@ body:has(#jsu-wrapped-wordpress-shell) {
     createCards: createCards,
     findChapter: findChapter,
     getStoryFrameEvent: getStoryFrameEvent,
+    getStoryFormRequest: getStoryFormRequest,
     getStoryFrameUrl: getStoryFrameUrl,
     findStoryRecord: findStoryRecord,
     formatNumber: formatNumber,

@@ -139,6 +139,82 @@ body:has(#jsu-wrapped-wordpress-shell) {
   display: none !important;
 }
 
+/* The form over the 2026 story */
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog {
+  background: #17103f;
+  border: 0;
+  border-radius: 22px;
+  color: #ffffff;
+  margin: auto;
+  max-height: 92vh;
+  max-height: calc(100dvh - 24px);
+  max-width: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0;
+  width: min(480px, calc(100vw - 24px));
+}
+
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog::backdrop {
+  background: rgba(18, 12, 56, 0.72);
+}
+
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .jsuw-form-panel {
+  margin: 0;
+  max-width: none;
+  padding: 0;
+}
+
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .jsuw-form-card {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .jsuw-form-card::before {
+  content: none;
+}
+
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog textarea {
+  height: 84px;
+  min-height: 84px;
+}
+
+/* Gravity Forms needs 16px here, or iPhones zoom in on the field */
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .jsuw-form-card input:not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]),
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .jsuw-form-card textarea,
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .jsuw-form-card select {
+  font-size: 16px;
+}
+
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .jsuw-form-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 18px 0 0;
+}
+
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .jsuw-form-links a {
+  color: #ffd27a;
+  font-weight: 700;
+  padding: 8px 0;
+  text-decoration: underline;
+}
+
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .jsuw-form-close {
+  background: none;
+  border: 0;
+  color: #ffffff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: 8px 6px;
+  position: absolute;
+  right: 18px;
+  top: 16px;
+}
+
 #jsu-wrapped-wordpress-shell .jsuw-form-panel {
   color: var(--jsuw-shell-ink);
   margin: clamp(14px, 3vw, 28px) auto 0;

@@ -746,7 +746,14 @@ function ways(r){
 function involved(){
   track('involved_open','end');$('#joinh').textContent=$('#gi').textContent;
   $('#joins').innerHTML=ways(rec).map(([k,h,p,u])=>`<a data-way="${k}" class="${k==='donate'?'give':''}" href="${u}" target="_blank" rel="noopener"><b>${esc(h)}</b><span>${esc(p)}</span></a>`).join('');
-  $('#join').showModal();
+  askForm(r=>{if(!r&&!panel()&&scenes[at].k==='end')$('#join').showModal()});
+}
+// The ncsy.org page holds the real form, so ask it to open that over the story. No answer (opened directly, or no form there) means the links above.
+function askForm(done){
+  if(window===parent||!pub)return done(false);
+  const hear=e=>{if(e.source===parent&&e.data&&e.data.jsuWrappedForm==='open')end(true)},end=v=>{clearTimeout(t);removeEventListener('message',hear);done(v)},t=setTimeout(end,500,false);
+  addEventListener('message',hear);
+  parent.postMessage({jsuWrappedForm:{title:$('#gi').textContent,story:rec.kind==='national'?'':rec.name+(rec.kind==='region'?' region':''),region:rec.kind==='region'?rec.name:rec.region||'',link:link(),links:ways(rec).map(([way,text,,url])=>({way,text,url}))}},'*');
 }
 $('#joins').onclick=e=>{const a=e.target.closest('a');if(a)track('involved_click',a.dataset.way)};
 $('#joinx').onclick=()=>$('#join').close();

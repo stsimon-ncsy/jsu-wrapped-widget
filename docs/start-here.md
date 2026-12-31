@@ -100,12 +100,15 @@ one zip file. Where sharing is blocked, people can press and hold a picture to s
 
 ## Get involved
 
-The last screen has a "Get involved" button. It opens a panel with a contact link and a Donate link, each in a new tab. Regions and
+The last screen has a "Get involved" button. On ncsy.org it opens Gravity Form #255 over the story, so nobody leaves the page, with the
+contact and Donate links under it. The form sits hidden in the WordPress page (`#jsuw-wrapped-interest`) and `installStoryForm()` in
+`jsu-wrapped.js` opens it. The chapter field is filled in from the story. Fields with the CSS class `wrapped-story`, `wrapped-region` or
+`wrapped-link` in Gravity Forms are filled in too. Edit the questions, notifications and entries in WordPress under Forms. Where there is
+no form (the story opened directly from GitHub, or the form removed from the page), a small panel with just the links opens instead. Regions and
 chapters go to their region's own site (`SITES` in `template.html`), and the national story goes to the NCSY and JSU contact pages. Atlanta,
 NY JSU and NJ JSU use their jsu.org sites. Connecticut and upstate New York chapters sit under NJ JSU in our data but use the Tri-State
 site. JSU stories, and any that contact a jsu.org site, donate at jsu.org/donate. The rest use ncsy.org/donate. If a region's site moves,
 change it in `SITES`. Staff can reword the button or untick it on the last screen of the builder. It is never on the shared pictures.
-The older version's Gravity Form (#255) is still in the WordPress page, hidden, and this panel does not use it.
 
 ## Hiding a screen
 

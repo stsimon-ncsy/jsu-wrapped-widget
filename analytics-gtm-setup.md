@@ -77,7 +77,7 @@ trigger and tag pick them up. Every event sends exactly the five fields the live
 
 Story events: `story_view`, `card_view`, `guess`, `explore` (opened a region or chapter from the map),
 `story_complete`, `share_click`, `screen_save` (saved or shared one screen as an image; `card_type` says which),
-`share_all_open` (opened the panel that shares every screen), `share_all` (shared or downloaded from it), `involved_open` (opened the Get involved panel), `involved_click` (followed a link in it;
+`share_all_open` (opened the panel that shares every screen), `share_all` (shared or downloaded from it), `involved_open` (opened the Get involved panel), `form_submit` (the form was sent), `involved_click` (followed a link in it;
 `card_type` is `contact` or `donate`). Builder events: `builder_open`, `download_click`, `link_copy`,
 `caption_copy`, `stats_copy`. `story_view` and `story_complete` count once per story per page load.
 Numbers and wording that staff type in are never sent. Add `analytics=0` to the page address to test without tracking.

@@ -3979,6 +3979,9 @@ function runVersionSwitchSmoke() {
   assert(event.chapter_name === "(none)", "story events should overwrite the last chapter instead of leaving it out");
   assert(!("email" in event), "story events should drop unknown fields");
   assert(api.getStoryFrameEvent({ jsuWrapped: { event: "purchase" } }) === null, "frame should not send other event names");
+  const form = api.getStoryFormRequest({ jsuWrappedForm: { title: "", story: "Baltimore", links: [{ way: "donate", text: "Donate", url: "https://ncsy.org/donate/" }, { text: "x", url: "https://ncsy.org.evil.com/" }, { text: "x", url: "javascript:alert(1)" }] } });
+  assert(form.title === "Get involved" && form.story === "Baltimore" && form.links.length === 1, "the form panel should only link to our own sites");
+  assert(api.getStoryFormRequest({ jsuWrappedForm: "open" }) === null && api.getStoryFormRequest(null) === null, "the form panel should ignore unrelated messages");
   assert(api.getStoryFrameEvent("hello") === null && api.getStoryFrameEvent(null) === null, "frame should ignore unrelated messages");
 }
 
