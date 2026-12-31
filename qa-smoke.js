@@ -3955,7 +3955,11 @@ function runVersionSwitchSmoke() {
     ["https://ncsy.org/ncsy-wrapped/?beta=1&builder=1&chapter=baltimore", "https://example.org/w/wrapped-2026.html#builder=chapter:baltimore"],
     ["https://ncsy.org/ncsy-wrapped/?beta=1&builder=1&scope=region&region=southern", "https://example.org/w/wrapped-2026.html#builder=region:southern"],
     ["https://ncsy.org/wrapped2026/?beta=1&custom=latte-and-learn-k3f9", "https://example.org/w/wrapped-2026.html#play=custom:latte-and-learn-k3f9"],
-    ["https://ncsy.org/ncsy-wrapped/?beta=1&chapter=%22%3E%3Cb%3E", "https://example.org/w/wrapped-2026.html#play=chapter:b"]
+    ["https://ncsy.org/ncsy-wrapped/?beta=1&chapter=%22%3E%3Cb%3E", "https://example.org/w/wrapped-2026.html#play=chapter:b"],
+    ["https://ncsy.org/wrapped2026/?team=data", "https://example.org/w/data-team-2026.html"],
+    ["https://ncsy.org/wrapped2026/?team=Data&chapter=baltimore", "https://example.org/w/data-team-2026.html"],
+    ["https://ncsy.org/wrapped2026/?team=other", "https://example.org/w/wrapped-2026.html"],
+    ["https://ncsy.org/wrapped2026/?classic=1&team=data", ""]
   ];
 
   cases.forEach(([url, expected]) => {

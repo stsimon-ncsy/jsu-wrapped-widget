@@ -1,6 +1,6 @@
 # Wrapped: start here
 
-What exists, where it runs, and how to change it. Last checked December 28, 2026.
+What exists, where it runs, and how to change it. Last checked December 30, 2026.
 
 ## The short version
 
@@ -30,6 +30,7 @@ The steps are in the service README.
 | A custom Wrapped, once approved | `?custom=<slug>` |
 | The builder | `?builder=1`, or with a chapter or region: `?builder=1&chapter=baltimore` |
 | The earlier player | `?classic=1`, with any of the older options |
+| The Data and Systems year in review, for staff | `?team=data` (not linked from the story) |
 
 - `beta=1` in older links is ignored, so those links still work.
 - A chapter, region, program or teen link with no 2026 match opens the national story.
@@ -62,6 +63,7 @@ Most other files in `docs/` were written for the earlier player.
 | `wrapped-2026/art/` | Optional artwork from Marketing |
 | `build-wrapped-2026.js` | Puts all of these into `wrapped-2026.html` |
 | `edit-service/` | The Cloudflare service |
+| `data-team-2026.html` | The Data and Systems year in review ("Somebody typed that"), opened with `?team=data`. A finished single file with its numbers written in. Edit it directly; the build does not touch it. |
 
 ## Publish a change
 
@@ -120,3 +122,15 @@ They are on the maintainer's computer, in the `prototype` folder of `wrapped-ncs
 - 446 Connecticut teens took part in something in 2026. 392 of them were at a Connecticut chapter's event. The other 54 were only at regional, national or other chapters' events, which count there and not in Connecticut. 36 Connecticut teens were at Tri-State events filed under no chapter.
 - 5 teens were at both Stamford and Greater Hartford events, so the combined total of 399 counts them twice.
 - Many Connecticut events have no attendance entered, so they are not counted: 24 of 28 in Greater New Haven, 35 of 87 in Stamford, and 17 of 64 in Greater Hartford.
+
+## The Data and Systems year in review
+
+`data-team-2026.html` is a separate staff piece from NCSY Data and Systems about the work behind the numbers: attendance entry, Iceburg
+reports and product requests. It opens at `https://ncsy.org/wrapped2026/?team=data`, in the same frame as the story, and directly at
+`https://stsimon-ncsy.github.io/jsu-wrapped-widget/data-team-2026.html`. Nothing links to it, and it asks search engines not to list it,
+but this repo is public, so anyone who finds the address can open it. It holds only totals, plus the names of the Data and Systems team
+and the people it thanks.
+
+- The opening screen reuses the national numbers from `data.json` (56,395 teens, 14 regions). Change both if those numbers change.
+- Its numbers come from the queries in the maintainer's `prototype/data-entry-queries` folder (not in this repo) and from Asana.
+- Like the story, it stops all animation once a screen has settled.
