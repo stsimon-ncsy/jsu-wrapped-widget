@@ -40,10 +40,10 @@ p{margin:12px 0 0;max-width:34ch;text-wrap:pretty}
 /* while it plays by itself, the current bar fills over that screen's time */
 #dots i.run{opacity:1;background:none;position:relative}#dots i.run::before,#dots i.run::after{content:"";position:absolute;inset:0;border-radius:2px;background:currentColor;opacity:.25}
 #dots i.run::after{opacity:.9;transform-origin:left;animation:fill var(--pd) var(--pf) linear both}#dots.held i.run::after{animation-play-state:paused}@keyframes fill{from{transform:scaleX(0)}}
-#play{min-width:98px}#play svg{width:10px;height:11px;margin-right:7px}
+#pl{position:relative}#fast{position:absolute;left:calc(100% + 5px);top:0;padding:0;width:42px}#play{min-width:98px}#play svg{width:10px;height:11px;margin-right:7px}
 nav{position:absolute;z-index:3;inset:auto 14px 14px;display:flex;justify-content:space-between;pointer-events:none}
 button{font:700 15px 'Atkinson Hyperlegible',system-ui,sans-serif;min-height:44px;padding:0 18px;border:2px solid currentColor;border-radius:99px;background:none;color:inherit;cursor:pointer}
-nav button{pointer-events:auto}nav button:disabled{visibility:hidden}
+nav button{pointer-events:auto;padding:0 14px}@media(max-width:350px){nav button{padding:0 12px}#play{min-width:92px}#pl{left:-22px}}nav button:disabled{visibility:hidden}
 button:hover{background:currentColor}button:hover>span{color:var(--hov,#fff)}
 :focus-visible{outline:3px solid currentColor;outline-offset:3px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -494,7 +494,7 @@ body{--cw:min(100vw,calc(var(--h) * .54 * var(--zm,1)))}
 </section>
 
 </main>
-<nav><button id="prev"><span>Back</span></button><span id="at" class="sr" aria-live="polite"></span><button id="play"><span><svg viewBox="0 0 10 10" aria-hidden="true"><path fill="currentColor" d="M1 0l9 5-9 5z"/></svg><b>Play</b></span></button><button id="next"><span>Next</span></button></nav>
+<nav><button id="prev"><span>Back</span></button><span id="at" class="sr" aria-live="polite"></span><span id="pl"><button id="play"><span><svg viewBox="0 0 10 10" aria-hidden="true"><path fill="currentColor" d="M1 0l9 5-9 5z"/></svg><b>Play</b></span></button><button id="fast" aria-label="Speed" hidden><span>2×</span></button></span><button id="next"><span>Next</span></button></nav>
 </div>
 <div id="side" aria-hidden="true"><svg class="l"><use href="#i-clipboard"/></svg><svg class="r"><use href="#i-pencil"/></svg></div>
 <script>{
@@ -548,6 +548,8 @@ const fitWords=()=>{const b=cw.parentNode;if(!b.clientWidth)return;
 // The words and flame screens leave the cloud or flame out of the measure and keep part of the height for it.
 // Measuring is slow, so nothing is measured before the opening plays: each screen is done one ahead of the reader, and the
 // rest one at a time in idle moments once the opening has finished. Done again only when the card changes size.
+// How fast everything moves: 1, or more while Play runs at double speed. tempo() brings the CSS animations into step.
+let rate=1;const tempo=()=>{for(const a of document.getAnimations())if(a.playbackRate!==rate)a.playbackRate=rate};
 let zk='',zt=0;const zd=new Set(),idle=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:500}):f=>setTimeout(f,50);
 const fitOne=i=>{const s=S[i],H=deck.clientHeight;if(!ready||!s||!H||zd.has(i))return;zd.add(i);if(s.id==='open'||s.id==='cover'||s===FN||s===JR)return;
  const room=s.id==='words'?H*.5:s.id==='rush'?H-12:s.id==='berg'?H-6:s.querySelector('.stage,#flame')?H*(s.id==='latte'?.74:s.id==='year'?.6:s.id==='around'?.54:s.id==='chan'||s.id==='why'?.8:.68):H-12;s.classList.add('ms');
@@ -608,7 +610,7 @@ const fit=()=>{if(!ready||cover.clientHeight===coverH)return;coverH=cover.client
 const pace=(sec,t=.4,k=.04)=>{for(const li of sec.querySelectorAll('li')){const w=li.querySelector('.w'),dur=.1+w.textContent.length*k;li.style.cssText=`--del:${t.toFixed(2)}s;--dur:${dur.toFixed(2)}s;--w:${w.offsetWidth+4}px`;t+=dur+.15}sec.style.setProperty('--t0',(t+.2).toFixed(2)+'s')};
 // The opening starts as soon as the fonts are in, or after a quarter second without them.
 let begun=false,opened=false,reopen=null;const begin=()=>{if(begun)return;begun=true;if(S[at]===OPN){OPN.classList.add('go');wgo(OPN)}};setTimeout(begin,250);
-document.fonts.ready.then(()=>{ready=true;zd.clear();fitNear();fit();pace(chan);pace(why,.4,.022);ow=0;const c=S[at];cover.classList.toggle('go',c===cover);chan.classList.toggle('go',c===chan);why.classList.toggle('go',c===why);for(const x of S)if(x.matches('.mv,#words'))x.classList.toggle('go',x===c);
+document.fonts.ready.then(()=>{ready=true;zd.clear();fitNear();fit();pace(chan);pace(why,.4,.022);ow=0;const c=S[at];cover.classList.toggle('go',c===cover);chan.classList.toggle('go',c===chan);why.classList.toggle('go',c===why);for(const x of S)if(x.matches('.mv,#words'))x.classList.toggle('go',x===c);if(rate!==1)tempo();
  // If the opening is already playing, slide it under the caption's final size instead of starting over.
  if(c!==OPN)wgo(c);else if(begun){if(reopen)reopen()}else begin();fitRest()});
 new ResizeObserver(fit).observe(cover);
@@ -702,9 +704,9 @@ const flay=()=>{const w=FN.clientWidth,h=FN.clientHeight;if(!w||!h)return false;
  if(gl)gl.bufferData(gl.ARRAY_BUFFER,FD,gl.STATIC_DRAW);return true};
 const fdraw=()=>{if(!gl){const g=fc.getContext('2d'),r=fc.width/fw;if(!g)return;g.setTransform(r,0,0,r,fc.width/2,fc.height/2);g.clearRect(-fw,-fh,fw*2,fh*2);g.globalAlpha=.55;for(let i=0;i<NT;i++){const j=i*12;g.fillStyle=i%9?'#ffb43c':'#fff';g.fillRect(FD[j+5],FD[j+6]+fY,1.2,1.2)}return}
  gl.viewport(0,0,fc.width,fc.height);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1f(U.T,fT);gl.uniform1f(U.D,fc.width/fw);gl.uniform1f(U.K,FK);gl.uniform1f(U.cell,FC);gl.uniform1f(U.tap,tapT);gl.uniform2f(U.V,fw,fh);gl.uniform2f(U.P,PX,PY);gl.uniform2f(U.Q,QX,QY);gl.uniform1f(U.pw,ppw);gl.uniform1f(U.flameY,fY);gl.uniform1f(U.midY,mY);gl.uniform1f(U.W,fw);gl.uniform1f(U.zu,fzu);gl.uniform1f(U.zm,Math.pow(ZM,fzu));gl.uniform2f(U.F,FX,FY);gl.drawArrays(gl.POINTS,0,NT)};
-const fsay=()=>{let n=0;while(n<5&&fT>=FT[n+1])n++;if(n!==fstep){fstep=n;[...$('cap').children].forEach((e,i)=>e.classList.toggle('on',i===n))}
+const fsay=()=>{let n=0;while(n<5&&fT>=FT[n+1])n++;if(n!==fstep){fstep=n;[...$('cap').children].forEach((e,i)=>e.classList.toggle('on',i===n));if(rate!==1)tempo()}
  const u=Math.min(1,Math.max(0,(fT-FT[5])/(FEND-FT[5])));$('lit').textContent=fmt(Math.round(NT*u*u*(3-2*u)));$('foot').classList.toggle('on',u===1)};
-const floop=now=>{const dt=Math.min(.05,(now-flast)/1000);flast=now;tapT+=dt;fzu=zoomU();fT+=dt*(1-.985*Math.min(1,fzu*1.6));ppw+=(pon*Math.max(0,1-fzu*6)-ppw)*Math.min(1,dt*7);fsay();fdraw();fnames();fraf=requestAnimationFrame(floop)};
+const floop=now=>{const dt=Math.min(.05,(now-flast)/1000)*rate;flast=now;tapT+=dt;fzu=zoomU();fT+=dt*(1-.985*Math.min(1,fzu*1.6));ppw+=(pon*Math.max(0,1-fzu*6)-ppw)*Math.min(1,dt*7);fsay();fdraw();fnames();fraf=requestAnimationFrame(floop)};
 function finStop(){cancelAnimationFrame(fraf);fraf=0}
 function finGo(){finStop();if(!ready||!flay())return;if(!gl)fsetup();fT=0;tapT=9;fza=false;fzu=0;fnames();ppw=pon=0;fstep=-1;
  if(calm.matches||!gl){fT=60;fsay();$('foot').classList.remove('on');fdraw();return}flast=performance.now();fraf=requestAnimationFrame(floop)}
@@ -771,8 +773,8 @@ const wsim=dt=>{let en=0;const cf=1-Math.exp(-dt*6),o=wopt;glow+=(tglow-glow)*cf
   if(mpw>.02){const ex=X[i]-mx,ey=Y[i]-my2,l=ex*ex+ey*ey;if(l<5200){const f=mpw*5200*(1-l/5200)/Math.sqrt(l+20);ax+=ex/Math.sqrt(l+1)*f*.9;ay+=ey/Math.sqrt(l+1)*f*.9}}
   VX[i]+=ax*dt;VY[i]+=ay*dt;X[i]+=VX[i]*dt;Y[i]+=VY[i]*dt;en+=Math.abs(VX[i])+Math.abs(VY[i]);SZ[i]+=(TS[i]*O[2]-SZ[i])*cf;AL[i]+=(TA[i]-AL[i])*cf;const q=i*3;CC[q]+=(TC[q]-CC[q])*cf;CC[q+1]+=(TC[q+1]-CC[q+1])*cf;CC[q+2]+=(TC[q+2]-CC[q+2])*cf}
  return en/NW};
-const wrun=()=>{while(wsteps.length&&wT>=wsteps[0][0])wsteps.shift()[1]();for(const f of wtick)f(wT)};
-let win=false;const wloop=now=>{wraf=0;win=true;const el=Math.min(.05,(now-wlast)/1000);wlast=now;wT+=el;wrun();let e=0;const n=el>.02?2:1;for(let i=0;i<n;i++)e=wsim(el/n);wdraw();
+const wrun=()=>{let n=0;while(wsteps.length&&wT>=wsteps[0][0]){wsteps.shift()[1]();n=1}if(n&&rate!==1)tempo();for(const f of wtick)f(wT)};
+let win=false;const wloop=now=>{wraf=0;win=true;const el=Math.min(.05,(now-wlast)/1000)*rate;wlast=now;wT+=el;wrun();let e=0;const n=el>.02?Math.max(2,Math.ceil(el/.025)):1;for(let i=0;i<n;i++)e=wsim(el/n);wdraw();
  // nothing left to do: stop until the next screen, touch or step
  wquiet=e<.6&&!wamb&&!wsteps.length&&mpw<.02&&Math.abs(twal-wal)<.01&&wT>wend?wquiet+1:0;win=false;if(wquiet<20&&!(twal===0&&wal<.004&&!wsteps.length))wraf=requestAnimationFrame(wloop)};
 let wend=0;
@@ -909,7 +911,7 @@ const jset=n=>{const s=JR,j=JS[n],last=n===JS.length-1,b=box($('jst'),s),e=box($
   else if(t===60)O[0]=Math.sin(wT*2.3)*(q.y+q.h-TY[i])*.09;else if(t===50){O[0]=(((wT*.13)%1)*1.5-.45)*q.w;O[1]=-O[0]*.03}
   else if(t>=40&&t<50){O[1]=Math.sin(wT*1.7+t*1.9)*k*2.6;O[0]=Math.cos(wT*1.1+t)*k*1.2}else if(t===80)O[1]=Math.sin(wT*1.8+TX[i]*.03)*k*1.1;else if(t===70)O[2]=.75+.5*Math.sin(wT*2+HR[i]*40)};
  to([...fl,...(last?[]:full(data,JK)),...full(pic,m)],{keep:1,sw:j.f2?5:11,del:(p,r)=>p[4]===99?0:p[4]===98?r*.7:.05+r*.4,kick:i=>{if(NG[i]===98)VY[i]-=420}})};
-let jt=0;const jgo=n=>{jset(n);if(calm.matches){clearTimeout(jt);jt=setTimeout(()=>{if(S[at]===JR&&jn<JS.length-1)jgo(jn+1)},(JS[n].s||JD)*1000)}if(wfast)return;if(calm.matches){snap();wdraw();return}wsteps=[];let w=wT+(n?0:.5);for(let i=n+1;i<JS.length;i++)wsteps.push([w+=JS[i-1].s||JD,()=>jset(i)]);wake()};
+let jt=0;const jgo=n=>{jset(n);if(calm.matches){clearTimeout(jt);jt=setTimeout(()=>{if(S[at]===JR&&jn<JS.length-1)jgo(jn+1)},(JS[n].s||JD)*1000/rate)}if(wfast)return;if(calm.matches){snap();wdraw();return}wsteps=[];let w=wT+(n?0:.5);for(let i=n+1;i<JS.length;i++)wsteps.push([w+=JS[i-1].s||JD,()=>jset(i)]);wake()};
 JR.addEventListener('click',()=>{if(jn<JS.length-1)jgo(jn+1)});
 SC.journey=()=>({steps:[[0,()=>jgo(jn)]]});
 // The doodles around the card: one tile, drawn from the icons above, made once.
@@ -919,30 +921,34 @@ document.body.style.setProperty('--tile',`url("data:image/svg+xml,${encodeURICom
 for(const h of document.querySelectorAll('.mv h2')){let j=0;h.innerHTML=h.textContent.split(' ').map(w=>`<span class="wd" style="--j:${j++}">${w}</span>`).join(' ')}for(const x of document.querySelectorAll('.mv'))[...x.children].forEach((e,i)=>e.style.setProperty('--i',i));
 // Play: the screens turn by themselves. PLAY is how many seconds each one gets: its animation, then time to read it.
 // One timer sleeps until the next thing is due; there is none while it is off. Touching anything pauses it, and it ends on the last screen.
-const PB=$('play'),bars=[...$('dots').children],LAST=S.length-1,num=(s,v)=>parseFloat(s.style.getPropertyValue(v))||0;
+const PB=$('play'),FAST=$('fast'),bars=[...$('dots').children],LAST=S.length-1,num=(s,v)=>parseFloat(s.style.getPropertyValue(v))||0;
 const PLAY={open:8,cover:s=>num(s,'--t0')+num(s,'--n')*.06+5.5,year:11,type:19,around:13,sabb:16,guess:()=>done.size>1?9:21,chan:s=>num(s,'--t0')+6.5,twice:13,latte:11,greatest:14,words:13,rush:17,berg:14,ai:15,why:s=>num(s,'--t0')+4.5,finale:21,journey:21};
+// Play runs at double speed unless the button beside it says otherwise. The two story screens go easier, so their captions can be read.
+const EASY={finale:1.5,journey:1.25};let quick=true;
 // With nobody at the keys, the typing game types the name itself and the guessing game gives its answers.
 const untype=()=>{inp.value='';t0=0;typeTo('')};
-const CUES={type:[[3.8,untype],...[...'Ariella Cohen'].map((_,i,a)=>[4+i*.17,()=>{inp.value=a.slice(0,i+1).join('');inp.oninput({timeStamp:performance.now()})}])],
+const CUES={type:[[3.8,untype],...[...'Ariella Cohen'].map((_,i,a)=>[4+i*.17,()=>{inp.value=a.slice(0,i+1).join('');inp.oninput({timeStamp:4e3+i*170})}])],
  guess:[[5,tell1],[10,()=>{if(!$('q1').hidden)$('more').click()}],[14,tell2]]},cued={type:()=>!!out.querySelector('b'),guess:()=>done.size>1};
 let playing=false,ranOut=false,playT=0,todo=[],since=0,came=0,held=0,lock=null;
 const now=()=>performance.now(),lasts=s=>{const d=PLAY[s.id];return d.call?d(s):d};
-const step=()=>{clearTimeout(playT);if(!playing||!todo.length||document.hidden)return;playT=setTimeout(()=>{todo.shift()[1]();step()},Math.max(0,todo[0][0]*1000-(now()-since)))};
+// Changing speed keeps the place: the start times move so that the time shown so far stays the same.
+const setRate=()=>{const r=playing&&quick&&at<LAST?EASY[S[at].id]||2:1,n=now();if(r===rate)return;came=n-(n-came)*rate/r;since=n-(n-since)*rate/r;rate=r;tempo()};
+const step=()=>{clearTimeout(playT);if(!playing||!todo.length||document.hidden)return;playT=setTimeout(()=>{todo.shift()[1]();if(rate!==1)tempo();step()},Math.max(0,todo[0][0]*1000/rate-(now()-since)))};
 // Turn the page; if it has not turned a moment later (fonts still loading, say), try again.
-const turn=()=>{if(ready)go(at+1);todo=[[(now()-since)/1000+2.5,turn]]};
-const playFrom=t=>{const s=S[at],d=lasts(s),b=bars[at];since=now()-t*1000;held=t*1000;for(const x of bars)x.classList.remove('run');void b.offsetWidth;
- b.style.cssText=`--pd:${d.toFixed(2)}s;--pf:${(-t).toFixed(2)}s`;b.classList.add('run');todo=[...(CUES[s.id]||[]).filter(c=>c[0]>=t),[d,turn]];step()};
+const turn=()=>{if(ready)go(at+1);todo=[[(now()-since)/1000*rate+2.5,turn]]};
+const playFrom=t=>{const s=S[at],d=lasts(s),b=bars[at];held=t*1000/rate;since=now()-held;for(const x of bars)x.classList.remove('run');void b.offsetWidth;
+ b.style.cssText=`--pd:${d.toFixed(2)}s;--pf:${(-t).toFixed(2)}s`;b.classList.add('run');todo=[...(CUES[s.id]||[]).filter(c=>c[0]>=t),[d,turn]];tempo();step()};
 // Keep the display from going to sleep while it plays, where the browser allows it.
 const awake=()=>{if(!playing||document.hidden||!navigator.wakeLock)return;navigator.wakeLock.request('screen').then(l=>{if(!playing||lock&&!lock.released)l.release();else lock=l}).catch(()=>{})};
-const face=()=>{PB.querySelector('b').textContent=playing?'Pause':'Play';PB.querySelector('path').setAttribute('d',playing?'M1 0h3v10H1zM6 0h3v10H6z':'M1 0l9 5-9 5z');$('dots').classList.toggle('held',playing&&document.hidden)};
+const face=()=>{PB.querySelector('b').textContent=playing?'Pause':'Play';PB.querySelector('path').setAttribute('d',playing?'M1 0h3v10H1zM6 0h3v10H6z':'M1 0l9 5-9 5z');$('dots').classList.toggle('held',playing&&document.hidden);FAST.hidden=!playing;FAST.firstChild.textContent=quick?'2×':'1×';FAST.setAttribute('aria-label','Speed: '+(quick?'double':'normal'))};
 // Starting partway through a screen counts the time already spent on it, unless its game is still to be played.
-function startPlay(over){if(playing||(at===LAST&&!over))return;playing=true;face();awake();if(at===LAST)return;const s=S[at],c=cued[s.id];playFrom(c&&!c()?0:Math.max(0,Math.min((now()-came)/1000,lasts(s)-1.5)))}
-function stopPlay(){if(!playing)return;playing=false;clearTimeout(playT);todo=[];for(const x of bars)x.classList.remove('run');if(S[at].id==='type'&&t0)untype();face();if(lock)lock.release();lock=null}
-function arrive(){came=now();PB.disabled=at===LAST;if(at<LAST){ranOut=false;if(playing)playFrom(0)}else if(playing){ranOut=true;stopPlay()}}
-PB.onclick=()=>playing?stopPlay():startPlay();inp.addEventListener('focus',stopPlay);
-addEventListener('pointerdown',e=>{if(!PB.contains(e.target))stopPlay()},true);
+function startPlay(over){if(playing||(at===LAST&&!over))return;playing=true;face();awake();if(at===LAST)return;const s=S[at],c=cued[s.id];setRate();playFrom(c&&!c()?0:Math.max(0,Math.min((now()-came)/1000*rate,lasts(s)-1.5)))}
+function stopPlay(){if(!playing)return;playing=false;clearTimeout(playT);todo=[];setRate();for(const x of bars)x.classList.remove('run');if(S[at].id==='type'&&t0)untype();face();if(lock)lock.release();lock=null}
+function arrive(){came=now();PB.disabled=at===LAST;if(at<LAST){ranOut=false;if(playing){setRate();playFrom(0)}}else if(playing){ranOut=true;stopPlay()}}
+PB.onclick=()=>playing?stopPlay():startPlay();FAST.onclick=()=>{quick=!quick;setRate();face();step()};inp.addEventListener('focus',stopPlay);
+addEventListener('pointerdown',e=>{if(!$('pl').contains(e.target))stopPlay()},true);
 deck.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY))stopPlay()},{passive:true});
-addEventListener('keydown',e=>{if(e.target===inp||e.target===PB)return;if(e.key===' '&&!e.target.closest?.('button,a')){e.preventDefault();playing?stopPlay():startPlay()}else if(/^(Arrow|Page|Home|End|Enter| )/.test(e.key))stopPlay()});
+addEventListener('keydown',e=>{if(e.target===inp||e.target===PB||e.target===FAST)return;if(e.key===' '&&!e.target.closest?.('button,a')){e.preventDefault();playing?stopPlay():startPlay()}else if(/^(Arrow|Page|Home|End|Enter| )/.test(e.key))stopPlay()});
 document.addEventListener('visibilitychange',()=>{if(!playing)return;if(document.hidden){clearTimeout(playT);held=now()-since}else{since=now()-held;step();awake()}face()});
 mark();
 // ?play=1 starts it right away, for showing on a big screen.

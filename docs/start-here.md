@@ -156,7 +156,7 @@ but this repo is public, so anyone who finds the address can open it. It holds o
 and the people it thanks.
 
 - The opening screen reuses the national numbers from `data.json` (56,395 teens, 14 regions). Change both if those numbers change.
-- Play turns the screens by itself in about four minutes and stops on the last one. `PLAY` in the page's script holds the seconds each screen gets; give a new screen an entry there. Touching anything pauses it. The typing and guessing games play themselves if nobody does.
+- Play turns the screens by itself and stops on the last one. It runs at double speed (about two and a half minutes); the `2×` button beside it switches to normal speed (over four). The two story screens near the end run a little slower than double so their captions can be read (`EASY`). `PLAY` in the page's script holds the seconds each screen gets at normal speed; give a new screen an entry there. Touching anything pauses it. The typing and guessing games play themselves if nobody does.
 - The button on the last screen opens the Data and Systems strategic vision, which needs an organization sign-in. Keep it that way: this page is public. The small link under it opens the builder.
 - Its numbers come from the queries in the maintainer's `prototype/data-entry-queries` folder (not in this repo) and from Asana.
 - One set of 5,640 lights (`#world`, one per ten teens) is drawn above every screen and flies from one picture to the next. Each screen's picture is an entry in `SC` in the page's script: a list of times and shapes. `fill()` turns any canvas drawing into lights.
