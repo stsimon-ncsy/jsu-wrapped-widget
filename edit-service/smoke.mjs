@@ -129,6 +129,12 @@ const inv = await send(K, { n: {}, t: { "end.go": "Join us" }, h: ["involved"] }
 assert(html.includes("Join us") && html.includes("Get involved button") && !html.includes("undefined"), "the approver sees the button change");
 await form(inv.link, { do: "reject", version: 0 });
 
+// a chapter's own donate link has to be on our sites, and the approver sees the whole address
+for (const bad of ["https://evil.com/", "https://ncsy.org.evil.com/", "https://ncsy.org@evil.com/", "http://ncsy.org/donate", "javascript:alert(1)", "https://evilncsy.org/", "https://ncsy.org:8443/", "donate here"]) assert.equal((await post({ story: K, ...by, edits: { t: { "end.give": bad } } }))[0], 400, bad);
+const give = await send(K, { n: {}, t: { "end.give": "midwest.ncsy.org/donate/?a=1&b=<b>", "end.line": "Join us for Shabbaton in March" } }); html = await (await fetch(give.link)).text();
+assert(html.includes("https://midwest.ncsy.org/donate/?a=1") && html.includes("Join us for Shabbaton in March") && !html.includes("b=<b>"), "the approver sees the donate link and the line");
+await form(give.link, { do: "reject", version: 0 });
+
 // several chapters added up
 useChapters(DATA);
 const three = ["stamford", "greater-hartford", "greater-new-haven"], parts = three.map((s) => DATA.find((r) => r.kind === "chapter" && r.slug === s)), sum = (k) => parts.reduce((a, c) => a + c[k], 0);

@@ -147,7 +147,7 @@ body:has(#jsu-wrapped-wordpress-shell) {
 #jsu-wrapped-wordpress-shell .jsuw-form-dialog:not(#jsuw) .jsuw-form-card{padding:16px 18px 0;background:none;border:0;border-radius:0;box-shadow:none}
 #jsu-wrapped-wordpress-shell .jsuw-form-dialog:not(#jsuw) .jsuw-form-card::before{content:none}
 #jsu-wrapped-wordpress-shell .jsuw-form-dialog:not(#jsuw) .jsuw-form-card h2{margin:0 0 12px;font-family:inherit;font-size:25px;font-stretch:112%;font-weight:850;line-height:1.1}
-#jsu-wrapped-wordpress-shell .jsuw-form-dialog:not(#jsuw) .jsuw-form-card>p:not(.jsuw-form-links){display:none}
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog:not(#jsuw) .jsuw-form-card>p:not(.jsuw-form-links):not(.jsuw-form-line){display:none}
 #jsu-wrapped-wordpress-shell .jsuw-form-dialog:not(#jsuw) .jsuw-form-close{position:absolute;top:12px;right:12px;padding:8px 6px;border:0;background:none;color:#fff;cursor:pointer;font-size:15px;font-weight:700}
 #jsu-wrapped-wordpress-shell .jsuw-form-dialog:not(#jsuw) .gform_fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
 #jsu-wrapped-wordpress-shell .jsuw-form-dialog:not(#jsuw) .gfield{position:relative;grid-column:1/-1;min-width:0;margin:0;padding:0}
@@ -163,6 +163,9 @@ body:has(#jsu-wrapped-wordpress-shell) {
 #jsu-wrapped-wordpress-shell .jsuw-form-dialog:not(#jsuw) .gform_wrapper .gfield textarea{display:block;max-height:120px;resize:none;field-sizing:content;height:auto}
 #jsu-wrapped-wordpress-shell .jsuw-form-dialog:not(#jsuw) .gform_wrapper .gfield input:not([type="checkbox"]):focus,#jsu-wrapped-wordpress-shell .jsuw-form-dialog:not(#jsuw) .gform_wrapper .gfield textarea:focus{border-color:#ffc24a;outline:2px solid #ffc24a}
 #jsu-wrapped-wordpress-shell .jsuw-form-dialog:not(#jsuw) .gform_wrapper .gfield--type-checkbox>legend{margin:0 0 8px;padding:0;color:#fff;font-size:16px;font-weight:700}
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog:not(#jsuw) .jsuw-form-line{margin:-6px 0 11px;color:#ffd27a;font-size:15.5px;font-weight:600;line-height:1.3}
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog:not(#jsuw) .jsuw-form-line:empty{display:none}
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog:not(#jsuw) .gform_wrapper .gform_footer .gform_button:disabled{background:rgba(255,255,255,.18);color:#fff;cursor:default}
 /* Each choice is a light that switches on. The real checkbox lies over it for taps, keyboards and screen readers. */
 #jsu-wrapped-wordpress-shell .jsuw-form-dialog:not(#jsuw) .gfield_checkbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
 #jsu-wrapped-wordpress-shell .jsuw-form-dialog:not(#jsuw) .gform_wrapper .gchoice{position:relative;margin:0}

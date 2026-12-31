@@ -56,7 +56,7 @@ function facts(ours, e) {
   const r = applyEdits(ours, e), out = new Map(), m = e.m || {};
   if (ours.kind === "custom") { out.set("Name", m.name || ""); out.set("Logo", m.name ? r.brand.toUpperCase() : ""); out.set("Combines", (m.from || []).map((s) => (OURS.get(`chapter:${s}`) || {}).name).join(", ")); out.set("Shows each chapter", (m.from || []).length ? (m.hide ? "No" : "Yes") : ""); }
   for (const k of Object.keys(NUMBERS)) out.set(NUMBERS[k], k === "repeat" ? Math.round(r.repeat * 100) + "%" : Number(r[k] || 0).toLocaleString("en-US"));
-  for (const k of Object.keys(TEXTS)) out.set(TEXTS[k][0], e.t[k] || "(our wording)");
+  for (const k of Object.keys(TEXTS)) out.set(TEXTS[k][0], e.t[k] || (k === "end.line" ? "" : k === "end.give" ? "(our link)" : "(our wording)"));
   out.set("Hidden screens", (e.h || []).map((k) => SCREENS[k] || PARTS[k]).join(", "));
   (e.c || []).forEach((c) => { const n = `Own screen ${c.id.slice(1)}`; for (const f of Object.keys(OWN_TEXT)) if (c[f]) out.set(`${n}: ${OWN_TEXT[f][0].toLowerCase()}`, c[f]); out.set(`${n}: shown after`, SCREENS[c.after]); });
   for (const [k, p] of Object.entries(e.p || {})) { const n = SCREENS[k] ? `${SCREENS[k]} photo` : `Own screen ${k.slice(1)}: photo`; out.set(n, { photo: p.id }); out.set(`${n} position`, p.at === 50 ? "" : `${p.at}%`); }

@@ -20,7 +20,7 @@ export const TEXTS = {
   "back.h": ["Came back headline", 50], "back.p": ["Came back line", 120],
   "room.h": ["Biggest event headline", 50], "room.name": ["Biggest event name", 70],
   "wide.h": ["Bigger sky headline", 70], "wide.p": ["Bigger sky line", 140],
-  "end.h": ["Last headline", 50], "end.go": ["Get involved button", 24]
+  "end.h": ["Last headline", 50], "end.go": ["Get involved button", 24], "end.line": ["Line under the Get involved heading", 45], "end.give": ["Donate link", 200]
 };
 export const SCREENS = { cover: "Opening", guess: "Guess", types: "Event types", active: "Active each month", months: "First connections", map: "Map", chapters: "Regions or chapters", food: "Food", schools: "Schools", grades: "Grades", new: "New faces", back: "Came back", room: "Biggest event", wide: "Bigger sky" };
 // Parts of a screen that can be hidden on their own. They share the list of hidden screens.
@@ -33,6 +33,12 @@ export const isCustom = (key) => /^custom:[a-z0-9-]{3,48}$/.test(key);
 export const blankStory = (slug) => ({ kind: "custom", slug, name: "", region: "", brand: "ncsy", teens: 0, events: 0, visits: 0, schools: 0, fresh: 0, clubs: 0, clubSchools: 0, latte: 0, shab: 0, learning: 0, summer: 0, prescon: 0, shabbat: 0, bigN: 0, bigName: "", repeat: 0, wider: 0, chapterCount: 0, months: null, active: null, from: null, hide: false });
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const plain = (o) => o && typeof o === "object" && !Array.isArray(o) ? o : {};
+// A chapter's own donation page. Only our own sites, so a story can never send people to pay somewhere else.
+export function donateLink(v) {
+  const s = String(v == null ? "" : v).trim();
+  let u; try { u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(s) ? s : "https://" + s); } catch { return ""; }
+  return u.protocol === "https:" && !u.username && !u.password && !u.port && /^([a-z0-9-]+\.)*(ncsy|jsu)\.org$/.test(u.hostname) ? u.href : "";
+}
 const tidy = (v) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]+/g, " ").replace(/\s+/g, " ").trim();
 
 // A custom Wrapped can add up several chapters. Someone who went to two of them is counted in both.
@@ -102,6 +108,11 @@ export function checkEdits(plainOurs, raw) {
   }
   for (const [k, v] of Object.entries(plain(e.t))) {
     if (!own(TEXTS, k)) { bad("There is some wording we do not recognize.", "cover", ""); continue; }
+    if (k === "end.give") {
+      const s = tidy(v), u = donateLink(s);
+      if (s && (!u || u.length > TEXTS[k][1])) bad("The Donate link has to be a page on ncsy.org or jsu.org.", "end", "t:end.give"); else if (s) t[k] = u;
+      continue;
+    }
     const w = words(v, TEXTS[k][0], TEXTS[k][1], custom && k === "room.name" ? "cover" : k.split(".")[0], `t:${k}`);
     if (w) t[k] = w;
   }

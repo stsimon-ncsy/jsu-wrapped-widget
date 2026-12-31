@@ -6307,6 +6307,8 @@
 
     return {
       title: words(asked.title) || "Get involved",
+      line: words(asked.line),
+      preview: asked.preview === true,
       story: words(asked.story),
       region: words(asked.region),
       link: words(asked.link),
@@ -6344,17 +6346,34 @@
 
     var card = panel.querySelector(".jsuw-form-card") || panel;
     var links = doc.createElement("p");
+    var line = doc.createElement("p");
+    var sendText = "";
     var close = doc.createElement("button");
     links.className = "jsuw-form-links";
+    line.className = "jsuw-form-line";
     close.type = "button";
     close.className = "jsuw-form-close";
     close.textContent = "Close";
+    if (card.querySelector("h2")) {
+      card.querySelector("h2").insertAdjacentElement("afterend", line);
+    }
     card.appendChild(links);
     card.appendChild(close);
 
     function track(name, card) {
       if (sent.event && getAnalyticsPreference(target, {})) {
         pushAnalyticsPayload(getStoryFrameEvent({ jsuWrapped: Object.assign({}, sent, { event: "jsu_wrapped_" + name, card_type: card }) }));
+      }
+    }
+
+    // In the builder staff see the real form, but can't send it, so no pretend entries arrive.
+    function guard() {
+      var send = panel.querySelector(".gform_button");
+
+      if (send) {
+        sendText = sendText || send.textContent;
+        send.disabled = asked.preview;
+        send.textContent = asked.preview ? "Send is off in the preview" : sendText;
       }
     }
 
@@ -6393,6 +6412,7 @@
       root.jQuery(doc).on("gform_post_render", function () {
         if (asked) {
           fill();
+          guard();
         }
       });
     }
@@ -6418,6 +6438,7 @@
       if (heading) {
         heading.textContent = asked.title;
       }
+      line.textContent = asked.line;
       links.innerHTML = "";
       asked.links.forEach(function (link) {
         var a = doc.createElement("a");
@@ -6429,6 +6450,7 @@
         links.appendChild(a);
       });
       fill();
+      guard();
       panel.hidden = false;
       panel.setAttribute("aria-hidden", "false");
       if (!dialog.open) {

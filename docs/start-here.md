@@ -111,7 +111,9 @@ no form (the story opened directly from GitHub, or the form removed from the pag
 chapters go to their region's own site (`SITES` in `template.html`), and the national story goes to the NCSY and JSU contact pages. Atlanta,
 NY JSU and NJ JSU use their jsu.org sites. Connecticut and upstate New York chapters sit under NJ JSU in our data but use the Tri-State
 site. JSU stories, and any that contact a jsu.org site, donate at jsu.org/donate. The rest use ncsy.org/donate. If a region's site moves,
-change it in `SITES`. Staff can reword the button or untick it on the last screen of the builder. It is never on the shared pictures.
+change it in `SITES`. Staff can reword the button, untick it, add a
+short line under the form's heading and use their own Donate link (only pages on ncsy.org or jsu.org sites, checked by `donateLink()` in
+`edits.js`) on the last screen of the builder. There, the button opens the real form with sending switched off. It is never on the shared pictures.
 
 ## Hiding a screen
 

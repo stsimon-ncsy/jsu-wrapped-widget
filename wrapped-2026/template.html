@@ -138,7 +138,7 @@ body.public .stage{height:100dvh;min-height:0}
 .allgo{padding:12px 20px calc(16px + env(safe-area-inset-bottom))}.allgo button{width:100%;background:var(--gold);color:var(--ink)}.allgo button:disabled{background:#ffffff2e;color:#fff;cursor:default}
 .join{margin:auto auto 0;border:0;padding:24px 22px calc(18px + env(safe-area-inset-bottom));background:#fff;color:var(--ink);width:min(100%,430px);max-width:none;max-height:100dvh;overflow:auto;border-radius:22px 22px 0 0}.join::backdrop{background:#120c38b3}
 .join h2{font-size:25px;line-height:1.1;font-weight:850;font-stretch:112%;margin-bottom:14px}.join a{display:block;color:var(--ink);text-decoration:none;padding:13px 16px;border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--line);margin-bottom:9px}.join a:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
-.join a b{display:block;font-size:17px;font-weight:800}.join a span{font-size:15px;line-height:1.3;color:var(--quiet)}.join a.give{background:var(--gold);box-shadow:none}.join a.give span{color:var(--ink)}
+.join p{margin:-8px 0 14px;font-size:16px;line-height:1.35}.join p:empty{display:none}.join a b{display:block;font-size:17px;font-weight:800}.join a span{font-size:15px;line-height:1.3;color:var(--quiet)}.join a.give{background:var(--gold);box-shadow:none}.join a.give span{color:var(--ink)}
 .join button{display:block;margin:6px auto 0;border:0;background:none;color:var(--ink);font-weight:700;padding:11px 22px;cursor:pointer}.join a:focus-visible,.join button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 @media(min-width:501px){.join{margin:auto;border-radius:22px}}
 .fade{animation:f .5s both}.still .fade{animation:none}@keyframes f{from{opacity:0}}
@@ -223,7 +223,7 @@ body.public,html:has(body.public){background:var(--night)}
     <div class="nav"><button class="back" id="back">Back</button><button class="back keep" id="keep" aria-label="Save this screen as an image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg><span role="status">Save</span></button><button id="next">Next</button></div>
   </div>
   <dialog class="all" id="all" aria-labelledby="allh"><div class="allbar"><h2 id="allh">Share all screens</h2><button id="allx">Close</button><p id="allsay" role="status"></p></div><div class="shots" id="shots"></div><div class="allgo"><button id="allgo"></button></div></dialog>
-  <dialog class="join" id="join" aria-labelledby="joinh"><h2 id="joinh">Get involved</h2><div id="joins"></div><button id="joinx">Close</button></dialog>
+  <dialog class="join" id="join" aria-labelledby="joinh"><h2 id="joinh">Get involved</h2><p id="joinp"></p><div id="joins"></div><button id="joinx">Close</button></dialog>
   <div class="linkbox">
     <label for="slink" id="slabel"></label>
     <div><input type="text" id="slink" readonly><button id="scopy">Copy link</button></div>
@@ -589,19 +589,19 @@ function ways(r){
   const jsu=r.brand==='jsu',areas=[...new Set((r.from?r.from.map(s=>OURS.get('chapter:'+s)).filter(Boolean):[r]).map(areaOf))],area=areas.length===1&&SITES[areas[0]]?areas[0]:'',atJsu=/jsu\.org/.test(SITES[area]),
     main={ncsy:['contact','Contact NCSY','Find your region or send us a message','https://ncsy.org/contact-us/'],jsu:['contact','Contact JSU','Find a club, start one or ask a question','https://jsu.org/contact-us/']};
   return [...(r.kind==='national'?[main.ncsy,main.jsu]:area?[['contact','Contact '+(/JSU/.test(area)?area:(atJsu?'JSU ':'NCSY ')+area),'Get in touch with your local staff',SITES[area]]]:[main[jsu?'jsu':'ncsy']]),
-    ['donate','Donate','Help more teens find their place',jsu||atJsu?'https://jsu.org/donate/':'https://ncsy.org/donate/']];
+    ['donate','Donate','Help more teens find their place',(r.t&&donateLink(r.t['end.give']))||(jsu||atJsu?'https://jsu.org/donate/':'https://ncsy.org/donate/')]];
 }
 function involved(){
-  track('involved_open','end');$('#joinh').textContent=$('#gi').textContent;
-  $('#joins').innerHTML=ways(rec).map(([k,h,p,u])=>`<a data-way="${k}" class="${k==='donate'?'give':''}" href="${u}" target="_blank" rel="noopener"><b>${esc(h)}</b><span>${esc(p)}</span></a>`).join('');
+  track('involved_open','end');$('#joinh').textContent=$('#gi').textContent;$('#joinp').textContent=(rec.t&&rec.t['end.line'])||'';
+  $('#joins').innerHTML=ways(rec).map(([k,h,p,u])=>`<a data-way="${k}" class="${k==='donate'?'give':''}" href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(h)}</b><span>${esc(p)}</span></a>`).join('');
   askForm(r=>{if(r)$('#join').close();else if(!panel()&&scenes[at].k==='end')$('#join').showModal()});
 }
 // The ncsy.org page holds the real form, so ask it to open that over the story. No answer (opened directly, or no form there) means the links above. A slow phone may answer late, and then the form replaces them.
 function askForm(done){
-  if(window===parent||!pub)return done(false);
+  if(window===parent)return done(false);
   const hear=e=>{if(e.source===parent&&e.data&&e.data.jsuWrappedForm==='open')end(true)},end=v=>{clearTimeout(t);if(v)removeEventListener('message',hear);done(v)},t=setTimeout(end,900,false);
   addEventListener('message',hear);
-  parent.postMessage({jsuWrappedForm:{title:$('#gi').textContent,story:rec.kind==='national'?'':rec.name+(rec.kind==='region'?' region':''),region:rec.kind==='region'?rec.name:rec.region||'',link:link(),links:ways(rec).map(([way,text,,url])=>({way,text:way==='contact'&&rec.kind!=='national'?'Contact us':text,url}))}},'*');
+  parent.postMessage({jsuWrappedForm:{preview:!pub,title:$('#gi').textContent,line:(rec.t&&rec.t['end.line'])||'',story:rec.kind==='national'?'':rec.name+(rec.kind==='region'?' region':''),region:rec.kind==='region'?rec.name:rec.region||'',link:link(),links:ways(rec).map(([way,text,,url])=>({way,text:way==='contact'&&rec.kind!=='national'?'Contact us':text,url}))}},'*');
 }
 $('#joins').onclick=e=>{const a=e.target.closest('a');if(a)track('involved_click',a.dataset.way)};
 $('#joinx').onclick=()=>$('#join').close();
@@ -819,7 +819,7 @@ addEventListener('resize',()=>{if(!$('#story').hidden)go(at)});
 /* ---------- editing the story (builder only) ---------- */
 let lastScreen='',esent=null,redraw=0,tried=false,kept=true,sending=false;
 const store={get(k){try{return JSON.parse(localStorage.getItem('wrapped26:'+k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem('wrapped26:'+k):localStorage.setItem('wrapped26:'+k,JSON.stringify(v));return true}catch{return false}}};
-const FIELDS={cover:['teens','cover.h','cover.p'],guess:['visits','guess.h'],types:['types.h','clubs','types.clubs','latte','types.latte','shabbat','types.shabbat'],active:['active.h','active.p'],months:['months.h','months.p'],map:['map.h','map.p'],chapters:['chapters.h'],food:['food.h','food.p'],schools:['schools.h','schools.p','schools.public','schools.day','schools.community'],grades:['grades.h','grades.p'],new:['fresh','new.h'],back:['repeat','back.h','back.p'],room:['bigN','room.h','room.name'],wide:['wide.h','wide.p'],end:['end.h','end.go']};
+const FIELDS={cover:['teens','cover.h','cover.p'],guess:['visits','guess.h'],types:['types.h','clubs','types.clubs','latte','types.latte','shabbat','types.shabbat'],active:['active.h','active.p'],months:['months.h','months.p'],map:['map.h','map.p'],chapters:['chapters.h'],food:['food.h','food.p'],schools:['schools.h','schools.p','schools.public','schools.day','schools.community'],grades:['grades.h','grades.p'],new:['fresh','new.h'],back:['repeat','back.h','back.p'],room:['bigN','room.h','room.name'],wide:['wide.h','wide.p'],end:['end.h','end.go','end.line','end.give']};
 const same=(a,b)=>{const s=o=>Object.entries(o||{}).sort((x,y)=>x[0]<y[0]?-1:1),f=e=>JSON.stringify([s(e.n),s(e.t),s(e.p).map(([k,v])=>[k,v.id||v.data,v.at]),(e.c||[]).map(s),s(e.m),e.h||[]]);return f(a)===f(b)};
 const canEdit=()=>!pub&&!!EDITS_URL,key=()=>keyOf(rec),current=()=>drafts[key()]||live[key()]||NONE,isOwn=k=>OWN_SCREENS.includes(k);
 const checked=()=>checkEdits(OURS.get(key()),current());
@@ -834,7 +834,9 @@ const must='<i class="must">Required</i>',maybe='<i class="maybe">Optional</i>';
 function field(id,tag=''){
   const d=current(),ours=baseOf(OURS.get(key()),d);
   if(NUMBERS[id]){const base=id==='repeat'?Math.round(ours.repeat*100):ours[id],v=d.n[id];return `<label><span>${esc(NUMBERS[id])}${tag}</span><input class="n ${v!=null?'mine':''}" inputmode="numeric" data-n="${id}" maxlength="9" value="${v!=null?esc(v):''}" placeholder="${base?fmt(base):'None yet'}"></label>`}
-  const v=d.t[id]||'',base=id==='room.name'?ours.bigName||'What was it called?':said[id]||'What it counts';
+  const v=d.t[id]||'';
+  if(id==='end.give')return `<label><span>${esc(TEXTS[id][0])}${tag}</span><input type="text" inputmode="url" autocomplete="off" class="${v?'mine':''}" data-t="${id}" maxlength="${TEXTS[id][1]}" value="${esc(v)}" placeholder="${esc(ways({...rec,t:{}}).pop()[3])}"></label><p class="hint">Your own donation page, on an ncsy.org or jsu.org site.</p>`;
+  const base=id==='end.line'?'e.g. Join us for Shabbaton in March':id==='room.name'?ours.bigName||'What was it called?':said[id]||'What it counts';
   return `<label><span>${esc(TEXTS[id][0])}${tag}</span><textarea class="${v?'mine':''}" data-t="${id}" rows="${TEXTS[id][1]>80?3:2}" maxlength="${TEXTS[id][1]}" placeholder="${esc(base)}">${esc(v)}</textarea></label>`}
 function photoField(k){const p=(current().p||{})[k];
   return `<div class="shot"><b>Photo ${maybe}</b><div><label class="photo ${p?'on':''}">${p?'Change photo':'Add photo'}<input type="file" accept="image/*" data-photo="${k}" aria-label="Photo for this screen"></label>${p?`<button type="button" class="unphoto" data-drop="${k}">Remove photo</button>`:''}</div>${p?`<label>Move photo<input type="range" min="0" max="100" step="5" value="${p.at}" data-at="${k}"></label>`:''}<p class="bad" id="pbad" role="alert" hidden></p></div>`}
