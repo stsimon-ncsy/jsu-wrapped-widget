@@ -124,6 +124,11 @@ assert(html.includes("Hidden screens") && html.includes("Active each month, Firs
 await form(hid.link, { do: "approve", version: await version(hid.link) }); assert.deepEqual((await live())[K].h, ["active", "months"]);
 await form(`${B}/admin/restore`, { story: K }, { cookie });
 
+// the Get involved button on the last screen can be reworded and hidden
+const inv = await send(K, { n: {}, t: { "end.go": "Join us" }, h: ["involved"] }); html = await (await fetch(inv.link)).text();
+assert(html.includes("Join us") && html.includes("Get involved button") && !html.includes("undefined"), "the approver sees the button change");
+await form(inv.link, { do: "reject", version: 0 });
+
 // several chapters added up
 useChapters(DATA);
 const three = ["stamford", "greater-hartford", "greater-new-haven"], parts = three.map((s) => DATA.find((r) => r.kind === "chapter" && r.slug === s)), sum = (k) => parts.reduce((a, c) => a + c[k], 0);

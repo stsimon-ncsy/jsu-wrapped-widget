@@ -20,9 +20,11 @@ export const TEXTS = {
   "back.h": ["Came back headline", 50], "back.p": ["Came back line", 120],
   "room.h": ["Biggest event headline", 50], "room.name": ["Biggest event name", 70],
   "wide.h": ["Bigger sky headline", 70], "wide.p": ["Bigger sky line", 140],
-  "end.h": ["Last headline", 50]
+  "end.h": ["Last headline", 50], "end.go": ["Get involved button", 24]
 };
 export const SCREENS = { cover: "Opening", guess: "Guess", types: "Event types", active: "Active each month", months: "First connections", map: "Map", chapters: "Regions or chapters", food: "Food", schools: "Schools", grades: "Grades", new: "New faces", back: "Came back", room: "Biggest event", wide: "Bigger sky" };
+// Parts of a screen that can be hidden on their own. They share the list of hidden screens.
+export const PARTS = { involved: "Get involved button" };
 // Screens where a picture sits well behind the words. The others are drawn with the lights.
 export const PHOTO_SCREENS = ["cover", "types", "back", "room"];
 export const OWN_SCREENS = ["c1", "c2", "c3"];
@@ -120,7 +122,7 @@ export function checkEdits(plainOurs, raw) {
     else bad("A photo did not load. Add it again.", k, "photo");
   }
   const h = [...new Set(Array.isArray(e.h) ? e.h.map(String) : [])].sort();
-  if (h.some((k) => k === "cover" || !own(SCREENS, k))) bad("There is a hidden screen we do not recognize.", "cover", "");
+  if (h.some((k) => k === "cover" || !own(SCREENS, k) && !own(PARTS, k))) bad("There is a hidden screen we do not recognize.", "cover", "");
   if (custom) {
     const w = words(plain(e.m).name, "The name", 40, "cover", "m:name");
     if (w) m.name = w; else bad("Give this Wrapped a name.", "cover", "m:name", true);

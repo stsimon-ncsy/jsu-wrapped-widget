@@ -98,6 +98,15 @@ people untick any they don't want. Hidden screens are left out. The second tap o
 that straight after a tap. Chrome refuses more than 10 files at a time, so longer stories go in two parts on Android. Computers download
 one zip file. Where sharing is blocked, people can press and hold a picture to save it. The code is `shareAll()` in `template.html`.
 
+## Get involved
+
+The last screen has a "Get involved" button. It opens a panel with a contact link and a Donate link, each in a new tab. Regions and
+chapters go to their region's own site (`SITES` in `template.html`), and the national story goes to the NCSY and JSU contact pages. Atlanta,
+NY JSU and NJ JSU use their jsu.org sites. Connecticut and upstate New York chapters sit under NJ JSU in our data but use the Tri-State
+site. JSU stories, and any that contact a jsu.org site, donate at jsu.org/donate. The rest use ncsy.org/donate. If a region's site moves,
+change it in `SITES`. Staff can reword the button or untick it on the last screen of the builder. It is never on the shared pictures.
+The older version's Gravity Form (#255) is still in the WordPress page, hidden, and this panel does not use it.
+
 ## Hiding a screen
 
 Every screen in the builder except the opening and the last one has a "Show this screen in the story" box. Untick it and the screen

@@ -1,6 +1,6 @@
 // Saves staff edits to Wrapped stories, emails an approver, and serves approved edits to the story page.
 import DATA from "../wrapped-2026/data.json";
-import { NUMBERS, TEXTS, SCREENS, OWN_TEXT, applyEdits, blankStory, checkEdits, isCustom, useChapters } from "../wrapped-2026/edits.js";
+import { NUMBERS, TEXTS, SCREENS, PARTS, OWN_TEXT, applyEdits, blankStory, checkEdits, isCustom, useChapters } from "../wrapped-2026/edits.js";
 
 useChapters(DATA);
 const OURS = new Map(DATA.map((r) => [`${r.kind}:${r.slug}`, r]));
@@ -57,7 +57,7 @@ function facts(ours, e) {
   if (ours.kind === "custom") { out.set("Name", m.name || ""); out.set("Logo", m.name ? r.brand.toUpperCase() : ""); out.set("Combines", (m.from || []).map((s) => (OURS.get(`chapter:${s}`) || {}).name).join(", ")); out.set("Shows each chapter", (m.from || []).length ? (m.hide ? "No" : "Yes") : ""); }
   for (const k of Object.keys(NUMBERS)) out.set(NUMBERS[k], k === "repeat" ? Math.round(r.repeat * 100) + "%" : Number(r[k] || 0).toLocaleString("en-US"));
   for (const k of Object.keys(TEXTS)) out.set(TEXTS[k][0], e.t[k] || "(our wording)");
-  out.set("Hidden screens", (e.h || []).map((k) => SCREENS[k]).join(", "));
+  out.set("Hidden screens", (e.h || []).map((k) => SCREENS[k] || PARTS[k]).join(", "));
   (e.c || []).forEach((c) => { const n = `Own screen ${c.id.slice(1)}`; for (const f of Object.keys(OWN_TEXT)) if (c[f]) out.set(`${n}: ${OWN_TEXT[f][0].toLowerCase()}`, c[f]); out.set(`${n}: shown after`, SCREENS[c.after]); });
   for (const [k, p] of Object.entries(e.p || {})) { const n = SCREENS[k] ? `${SCREENS[k]} photo` : `Own screen ${k.slice(1)}: photo`; out.set(n, { photo: p.id }); out.set(`${n} position`, p.at === 50 ? "" : `${p.at}%`); }
   return out;
