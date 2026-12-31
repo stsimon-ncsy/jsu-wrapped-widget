@@ -91,6 +91,13 @@ sheet, computers download a file. `screenImage()` in `template.html` redraws the
 (anything that is not text, a filled box, a light or the photo) must be added there too. Some in-app browsers, such as the one inside
 Instagram, block both sharing and downloads. There, people have to open the page in their usual browser first.
 
+## Sharing every screen at once
+
+The last screen has a "Share all screens" button. It opens a panel, makes a picture of every screen (plus the summary image) and lets
+people untick any they don't want. Hidden screens are left out. The second tap opens the phone's share sheet, because phones only allow
+that straight after a tap. Chrome refuses more than 10 files at a time, so longer stories go in two parts on Android. Computers download
+one zip file. Where sharing is blocked, people can press and hold a picture to save it. The code is `shareAll()` in `template.html`.
+
 ## Hiding a screen
 
 Every screen in the builder except the opening and the last one has a "Show this screen in the story" box. Untick it and the screen
