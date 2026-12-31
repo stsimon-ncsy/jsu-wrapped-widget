@@ -15,7 +15,7 @@ html,body{height:100%}
 body{margin:0;display:grid;place-items:center;background:var(--gum);font:400 16px/1.42 'Atkinson Hyperlegible',system-ui,sans-serif;overflow:hidden;transition:background-color .45s,color .45s}
 /* The card: a phone-shaped stage. Around it, the same color as the screen, darkened. */
 #card{position:relative;width:min(100vw,calc(var(--h) * .54));height:var(--h);border-radius:24px;overflow:hidden;container-type:inline-size;box-shadow:0 0 0 100vmax rgb(0 0 0/.22),0 18px 50px rgb(0 0 0/.3)}
-#deck{height:100%;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;outline:0}
+#deck{height:100%;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;outline:0;user-select:none;-webkit-user-select:none}#deck input{user-select:text;-webkit-user-select:text}
 #deck::-webkit-scrollbar,section::-webkit-scrollbar{display:none}section{scrollbar-width:none}
 /* each screen's contents are scaled by --z so they fill the card (set in JS); .ms is the measuring state */
 section>*{zoom:var(--z,1)}
@@ -145,7 +145,7 @@ label{display:block;margin-top:12px;font-size:14.5px}
 .opc .main p{font:400 18px/1.35 Archivo,system-ui,sans-serif;max-width:30ch}
 .opc .data h2{color:var(--lemon);font-weight:900;font-size:clamp(38px,13cqw,56px);line-height:.95}
 .opc .data{opacity:0}
-#open.go .main{animation:out .5s 2.1s both}#open.go .data{animation:in .6s 3.6s both}
+#open.go .main{animation:out .35s 1.25s both}#open.go .data{animation:in .45s 1.75s both}
 @keyframes out{to{opacity:0;visibility:hidden}}@keyframes in{to{opacity:1}}
 /* act three: names zoom out into the flame, the flame becomes a report, its insight sparks events across the map */
 #spread{position:relative}#names,#sparks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -188,7 +188,7 @@ label{display:block;margin-top:12px;font-size:14.5px}
 @keyframes rush{from{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.4)}}
 .kick{font:700 15px/1.25 'Atkinson Hyperlegible',system-ui,sans-serif;opacity:.7;margin:0 0 6px}.lede2{margin-top:8px}
 #rush .thx{max-width:none;font-weight:700;background:var(--ink);color:#fff;padding:12px 14px;border-radius:12px;margin-top:14px}#rush .thx b{white-space:nowrap;color:var(--lemon)}
-#rush.go .thx{animation:late .6s 2.4s both}
+#rush.go .thx{opacity:1;animation:late .6s 2.4s both}
 /* name tags on the duplicates screen */
 .badges{flex:1 1 auto;min-height:0;display:flex;justify-content:center;align-items:center;padding:14px 0}
 .badge{width:clamp(118px,36cqw,156px);background:#fff;color:var(--pen);border-radius:9px;overflow:hidden;text-align:center;box-shadow:0 6px 18px rgb(0 0 0/.25);transform:rotate(-7deg)}
@@ -217,7 +217,6 @@ label{display:block;margin-top:12px;font-size:14.5px}
 #words.go .cloud span{animation-delay:calc(1.7s + var(--k)*45ms)}#gears{flex:none;height:74px;min-height:0;margin-top:8px}
 #bergst{flex:none;height:clamp(110px,21cqh,190px);min-height:0;margin-top:0;background:linear-gradient(var(--lilac) 27%,var(--ink) 27%)}.berg .low{border-top:0}.berg .top{display:block;margin:0}.ms #bergst{display:block}
 .berg .low .big,.berg .low .tip{margin-top:0}
-#ai.pre .names,#ai.pre .shout,#ai.pre .late{opacity:0}#ai .names,#ai .shout{transition:opacity .5s}
 #names,#fire,#sparks{transition:opacity .5s}.hold #names,.hold #fire,.hold #sparks{opacity:0}
 #spin{min-height:80px;flex:1 1 0}#qm{min-height:90px}
 #ty{min-height:190px}#ty+p{margin-top:6px}
@@ -418,17 +417,14 @@ body{--cw:min(100vw,calc(var(--h) * .54 * var(--zm,1)))}
 
 <section class="pine" id="spread" data-icons="pencil heart">
 <canvas id="names" aria-hidden="true"></canvas><canvas id="sparks" aria-hidden="true"></canvas>
-<p class="sr">One handwritten name fills the screen. The view pulls back to show thousands of names, which together form a flame. The flame turns into a report. One bar in it is circled, lifts off as a spark, and lands on a map of the United States, where events light up from city to city across the country.</p>
+<p class="sr">One handwritten name fills the screen. The view pulls back to show thousands of names, which together form a speech bubble. The bubble turns into a report with a chart. One bar in it is circled, lifts off as a spark, and lands on a map of the United States, where events light up from city to city across the country.</p>
 <div class="cap" id="cap3" aria-hidden="true">
-<div><h2>It starts with one name.</h2></div>
-<div><h2>Then another. And another.</h2></div>
-<div><h2>Together, they're a flame.</h2></div>
-<div><h2>We turn it into a report.</h2></div>
-<div><h2>One insight sparks the next event.</h2></div>
-<div><h2>And it spreads.</h2></div>
-<div><h2>That's what the data makes possible.</h2></div>
+<div><h2>Start with Jacob.</h2></div>
+<div><h2>They're telling us something.</h2></div>
+<div><h2>So we made a chart.</h2></div>
+<div><h2>And took the hint nationwide.</h2></div>
 </div>
-<p class="foot3" id="foot3">Better decisions. Clearer priorities. Deeper teen engagement.</p>
+<p class="foot3" id="foot3">Less guessing. More of what teens actually show up for.</p>
 </section>
 
 <section class="ink" id="ai" data-icons="sparkle heart">
@@ -523,23 +519,28 @@ $('months').innerHTML='JFMAMJJASOND'.split('').map(c=>`<span>${c}</span>`).join(
 const WD=[["payment",42],["event",40],["registration",33],["update",33],["page",31],["email",31],["jsu",27],["donation",26],["teen",25],["region",25],["link",20],["form",18],["attendance",17],["error",16],["phone",15],["medical",14],["issue",14],["iceburg",14],["cognito",14],["fix",13],["status",12],["advisor",12],["filter",11],["notification",10],["template",10],["website",10],["verification",10],["parent",10],["missing",10],["password",10],["listing",10],["refund",9],["duplicate",8],["login",8],["button",8],["account",8],["sensepass",8],["profile",7],["campminder",7],["privacy",7],["summer",7],["dashboard",6],["validation",6],["bug",6],["lambda",6],["mobile",5],["israel",5],["sync",3],["merge",3]],wmax=WD[0][1],HOT=new Set(["duplicate","bug","sync","merge","error","fix","missing"]),cw=$('cloud').firstChild;let sd=11;const wr=()=>(sd=sd*16807%2147483647)/2147483647;
 const wl=WD.map(([w,c],i)=>{const a=wr()*6.283,d=140+wr()*180;return [wr(),`<span class="${HOT.has(w)?'hot':i%3===2?'pn':''}${c<wmax*.22?' lt':''}" style="--s:${(.85+2.5*Math.sqrt(c/wmax)).toFixed(2)};--k:${i};--x:${Math.round(Math.cos(a)*d)}px;--y:${Math.round(Math.sin(a)*d)}px;--r:${Math.round((wr()-.5)*60)}deg">${w}</span>`]});
 cw.innerHTML=wl.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(' ');
-// Shrink the words until they fit the space left on the screen; only on load and when that space changes size.
-let cwh='';const fitWords=()=>{const b=cw.parentNode,k=b.clientWidth+'x'+b.clientHeight;if(!b.clientWidth||k===cwh)return;cwh=k;
- let f=Math.min(18,b.clientWidth/17);do{cw.style.setProperty('--f',f.toFixed(2)+'px');f*=.94}while(f>6&&(cw.offsetHeight>b.clientHeight||cw.scrollWidth>b.clientWidth))};
-new ResizeObserver(fitWords).observe(cw.parentNode);
+// Shrink the words until they fit the space left on the screen; runs right after that screen is scaled.
+const fitWords=()=>{const b=cw.parentNode;if(!b.clientWidth)return;
+ const top=Math.min(18,b.clientWidth/17),ok=n=>{cw.style.setProperty('--f',(top*.94**n).toFixed(2)+'px');return cw.offsetHeight<=b.clientHeight&&cw.scrollWidth<=b.clientWidth};
+ let lo=0,hi=Math.floor(Math.log(6/top)/Math.log(.94));while(lo<hi){const m=(lo+hi)>>1;ok(m)?hi=m:lo=m+1}ok(lo)};
 // Fill each screen: scale its contents up (at most 1.45x) as far as they still fit, checked in the screen's tallest state.
-// The words and flame screens leave the cloud or flame out of the measure and keep part of the height for it. Runs on load and on resize only.
-let zk='';const zoomFit=()=>{const H=deck.clientHeight,key=deck.clientWidth+'x'+H;if(!H||key===zk)return;zk=key;
- for(const s of S){if(s.id==='open'||s.id==='cover'||s===FN||s===AS)continue;const room=s.id==='words'?H*.5:s.id==='rush'?H-12:s.id==='berg'?H-6:s.querySelector('.stage,#flame')?H*(s.id==='latte'?.74:s.id==='year'?.6:s.id==='around'?.54:s.id==='chan'||s.id==='why'?.8:.68):H-12;s.classList.add('ms');
-  const ok=z=>{s.style.setProperty('--z',z);return s.offsetHeight<=room&&s.scrollWidth<=s.clientWidth+1};
-  let lo=1,hi=1.45;if(ok(hi))lo=hi;else if(ok(lo))for(let i=0;i<7;i++){const m=(lo+hi)/2;ok(m)?lo=m:hi=m}
-  s.style.setProperty('--z',lo.toFixed(3));s.classList.remove('ms')}};
-new ResizeObserver(zoomFit).observe(deck);
+// The words and flame screens leave the cloud or flame out of the measure and keep part of the height for it.
+// Measuring is slow, so nothing is measured before the opening plays: each screen is done one ahead of the reader, and the
+// rest one at a time in idle moments once the opening has finished. Done again only when the card changes size.
+let zk='',zt=0;const zd=new Set(),idle=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:500}):f=>setTimeout(f,50);
+const fitOne=i=>{const s=S[i],H=deck.clientHeight;if(!ready||!s||!H||zd.has(i))return;zd.add(i);if(s.id==='open'||s.id==='cover'||s===FN||s===AS)return;
+ const room=s.id==='words'?H*.5:s.id==='rush'?H-12:s.id==='berg'?H-6:s.querySelector('.stage,#flame')?H*(s.id==='latte'?.74:s.id==='year'?.6:s.id==='around'?.54:s.id==='chan'||s.id==='why'?.8:.68):H-12;s.classList.add('ms');
+ const ok=z=>{s.style.setProperty('--z',z);return s.offsetHeight<=room&&s.scrollWidth<=s.clientWidth+1};
+ let lo=1,hi=1.45;if(ok(hi))lo=hi;else if(ok(lo))for(let i=0;i<7;i++){const m=(lo+hi)/2;ok(m)?lo=m:hi=m}
+ s.style.setProperty('--z',lo.toFixed(3));s.classList.remove('ms');if(s.id==='words')fitWords()};
+const fitNear=()=>{fitOne(at);fitOne(at+1)};
+const fitRest=()=>{if(zt||!ready||(at<1&&!opened))return;const i=S.findIndex((_,i)=>!zd.has(i));if(i>=0)zt=idle(()=>{zt=0;fitOne(i);fitRest()})};
+new ResizeObserver(()=>{const k=deck.clientWidth+'x'+deck.clientHeight;if(k===zk)return;zk=k;zd.clear();fitNear();fitRest()}).observe(deck);
 let at=-1;
-const mark=()=>{const n=Math.round(deck.scrollLeft/deck.clientWidth);if(n===at)return;at=n;const s=S[n],cs=getComputedStyle(s);
+const mark=()=>{const n=Math.round(deck.scrollLeft/deck.clientWidth);if(n===at)return;at=n;fitNear();const s=S[n],cs=getComputedStyle(s);
  [...$('dots').children].forEach((d,i)=>d.className=i<=n?'on':'');
  $('at').textContent=`Screen ${n+1} of ${S.length}`;$('prev').disabled=n===0;$('next').disabled=n===S.length-1;
- S.forEach((x,i)=>x.inert=i!==n);for(const x of S)if(x.matches('.mv,#words'))x.classList.toggle('go',s===x&&ready);for(const id of ['ai'])$(id).classList.toggle('go',s===$(id));$('cover').classList.toggle('go',s===$('cover')&&ready);$('chan').classList.toggle('go',s===$('chan')&&ready);$('why').classList.toggle('go',s===$('why')&&ready);OPN.classList.toggle('go',s===OPN&&ready);finStop();actStop();
+ S.forEach((x,i)=>x.inert=i!==n);for(const x of S)if(x.matches('.mv,#words'))x.classList.toggle('go',s===x&&ready);for(const id of ['ai'])$(id).classList.toggle('go',s===$(id));$('cover').classList.toggle('go',s===$('cover')&&ready);$('chan').classList.toggle('go',s===$('chan')&&ready);$('why').classList.toggle('go',s===$('why')&&ready);OPN.classList.toggle('go',s===OPN&&begun);finStop();actStop();if(n)fitRest();
  const [l,r]=(s.dataset.icons||'').split(' '),side=$('side');side.hidden=!l;side.querySelector('.l use').setAttribute('href','#i-'+l);side.querySelector('.r use').setAttribute('href','#i-'+r);
  side.classList.remove('pop');void side.offsetWidth;side.classList.add('pop');
  const bg=s.classList.contains('berg')?getComputedStyle(s.querySelector('.low')).backgroundColor:cs.backgroundColor;
@@ -550,6 +551,11 @@ const mark=()=>{const n=Math.round(deck.scrollLeft/deck.clientWidth);if(n===at)r
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const go=n=>deck.scrollTo({left:Math.max(0,Math.min(S.length-1,n))*deck.clientWidth,behavior:calm.matches?'auto':'smooth'});
 deck.addEventListener('scroll',mark,{passive:true});
+// Fingers and trackpads swipe the deck natively. This lets a mouse drag do the same, one screen at a time.
+let dgx=null,dgy=0,slid=false;
+deck.addEventListener('pointerdown',e=>{slid=false;dgx=e.pointerType==='mouse'&&e.button===0&&!e.target.closest('input,#finale')?e.clientX:null;dgy=e.clientY});
+addEventListener('pointerup',e=>{if(dgx===null)return;const x=e.clientX-dgx,y=e.clientY-dgy;dgx=null;if(Math.abs(x)>=40&&Math.abs(x)>Math.abs(y)*1.5){slid=true;go(at+(x<0?1:-1))}});
+deck.addEventListener('click',e=>{if(slid&&e.detail){slid=false;e.stopPropagation()}},true);deck.addEventListener('dragstart',e=>e.preventDefault());
 $('next').onclick=()=>go(at+1);$('prev').onclick=()=>go(at-1);// Play it again: back to the start, with both name guesses and the typing game cleared.
 $('again').onclick=()=>{done.clear();for(const [p,a,t] of [['pick','ans','top'],['pick2','ans2','top2']]){$(p).hidden=false;$(a).textContent='';$(t).hidden=true}
  $('q1').hidden=false;$('q2').hidden=$('more').hidden=true;lit2=null;$('both').hidden=true;inp.value='';t0=0;out.textContent='Nothing you type here is saved.';go(0)};
@@ -561,7 +567,7 @@ const spots=g=>{const o=[];for(let r=0,y=0;y<120;y+=g*.866,r++)for(let x=-6+(r%2
 let pts,gap;
 const draw=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const d=(devicePixelRatio||1)*(cv.getBoundingClientRect().width/w||1);
  cv.width=w*d;cv.height=h*d;cx.setTransform(1,0,0,1,0,0);
- if(!pts){let g=7,p;do{g-=.01;p=spots(g)}while(p.length<total);pts=p.slice(-total).reverse();gap=g}
+ if(!pts){let g=3.89,p;/* 3.88 gives exactly 363 dots */do{g-=.01;p=spots(g)}while(p.length<total);pts=p.slice(-total).reverse();gap=g}
  const k=Math.min(w/80,h/124);cx.setTransform(d*k,0,0,d*k,d*(w-k*72)/2,d*(h-k*120)/2);
  pts.forEach(([x,y],i)=>{cx.beginPath();cx.arc(x,y,gap*.36,0,7);cx.fillStyle=dark.has(i)?'#fff':'#1a0f2e';cx.fill()})};
 let lastW=0;const ro=new ResizeObserver(()=>{const w=deck.clientWidth;if(w!==lastW){lastW=w;if(at>0)deck.scrollTo({left:at*w,behavior:'instant'})}draw()});ro.observe(cv);ro.observe(deck);
@@ -579,34 +585,37 @@ const fit=()=>{if(!ready||cover.clientHeight===coverH)return;coverH=cover.client
  cover.style.setProperty('--t0',t.toFixed(2)+'s')};
 // The Chanukah sheet writes itself the same way, then the words underneath come in.
 const pace=(sec,t=.4,k=.04)=>{for(const li of sec.querySelectorAll('li')){const w=li.querySelector('.w'),dur=.1+w.textContent.length*k;li.style.cssText=`--del:${t.toFixed(2)}s;--dur:${dur.toFixed(2)}s;--w:${w.offsetWidth+4}px`;t+=dur+.15}sec.style.setProperty('--t0',(t+.2).toFixed(2)+'s')};
-document.fonts.ready.then(()=>{ready=true;zk='';zoomFit();fit();cwh='';fitWords();pace(chan);pace(why,.4,.022);ow=0;const c=S[at];cover.classList.toggle('go',c===cover);chan.classList.toggle('go',c===chan);why.classList.toggle('go',c===why);OPN.classList.toggle('go',c===OPN);for(const x of S)if(x.matches('.mv,#words'))x.classList.toggle('go',x===c);wgo(c)});
+// The opening starts as soon as the fonts are in, or after a quarter second without them.
+let begun=false,opened=false,reopen=null;const begin=()=>{if(begun)return;begun=true;if(S[at]===OPN){OPN.classList.add('go');wgo(OPN)}};setTimeout(begin,250);
+document.fonts.ready.then(()=>{ready=true;zd.clear();fitNear();fit();pace(chan);pace(why,.4,.022);ow=0;const c=S[at];cover.classList.toggle('go',c===cover);chan.classList.toggle('go',c===chan);why.classList.toggle('go',c===why);for(const x of S)if(x.matches('.mv,#words'))x.classList.toggle('go',x===c);
+ // If the opening is already playing, slide it under the caption's final size instead of starting over.
+ if(c!==OPN)wgo(c);else if(begun){if(reopen)reopen()}else begin();fitRest()});
 new ResizeObserver(fit).observe(cover);
 // Opening: the main Wrapped's first screen, a flame of lights (one per ten teens), drawn once.
-// After a moment the lights fall into rows of bits; about 2.4 seconds of movement, then nothing runs.
+// After a moment the lights fall into rows of bits; about two and a half seconds in all.
 const OPN=$('open'),og=document.createElement('canvas').getContext('2d'),NL=5640,OF=new Path2D('M503 725C430 690 382 620 382 530C382 380 480 310 603 274C540 320 502 380 502 445C502 530 584 550 584 628C584 670 555 702 503 725Z');
 let LP=[],ow=0,oh=0,cell=6,glowR=2,seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+// The flame's points in its own units, found once; every size after that only scales them. A spacing of 3.261 gives 5,640.
+let GU=3.26104,UP=null;const unit=()=>{let p;og.save();og.setTransform(1,0,0,1,0,0);
+ for(;;GU*=.999){p=[];let row=0;for(let y=274;y<=725;y+=GU*.866,row++)for(let x=382+(row%2)*GU/2;x<=604;x+=GU)if(og.isPointInPath(OF,x,y))p.push([x,y]);if(p.length>=NL)break}
+ og.restore();seed=11;while(p.length>NL)p.splice(rnd()*p.length|0,1);return p};
 const olay=()=>{const w=OPN.clientWidth,h=OPN.clientHeight;if(!w||!h)return false;if(w===ow&&h===oh&&LP.length)return true;ow=w;oh=h;
  const opc=OPN.querySelector('.opc'),y0=opc.offsetTop+opc.offsetHeight+16,y1=h-80,mid=w/2;
- const fh=Math.min(h*.56,y1-y0),k=fh/451,fy=Math.max(y0,Math.min(h*.3,y1-fh)),ox=mid-493*k,oy=fy-274*k,in_=(x,y)=>og.isPointInPath(OF,(x-ox)/k,(y-oy)/k);
- og.save();og.setTransform(1,0,0,1,0,0);let g=Math.sqrt(222*k*fh/NL)*1.3,pts=[];
- const grid=g=>{const p=[];let row=0;for(let y=fy;y<=fy+fh;y+=g*.866,row++)for(let x=mid-111*k+(row%2)*g/2;x<=mid+111*k;x+=g)if(in_(x,y))p.push([x,y]);return p};
- let hi=g;for(let t=0;t<80&&(pts=grid(g)).length<NL;t++){hi=g;g*=.97}
- for(let t=0;t<8;t++){const q=(g+hi)/2,p=grid(q);if(p.length>=NL){g=q;pts=p}else hi=q}
- seed=11;while(pts.length>NL)pts.splice(rnd()*pts.length|0,1);
- og.restore();pts=pts.sort((a,b)=>a[1]-b[1]||a[0]-b[0]);glowR=Math.max(.7,Math.min(4.2,g*.33))*2.9;
+ const fh=Math.min(h*.56,y1-y0),k=fh/451,fy=Math.max(y0,Math.min(h*.3,y1-fh)),g=GU*k;
+ const pts=(UP=UP||unit()).map(([x,y])=>[mid+(x-493)*k,fy+(y-274)*k]);glowR=Math.max(.7,Math.min(4.2,g*.33))*2.9;
  const W=w-44,H=y1-y0;cell=Math.sqrt(W*H/NL);let cols;for(;;){cols=Math.floor(W/cell);if(Math.ceil(NL/cols)*cell<=H)break;cell*=.98}
  const gx=22+(W-cols*cell)/2;seed=7;
  LP=pts.map(([x,y],i)=>({x,y,tx:gx+(i%cols)*cell,ty:y0+Math.floor(i/cols)*cell,c:[0,0,0,2,3][rnd()*5|0],b:rnd()<.42,d:(y-fy)/fh*.42+rnd()*.12}));return true};
-// Act three. Every name is a small picture placed in the flame; the camera starts on one and pulls back. Then the names
-// shrink to dots and the graphics card moves them: flame, report, map. Circles and arcs are drawn on a second canvas on top.
-const AS=$('spread'),nc=$('names'),sc=$('sparks'),sg=sc.getContext('2d'),AT=[0,1.5,4.9,6.7,9.2,12.9,17],AZ0=52;
+// Act three. Every name is a small picture placed in a speech bubble; the camera starts on one and pulls back. Then the names
+// shrink to dots and the graphics card moves them: bubble, report, map. Its clock runs at double speed until the map is lit. Circles and arcs are drawn on a second canvas on top.
+const AS=$('spread'),nc=$('names'),sc=$('sparks'),sg=sc.getContext('2d'),AT=[0,2.4,6.6,10.9],AEND=15.8,AZ0=52,BUB=new Path2D('M36 0H264Q300 0 300 36V184Q300 220 264 220H132L66 278L78 220H36Q0 220 0 184V36Q0 0 36 0Z');
 const USA=new Path2D('M79 29L81 24L105 41L107 38L108 44L96 53L109 44L105 57L101 60L100 56L102 61L109 57L114 44L110 31L115 29L113 19L223 47L339 65L496 76L523 76L526 67L531 81L544 86L556 84L578 96L588 91L610 95L590 106L572 124L574 127L590 120L589 128L598 128L634 105L638 106L631 111L627 122L633 117L631 120L638 118L646 126L654 127L679 117L683 116L682 123L696 120L695 128L707 132L689 132L688 137L675 132L664 137L659 145L660 138L654 144L652 140L639 167L641 171L654 153L643 201L646 222L656 236L666 231L672 218L664 180L670 160L677 152L679 163L680 151L687 147L684 139L711 147L715 167L707 182L711 185L722 173L728 177L733 205L729 204L721 227L738 232L750 228L789 197L793 191L787 181L822 174L832 166L827 151L845 129L899 116L900 108L907 108L918 53L925 57L935 51L942 55L951 85L957 85L959 92L970 100L955 118L949 115L950 125L944 115L941 118L943 128L927 139L923 149L922 160L927 163L922 174L935 183L941 180L936 175L940 175L943 185L937 185L929 193L930 184L922 193L919 186L920 196L897 203L887 213L886 218L908 204L916 204L896 219L881 222L879 227L884 227L886 242L877 264L875 259L863 255L862 249L876 276L867 309L868 289L864 290L863 280L856 283L854 276L859 276L853 275L854 269L852 271L855 254L846 263L856 289L842 283L839 285L838 279L839 286L842 284L858 292L858 299L846 293L859 300L857 308L861 312L849 310L859 315L867 313L881 337L869 322L875 331L867 328L870 331L863 331L866 333L861 336L858 330L860 338L871 334L872 341L875 334L878 341L872 349L866 350L866 346L864 350L856 348L867 352L859 360L871 357L866 365L869 366L875 355L869 367L859 368L851 375L846 389L831 394L824 413L800 433L791 465L799 491L817 516L835 554L833 588L837 584L829 598L832 591L818 594L813 583L804 580L794 568L793 557L790 563L778 546L783 537L777 535L778 544L774 539L774 515L753 496L740 492L739 497L724 503L733 501L726 506L700 491L667 497L672 495L666 487L664 495L641 496L631 505L635 508L638 503L644 505L635 513L649 522L641 529L644 523L632 520L625 526L618 521L612 528L593 511L585 513L589 516L585 518L560 513L536 523L540 519L535 519L534 514L530 517L532 524L527 529L536 524L496 550L486 563L482 575L487 597L483 569L489 556L502 545L487 551L487 558L480 557L485 561L477 570L482 571L481 585L487 600L482 603L465 597L447 588L440 563L404 511L379 510L374 522L366 526L343 510L337 487L310 458L277 453L275 463L221 455L155 417L158 412L112 407L109 387L95 374L94 367L59 346L62 334L47 302L52 288L44 279L46 266L52 275L48 262L51 260L46 265L39 258L41 253L33 234L37 214L31 202L44 178L45 145L59 124L76 74L83 75L75 73L82 64L79 59L83 59L78 58L79 29Z'),CITY=[[882,221],[921,174],[846,262],[783,248],[751,230],[726,211],[711,289],[650,231],[555,165],[612,309],[535,301],[355,280],[727,409],[789,368],[835,575],[783,535],[626,505],[522,513],[495,445],[211,404],[166,333],[98,369],[114,401],[50,266],[91,96],[111,52],[241,239],[511,251],[621,389]];
 const AV=`precision highp float;attribute vec2 q,aF,aR,aM,aL,aU;attribute vec4 aS;attribute float aK;
 uniform float T,Z,cw,ch,dt,H;uniform vec2 V,C,B,O,off;uniform vec2 band;varying vec2 uv,pt;varying vec4 col;varying float dot_;
 float st(float a,float d){return smoothstep(0.,1.,(T-a)/d);}
 void main(){
- float ins=step(1.5,aK),d=st(4.4+aS.x*.4,.8),r=st(6.6+aS.x*.7,1.3),m=st(mix(10.9+aS.x*.7,12.1+aS.y*.3,ins),mix(1.3,.8,ins)),up=clamp(.5-aF.y/H,0.,1.),out_=st(4.2,1.);
- vec2 f=(aF-C)*Z+off;f.x+=out_*(sin(T*2.1+up*4.)*H*.022*up*up+sin(T*5.+up*9.)*H*.005*up);
+ float ins=step(1.5,aK),d=st(4.7+aS.x*.4,.8),r=st(6.6+aS.x*.7,1.3),m=st(mix(10.9+aS.x*.7,12.1+aS.y*.3,ins),mix(1.3,.8,ins)),up=clamp(.5-aF.y/H,0.,1.),out_=st(4.2,1.);
+ vec2 f=(aF-C)*Z+off;f.y+=out_*sin(T*1.6)*H*.012;
  vec2 p=mix(f,aR,r);p+=(aS.zw-.5)*sin(r*3.1416)*120.;
  p.y-=ins*abs(sin(T*7.))*5.*st(9.4,.3)*(1.-st(10.3,.2));
  vec2 orb=vec2(cos(aS.z*6.28+T*6.),sin(aS.z*6.28+T*6.))*aS.w*9.;float g=st(10.4+aS.x*.3,.6),fly=st(11.1,1.);
@@ -616,7 +625,7 @@ void main(){
  vec2 sz=mix(vec2(cw,ch)*Z,vec2(dt*(1.45-.45*r)),d);sz*=1.+(lit*.45+wave*.7*step(.03,aL.y))*m;
  p+=q*sz;gl_Position=vec4(p.x/V.x*2.,-p.y/V.y*2.,0.,1.);
  uv=(aU+vec2(q.x+.5,q.y+.5))/vec2(4.,10.);pt=q*2.;dot_=d;
- vec3 fire=mix(vec3(1.,.93,.45),vec3(1.,.5,.2),smoothstep(.15,.95,up+aS.y*.2-.1));
+ vec3 fire=mix(vec3(1.),vec3(1.,.89,.36),smoothstep(.2,.8,up+aS.y*.3-.15));
  vec3 rep=aK<.5?vec3(1.):aK<1.5?vec3(1.,.89,.36):vec3(1.,.55,.72);
  vec3 land=mix(vec3(.36,.66,.5),vec3(1.,.89,.36),clamp(lit+wave*.5*step(.03,aL.y),0.,1.));
  vec3 k=mix(vec3(1.),fire,st(2.6,2.2));k=mix(k,rep,r);k=mix(k,mix(land,vec3(1.,.55,.72),ins*(1.-st(12.6,.6))),max(m,g*ins*(1.-m)*0.));
@@ -633,16 +642,16 @@ const asetup=()=>{ag=nc.getContext('webgl',{alpha:false,antialias:false,depth:fa
  NM.forEach((n,i)=>{const [f,s]=[["'Nanum Pen Script'",190],["'Reenie Beanie'",190],["'Gochi Hand'",140]][i%3];x.font=`${s}px ${f},cursive`;x.fillText(n,(i%4+.5)*512,(Math.floor(i/4)+.5)*204.8,480)});
  g.bindTexture(g.TEXTURE_2D,g.createTexture());g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,c);g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);
  g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.clearColor(15/255,92/255,60/255,1);if(AD)g.bufferData(g.ARRAY_BUFFER,AD,g.STATIC_DRAW)};
-// Places in the flame, the report and the map, worked out once per size, measured from the middle of the screen.
+// Places in the bubble, the report and the map, worked out once per size, measured from the middle of the screen.
 const alay=()=>{const w=AS.clientWidth,h=AS.clientHeight;if(!w||!h)return false;if(w===aw&&h===ah&&AD)return true;aw=w;ah=h;
  const d=Math.min(2.5,Math.max(2,(devicePixelRatio||1)*(nc.getBoundingClientRect().width/w||1)));for(const c of [nc,sc]){c.width=Math.round(w*d);c.height=Math.round(h*d)}A.d=d;
  const cap=$('cap3'),top=cap.offsetTop+cap.offsetHeight+12,bot=$('foot3').offsetTop-14,H=bot-top,my=(top+bot)/2-h/2;seed=41;A.band=[top-h/2,h/2-70];
  const R=()=>(seed=seed*16807%2147483647)/2147483647,shuf=a=>{for(let i=a.length-1;i>0;i--){const j=R()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
  const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});
- // flame: names laid like bricks
- const fk=Math.min(H/455,w*.8/222),bricks=s=>{const o=[];let r=0;for(let y=276;y<725;y+=s*.4,r++)for(let q=375+(r%2)*s/2;q<610;q+=s)if(x.isPointInPath(OF,q,y))o.push([(q-493)*fk,(y-499.5)*fk+my]);return o};
- let s=5.6/fk,F=bricks(s);A.cw=s*fk;A.ch=s*.4*fk;A.H=451*fk;AN=F.length;
- let bi=0,bd=1e9;F.forEach((p,i)=>{const e=Math.hypot(p[0]-8*fk,p[1]-my-60*fk);if(e<bd){bd=e;bi=i}});A.C=F[bi];
+ // speech bubble: names laid like bricks
+ const fk=Math.min(H/300,(w-60)/300),bricks=s=>{const o=[];let r=0;for(let y=s*.2;y<280;y+=s*.4,r++)for(let q=(r%2)*s/2;q<300;q+=s)if(x.isPointInPath(BUB,q,y))o.push([(q-150)*fk,(y-139)*fk+my]);return o};
+ let s=5.6/fk,F=bricks(s);A.cw=s*fk;A.ch=s*.4*fk;A.H=278*fk;AN=F.length;
+ let bi=0,bd=1e9;F.forEach((p,i)=>{const e=Math.hypot(p[0]-8*fk,p[1]-my+30*fk);if(e<bd){bd=e;bi=i}});A.C=F[bi];
  // a picture turned into evenly spaced dots, as many as there are names
  const dots=(W,Hh,paint)=>{c.width=Math.ceil(W*2);c.height=Math.ceil(Hh*2);x.setTransform(2,0,0,2,0,0);paint(x);const m=x.getImageData(0,0,c.width,c.height).data;x.setTransform(1,0,0,1,0,0);
   const grid=g=>{const o=[];for(let y=g/2;y<Hh;y+=g)for(let q=g/2;q<W;q+=g){const j=((y*2|0)*c.width+(q*2|0))*4;if(m[j+3]>120)o.push([q-W/2,y-Hh/2+my,m[j+2]>220&&m[j+1]>220?0:m[j+2]>140?2:1])}return o};
@@ -674,8 +683,8 @@ const adraw=()=>{const w=aw,h=ah,r=sc.width/w;sg.setTransform(r,0,0,r,sc.width/2
   if(o.f){const n=Math.min(1,Math.max(0,(aT-o.t+.4)/.4));if(n>0){const [a,b]=o.f,[c,d]=o.p,mx=(a+c)/2,my=(b+d)/2-Math.hypot(c-a,d-b)*.28;sg.globalAlpha=.75;sg.strokeStyle='#fff';sg.lineWidth=Math.max(1,w*.0032);sg.beginPath();for(let i=0;i<=16;i++){const t=n*i/16,q=1-t;sg.lineTo(q*q*a+2*q*t*mx+t*t*c,q*q*b+2*q*t*my+t*t*d)}sg.stroke()}}
   if(e>0){const [x,y]=o.p,z=w*(o.f?.0085:.013),p=((aT-o.t)%2.6)/2.6;sg.strokeStyle='#ffe45c';sg.lineWidth=1.4;sg.globalAlpha=(1-p)*.8;sg.beginPath();sg.arc(x,y,z+p*w*.045,0,7);sg.stroke();sg.globalAlpha=1;sg.fillStyle='#ff8cb8';sg.beginPath();sg.arc(x,y,z*e*(1+.6*(1-ease(o.t+.2,o.t+.7))),0,7);sg.fill();sg.strokeStyle='#fff';sg.lineWidth=1.2;sg.stroke()}}
  sg.globalAlpha=1;
- let n=0;while(n<6&&aT>=AT[n+1])n++;if(n!==astep){astep=n;[...$('cap3').children].forEach((e,i)=>e.classList.toggle('on',i===n));$('foot3').classList.toggle('on',n===6)}};
-const aloop=n=>{aT+=Math.min(.05,(n-alast)/1000);alast=n;adraw();araf=requestAnimationFrame(aloop)};
+ let n=0;while(n<3&&aT>=AT[n+1])n++;if(aT>=AEND)n=4;if(n!==astep){astep=n;[...$('cap3').children].forEach((e,i)=>e.classList.toggle('on',i===Math.min(n,3)));$('foot3').classList.toggle('on',n===4)}};
+const aloop=n=>{aT+=Math.min(.05,(n-alast)/1000)*(aT<17?2:1);alast=n;adraw();araf=requestAnimationFrame(aloop)};
 function actStop(){cancelAnimationFrame(araf);araf=0}
 function actGo(){actStop();if(!ready||!alay())return;if(!ag)asetup();astep=-1;if(calm.matches||!ag){aT=60;adraw();return}aT=0;alast=performance.now();araf=requestAnimationFrame(aloop)}
 nc.addEventListener('webglcontextlost',e=>{e.preventDefault();actStop()});nc.addEventListener('webglcontextrestored',()=>{asetup();if(S[at]===AS&&!AS.classList.contains('hold'))actGo()});
@@ -822,11 +831,12 @@ const wsim=dt=>{let en=0;const cf=1-Math.exp(-dt*6),o=wopt;glow+=(tglow-glow)*cf
   VX[i]+=ax*dt;VY[i]+=ay*dt;X[i]+=VX[i]*dt;Y[i]+=VY[i]*dt;en+=Math.abs(VX[i])+Math.abs(VY[i]);SZ[i]+=(TS[i]*O[2]-SZ[i])*cf;AL[i]+=(TA[i]-AL[i])*cf;const q=i*3;CC[q]+=(TC[q]-CC[q])*cf;CC[q+1]+=(TC[q+1]-CC[q+1])*cf;CC[q+2]+=(TC[q+2]-CC[q+2])*cf}
  return en/NW};
 const wrun=()=>{while(wsteps.length&&wT>=wsteps[0][0])wsteps.shift()[1]();for(const f of wtick)f(wT)};
-const wloop=now=>{wraf=0;const el=Math.min(.05,(now-wlast)/1000);wlast=now;wT+=el;wrun();let e=0;const n=el>.02?2:1;for(let i=0;i<n;i++)e=wsim(el/n);wdraw();
+let win=false;const wloop=now=>{wraf=0;win=true;const el=Math.min(.05,(now-wlast)/1000);wlast=now;wT+=el;wrun();let e=0;const n=el>.02?2:1;for(let i=0;i<n;i++)e=wsim(el/n);wdraw();
  // nothing left to do: stop until the next screen, touch or step
- wquiet=e<.6&&!wamb&&!wsteps.length&&mpw<.02&&Math.abs(twal-wal)<.01&&wT>wend?wquiet+1:0;if(wquiet<20&&!(twal===0&&wal<.004&&!wsteps.length))wraf=requestAnimationFrame(wloop)};
+ wquiet=e<.6&&!wamb&&!wsteps.length&&mpw<.02&&Math.abs(twal-wal)<.01&&wT>wend?wquiet+1:0;win=false;if(wquiet<20&&!(twal===0&&wal<.004&&!wsteps.length))wraf=requestAnimationFrame(wloop)};
 let wend=0;
-function wake(){if(wfast||wraf||!wsec)return;wlast=performance.now();wraf=requestAnimationFrame(wloop)}
+// A step can call this from inside a frame; win keeps that from starting a second loop.
+function wake(){if(wfast||win||wraf||!wsec)return;wlast=performance.now();wraf=requestAnimationFrame(wloop)}
 const snap=()=>{for(let i=0;i<NW;i++){if(PEND[i])wrel(i);O[0]=O[1]=0;O[2]=1;if(wamb)wamb(i,TG[i]);X[i]=TX[i]+O[0];Y[i]=TY[i]+O[1];VX[i]=VY[i]=0;SZ[i]=TS[i]*O[2];AL[i]=TA[i];CC[i*3]=TC[i*3];CC[i*3+1]=TC[i*3+1];CC[i*3+2]=TC[i*3+2]}glow=tglow;sq=tsq;wal=twal};
 const count=(e,n,t0,d)=>t=>{const u=Math.min(1,Math.max(0,(t-t0)/d));if(e.dataset.v!==''+u){e.dataset.v=u;e.textContent=fmt(Math.round(n*(1-(1-u)**3)))}};
 const cols={ink:'#1a0f2e',lemon:'#ffe45c',lilac:'#c9b8ff',pink:'#c2185b',pen:'#23378f',rule:'#9dbbe0'},CR=Object.fromEntries(Object.entries(cols).map(([k,v])=>[k,rgb(v)]));
@@ -838,9 +848,12 @@ const badge=(g,x,y,w,a,n)=>{const h=w*.72;g.save();g.translate(x,y);g.rotate(a);
 const gear=(g,x,y,r,n,c)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<n*4;i++){const a=(i+.5)/(n*4)*6.2832,q=i%4<2?r:r*.76;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.closePath();g.arc(x,y,r*.32,0,6.3,true);g.fill('evenodd')};
 let typed=0,lit2=null;
 const SC={
-open(){olay();const fl=LP.map((p,i)=>[p.x,p.y,[[255,194,75],[255,255,255],[255,228,120],[255,178,40]][p.c],glowR*2.1,0]),top=Math.min(...LP.map(p=>p.y)),bot=Math.max(...LP.map(p=>p.y));
- const H=bot-top;return {amb:0,steps:[[0,()=>{wamb=(i)=>{const u=(bot-TY[i])/H;O[0]=Math.sin(wT*2.2+u*4)*H*.018*u*u+Math.sin(wT*6+HR[i]*30)*.7;O[1]=-Math.abs(Math.sin(wT*3+HR[i]*40))*u*3;O[2]=.86+.2*Math.sin(wT*(3+HB[i]*4)+HR[i]*40)};to(fl,{glow:1,sw:3,del:(p,r)=>(bot-p[1])/H*.75+r*.25,from:i=>[ww/2+(HR[i]-.5)*ww*.7,wh+30+HB[i]*60]})}],
- [2.5,()=>{wamb=null;to(LP.map(p=>[p.tx,p.ty,p.b?CR.lemon:CR.lilac,cell*.78,0,p.b?1:.35]),{sq:1,sw:4,del:(p,r)=>(p[1]-top)/ww*.5+r*.3})}]]}},
+open(){let top,bot,H,bits=false;const P=mixUp([...Array(NW).keys()]),C4=[[255,194,75],[255,255,255],[255,228,120],[255,178,40]];
+ const lay=()=>{olay();top=Math.min(...LP.map(p=>p.y));bot=Math.max(...LP.map(p=>p.y));H=bot-top};lay();
+ const fl=()=>P.map(j=>LP[j]).map(p=>[p.x,p.y,C4[p.c],glowR*2.1,0]),gr=()=>P.map(j=>LP[j]).map(p=>[p.tx,p.ty,p.b?CR.lemon:CR.lilac,cell*.78,0,p.b?1:.35]);
+ reopen=()=>{lay();(bits?gr():fl()).forEach((q,i)=>{NX[i]=q[0];NY[i]=q[1];NS[i]=q[3];if(!PEND[i]){TX[i]=NX[i];TY[i]=NY[i];TS[i]=NS[i]}});wake()};
+ return {steps:[[0,()=>{wamb=(i)=>{const u=(bot-TY[i])/H;O[0]=Math.sin(wT*2.2+u*4)*H*.018*u*u+Math.sin(wT*6+HR[i]*30)*.7;O[1]=-Math.abs(Math.sin(wT*3+HR[i]*40))*u*3;O[2]=.86+.2*Math.sin(wT*(3+HB[i]*4)+HR[i]*40)};to(fl(),{keep:1,glow:1,sw:3,k:1.7,del:(p,r)=>(bot-p[1])/H*.3+r*.12,from:i=>[ww/2+(HR[i]-.5)*ww*.7,wh*.86+HB[i]*60]})}],
+ [1.35,()=>{wamb=null;bits=true;to(gr(),{keep:1,sq:1,sw:4,k:1.7,del:(p,r)=>(p[1]-top)/ww*.22+r*.15})}],[2.7,()=>{opened=true;fitRest()}]]}},
 cover(s){const e=box(s.querySelector('h1'),s).y-6;return {steps:[[0,()=>to(ruled(s,NW,e),{sw:12,del:(p,r)=>p[1]/wh*.5+r*.25})]]}},
 year(s){const b=box(cv,s),k=Math.min(b.w/80,b.h/124),ox=b.x+(b.w-72*k)/2,oy=b.y+(b.h-120*k)/2;draw();const R=gap*.4*k,o=[],per=Math.floor(NW/total);
  pts.forEach(([x,y],d)=>{for(let j=0;j<per;j++){const a=j*2.4,q=R*Math.sqrt((j+.5)/per);o.push([ox+x*k+Math.cos(a)*q,oy+y*k+Math.sin(a)*q,dark.has(d)?[255,255,255]:CR.ink,Math.max(1.6,R*.62),d])}});
@@ -878,10 +891,10 @@ berg(s){const b=box($('bergst'),s),wl=b.h*.27,bg=fill({x:b.x,y:b.y-b.h*.02,w:b.w
  return {tick:[count(s.querySelector('.cn'),17003,1,2.2)],steps:[[0,()=>{wamb=(i,t)=>{const x=TX[i];if(t)O[1]=Math.sin(x*.045+wT*2)*3+Math.sin(x*.021-wT*1.3)*2;else{const a=Math.sin(wT*.9)*.035,cx=b.x+b.w/2,cy=b.y+wl;O[0]=-(TY[i]-cy)*a;O[1]=(x-cx)*a+Math.sin(wT*1.4)*3}};to([...bg,...wv],{del:(p,r)=>.1+Math.max(0,(p[1]-b.y)/b.h)*1.1+r*.2})}]]}},
 spread(s){alay();const w=aw,h=ah,f=190*(A.cw*AZ0/512);
  const jac=fill({x:0,y:h/2-f,w,h:f*2},(g,W0,h0)=>{g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ffffff';g.font=HAND(f);g.fillText('Jacob',w/2,h0/2)});
- return {steps:[[0,()=>{s.classList.add('hold');[...$('cap3').children].forEach((e,i)=>e.classList.toggle('on',!i));$('foot3').classList.remove('on');to(jac,{sw:12})}],[1.7,()=>{s.classList.remove('hold');actGo()}],[2.2,()=>twal=0]],end:()=>{s.classList.remove('hold');twal=0;actGo()}}},
-ai(s){const T=box(s),q={x:20,y:wh*.24,w:ww-40,h:wh*.5},big=fill(q,(g,w,h)=>word(g,'AI',BIG,w,h,'#ffe45c')),hots=[...s.querySelectorAll('.nm .hot')];
+ return {steps:[[0,()=>{s.classList.add('hold');[...$('cap3').children].forEach((e,i)=>e.classList.toggle('on',!i));$('foot3').classList.remove('on');to(jac,{sw:12,k:1.5})}],[1.3,()=>{s.classList.remove('hold');actGo()}],[1.7,()=>twal=0]],end:()=>{s.classList.remove('hold');twal=0;actGo()}}},
+ai(s){const hots=[...s.querySelectorAll('.nm .hot')];
  const letters=()=>{const n=Math.floor(NW/hots.length);return hots.flatMap((e,i)=>{const r=box(e,s),c=getComputedStyle(e),z=r.h/e.offsetHeight||1,f=parseFloat(c.fontSize)*z,pd=f*.15;return fill({x:r.x-pd,y:r.y-pd,w:r.w+pd*2,h:r.h+pd*2},(g,w,h)=>{g.font=`${c.fontWeight} ${f}px ${c.fontFamily}`;const m=g.measureText(e.textContent),a=m.fontBoundingBoxAscent,d=m.fontBoundingBoxDescent;g.textAlign='left';g.fillStyle='#ffc9dc';g.fillText(e.textContent,pd,pd+(r.h-a-d)/2+a)},n,1,()=>i)})};
- return {steps:[[0,()=>{s.classList.add('pre');s.classList.remove('go');to(big,{sw:12});wamb=i=>{O[2]=1+.35*Math.sin(wT*5-TX[i]*.03)}}],[2.1,()=>{wamb=null;to(letters(),{sw:16,del:(p,r)=>p[4]*.09+r*.3});s.classList.remove('pre');s.classList.add('go')}]]}},
+ const L=letters();return {steps:[[0,()=>to(L,{sw:16,del:(p,r)=>p[4]*.09+r*.3})]]}},
 why(s){const b=box($('qm'),s),h2=box(s.querySelector('h2'),s).y,q=mid(b,Math.min(b.w,b.h*.7),b.h*.96),cx=q.x+q.w/2,o=fill(q,(g,w,h)=>word(g,'?',BIG,w,h,'#e2574c'),2400,1.16,()=>1);
  return {steps:[[0,()=>{to([...ruled(s,NW-2400,h2-4),...o]);wamb=(i,t)=>{if(t)O[0]=(TX[i]-cx)*(Math.cos(wT*1.5)-1)}}]]}},
 finale(s){flay();const l=(NT-1)*12,x0=FD[0]+fw/2,y0=FD[1]+fh/2,W1=-FD[0]*2,H1=FD[l+1]-FD[1],n=Math.round(Math.sqrt(NW*W1/H1)),g=W1/n,d=[];for(let i=0;i<NW;i++)d.push([x0+(i%n+.5)*g,y0+(Math.floor(i/n)+.5)*g,wrn()<.42?CR.lemon:rgb('#8070b8'),g*.78])
@@ -891,7 +904,7 @@ thanks(s){const b=box($('ty'),s),hs=Math.min(b.h*.42,b.w*.4),hy=b.h*.77,o=[...fi
 const tint=(c,bg)=>{$('dots').style.color=c;const n=document.querySelector('nav');n.style.color=c;n.style.setProperty('--hov',bg);document.body.style.backgroundColor=bg;document.body.style.color=c;$('side').style.color=c};
 // Leaving act three or the finale: pick the swarm up from the last thing those screens drew.
 const pickUp=s=>{if(!s)return;const m=s===AS&&aT>10&&AD,f=s===FN&&fT>10&&FD;if(!m&&!f)return;for(let i=0;i<NW;i++){const j=m?(i%AN)*102:(i*10%NT)*12;X[i]=(m?AD[j+6]:FD[j+5])+ww/2;Y[i]=(m?AD[j+7]:FD[j+6]+fY)+wh/2;VX[i]=VY[i]=0;SZ[i]=2.6;AL[i]=1;const c=m?(AD[j+9]>.35?CR.lemon:[92,168,128]):[255,178,60];for(let k=0;k<3;k++)CC[i*3+k]=TC[i*3+k]=c[k]/255}wal=1};
-const wgo=(s,end)=>{if(!ready||!s)return;cancelAnimationFrame(wraf);wraf=0;wsize();if(!wg&&!wgo.t){wgo.t=1;wsetup()}const same=wsec===s;if(wsec&&!same){pickUp(wsec);wsec.classList.remove('hold','hush','wait')}
+const wgo=(s,end)=>{if(!s||!(ready||(begun&&s===OPN)))return;cancelAnimationFrame(wraf);wraf=0;wsize();if(!wg&&!wgo.t){wgo.t=1;wsetup()}const same=wsec===s;if(wsec&&!same){pickUp(wsec);wsec.classList.remove('hold','hush','wait')}
  wsec=s;wT=0;wquiet=0;wamb=null;twal=1;if(!same)card.classList.add('meas');const f=SC[{around:'clock',sabb:'week'}[s.id]||s.id]?.(s);card.classList.remove('meas');if(!f)return;wtick=f.tick||[];wend=wtick.length?5:0;wsteps=f.steps;
  if(end||calm.matches){wfast=true;while(wsteps.length)wsteps.shift()[1]();if(f.end)f.end();wT=60;for(const t of wtick)t(60);if(f.end)f.end();snap();wdraw();wfast=false;if(!calm.matches){wake()}return}wake()};
 // The typing game lights the name up letter by letter.
