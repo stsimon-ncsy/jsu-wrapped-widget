@@ -44,7 +44,7 @@ export function baseOf(ours, edits) {
   r.repeat = list.reduce((a, c) => a + c.repeat * c.teens, 0) / r.teens;
   for (const k of ["months", "active"]) r[k] = Array.from({ length: 12 }, (_, i) => list.reduce((a, c) => a + c[k][i], 0));
   const lists = (k) => list.map((c) => c[k]).filter(Boolean), add = (k) => lists(k).length === list.length ? lists(k).reduce((a, x) => a.map((v, i) => v + x[i])) : null;
-  r.schoolKinds = add("schoolKinds"); r.grades = add("grades"); r.food = {};
+  r.schoolKinds = add("schoolKinds"); r.clubKinds = r.schoolKinds && [0, 1, 2].map((i) => list.reduce((a, c) => a + ((c.clubKinds || [])[i] || 0), 0)); r.grades = add("grades"); r.food = {};
   for (const f of lists("food")) for (const k in f) r.food[k] = (r.food[k] || 0) + f[k];
   if (big) { r.bigN = big.bigN; r.bigName = big.bigName; }
   if (list.every((c) => c.brand === "jsu")) r.brand = "jsu";
