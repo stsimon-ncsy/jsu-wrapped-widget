@@ -139,6 +139,7 @@ but this repo is public, so anyone who finds the address can open it. It holds o
 and the people it thanks.
 
 - The opening screen reuses the national numbers from `data.json` (56,395 teens, 14 regions). Change both if those numbers change.
+- The button on the last screen opens the Data and Systems strategic vision, which needs an organization sign-in. Keep it that way: this page is public.
 - Its numbers come from the queries in the maintainer's `prototype/data-entry-queries` folder (not in this repo) and from Asana.
 - One set of 5,640 lights (`#world`, one per ten teens) is drawn above every screen and flies from one picture to the next. Each screen's picture is an entry in `SC` in the page's script: a list of times and shapes. `fill()` turns any canvas drawing into lights.
 - The finale (56,395 lights, one per teen) has its own drawing code. The lights hand over to it and pick up again after. Tapping its flame zooms in to names: random picks from a written-in list of common first names, not records.
