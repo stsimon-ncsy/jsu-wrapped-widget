@@ -16,7 +16,7 @@ body{margin:0;display:grid;place-items:center;background:var(--gum);font:400 16p
 /* The card: a phone-shaped stage. Around it, the same color as the screen, darkened. */
 #card{position:relative;width:min(100vw,calc(var(--h) * .54));height:var(--h);border-radius:24px;overflow:hidden;container-type:inline-size;box-shadow:0 0 0 100vmax rgb(0 0 0/.22),0 18px 50px rgb(0 0 0/.3)}
 #deck{height:100%;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;outline:0}
-#deck::-webkit-scrollbar{display:none}
+#deck::-webkit-scrollbar,section::-webkit-scrollbar{display:none}section{scrollbar-width:none}
 /* each screen's contents are scaled by --z so they fill the card (set in JS); .ms is the measuring state */
 section>*{zoom:var(--z,1)}
 .ms{height:auto!important;align-self:flex-start}
@@ -90,9 +90,10 @@ label{display:block;margin-top:12px;font-size:14.5px}
 .berg .tip{font:700 17px/1.2 'Big Shoulders Display';margin-top:12px}
 /* AI names */
 .names{margin:22px 0 0;font:900 clamp(32px,12.4cqw,52px)/1.04 'Big Shoulders Display'}
-.nm{display:block;white-space:nowrap}.nm i{font-style:normal;display:inline-block;color:#fff}
+.nm{display:block;white-space:nowrap}
+.role{display:block;font:700 15px/1.2 'Atkinson Hyperlegible',system-ui,sans-serif;color:var(--lilac);margin:2px 0 10px;letter-spacing:.01em}.nm i{font-style:normal;display:inline-block;color:#fff}
 #ai.go .nm i{animation:dim .6s .5s both}#ai.go .nm .hot{animation:hot .7s .5s both}
-#ai.go .names .nm:nth-child(2) i{animation-delay:1.2s}#ai.go .names .nm:nth-child(3) i{animation-delay:1.9s}#ai.go .shout .nm i{animation:none}#ai.go .shout .nm .hot{animation:hot .7s 2.6s both}
+#ai.go .names .nm:nth-of-type(2) i{animation-delay:1.2s}#ai.go .names .nm:nth-of-type(3) i{animation-delay:1.9s}#ai.go .shout .nm i{animation:none}#ai.go .shout .nm .hot{animation:hot .7s 2.6s both}
 #ai.go .late{animation:late .6s 3.2s both}
 .shout{font:700 18px/1.2 'Big Shoulders Display';margin-top:14px;color:var(--lilac)}
 .shout .nm{display:inline}.shout .nm i{color:inherit}
@@ -106,6 +107,8 @@ label{display:block;margin-top:12px;font-size:14.5px}
 #cover .mark{position:absolute;top:32px;right:20px;width:auto;height:60px;z-index:1}
 .sig{display:flex;align-items:center;gap:8px;font-weight:700;margin-top:8px}.sig img{width:auto;height:84px}
 #cover li[hidden]{display:none}
+/* the mission sheet: each question may run onto a second ruled line */
+#why .head{height:auto;min-height:32px;line-height:32px;padding-top:4px;margin-bottom:-4px;padding-right:8px}#why .qs li{height:auto;min-height:32px;line-height:32px;white-space:normal;padding-right:8px}#why .qs .w{max-width:100%;position:relative;top:3px}#why .qs .n3{font-size:21px}
 /* a couple of names nobody can read */
 .mess .w{font-size:34px;letter-spacing:-3px;transform:skewX(-22deg) scaleX(.72);transform-origin:left;filter:blur(.5px)}
 .writes .w{display:inline-block;clip-path:inset(-12px 100% -12px -8px)}
@@ -276,10 +279,10 @@ body{--cw:min(100vw,calc(var(--h) * .54 * var(--zm,1)))}
 
 <section class="pine" data-icons="clock moon">
 <h2>Around the clock</h2>
-<div class="clock" id="clock" role="img" aria-label="Names entered each hour of the day, New York time. Every hour has entries. They peak in the afternoon, at 34,414 at 3 PM, and are lowest at 4 AM, with 483."></div>
+<div class="clock" id="clock" role="img" aria-label="Names entered each hour of the day, New York time. Every hour has entries. They peak in the afternoon, at 34,414 at 3 PM, and are lowest at 5 AM, with 475."></div>
 <div class="ticks" aria-hidden="true"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11 PM</span></div>
 <p>Not one hour of the day went by without a name coming in. By the time the West Coast logs off, Israel is logging on.</p>
-<p>Quietest hour: 4 AM, and still 483 names.</p>
+<p>Quietest hour: 5 AM, and still 475 names.</p>
 <p class="src">Names entered in 2026 in each hour, New York time.</p>
 </section>
 
@@ -317,8 +320,8 @@ body{--cw:min(100vw,calc(var(--h) * .54 * var(--zm,1)))}
 <section class="pine" data-icons="nametag nametag">
 <h2>Somebody typed that twice</h2>
 <div class="badges" aria-hidden="true"><div class="badge"><b>HELLO</b><small>my name is</small><span>Jacob</span></div><div class="badge"><b>HELLO</b><small>my name is</small><span>Jacob</span></div></div>
-<p class="big">4,668<small>duplicates merged</small></p>
-<p>Remember the second Jacob? This year 4,668 “new” teens turned out to be teens we already had, up 32% from last year.</p>
+<p class="big">4,668<small>duplicate records merged</small></p>
+<p>Remember the second Jacob? This year 4,668 “new” teen records, up 32% from last year, turned out to belong to 3,899 teens we already had.</p>
 <p>Two teens had eight extra records each. They're not eight times as busy.</p>
 </section>
 
@@ -362,17 +365,28 @@ body{--cw:min(100vw,calc(var(--h) * .54 * var(--zm,1)))}
 <div class="low">
 <p class="big">17,003<small>attendance reports at 4 AM</small></p>
 <p>If you have an event that day, the list is sitting in your inbox before the coffee's on.</p>
-<p>Plus 4,668 duplicates merged, quietly.</p>
+<p>Plus 4,668 duplicate records merged, quietly.</p>
 <p class="src">Most of our work happens below the surface. Automatic daily attendance emails in 2026, Eastern time.</p>
 </div>
+</section>
+
+<section class="pad writes" id="why" data-icons="heart magnifier">
+<div class="head">A name is just the beginning.</div>
+<ul class="hand qs">
+<li class="n1"><span class="w">Who came back?</span></li>
+<li class="n2"><span class="w">Who needs another invitation?</span></li>
+<li class="n1"><span class="w">Are we reaching the teens we set out to reach?</span></li>
+<li class="n3"><span class="w">Where are we making the deepest impact?</span></li>
+</ul>
+<h2 class="after">Every name you enter helps us answer a bigger question.</h2>
 </section>
 
 <section class="ink" id="ai" data-icons="sparkle heart">
 <h2>Meet the AI behind the data.</h2>
 <div class="names">
-<span class="nm" role="img" aria-label="Saadia Simon"></span>
-<span class="nm" role="img" aria-label="Baila Bachrach"></span>
-<span class="nm" role="img" aria-label="Libbie Bader"></span>
+<span class="nm" role="img" aria-label="Saadia Simon"></span><small class="role">Connecting Data to Strategy</small>
+<span class="nm" role="img" aria-label="Baila Bachrach"></span><small class="role">Making It All Work</small>
+<span class="nm" role="img" aria-label="Libbie Bader"></span><small class="role">Finding the Story in the Data</small>
 </div>
 <p class="shout">Shoutout to <span class="nm" role="img" aria-label="Eliyahu Rose"></span>, JSU Data Specialist, Expansion and Global Campus</p>
 <p class="tag late">People lead.<br>AI lends a hand.</p>
@@ -441,7 +455,7 @@ new ResizeObserver(fitWords).observe(cw.parentNode);
 // Fill each screen: scale its contents up (at most 1.45x) as far as they still fit, checked in the screen's tallest state.
 // The words and flame screens leave the cloud or flame out of the measure and keep part of the height for it. Runs on load and on resize only.
 let zk='';const zoomFit=()=>{const H=deck.clientHeight,key=deck.clientWidth+'x'+H;if(!H||key===zk)return;zk=key;
- for(const s of S){if(s.id==='open'||s.id==='cover')continue;const room=s.id==='words'?H*.55:s.querySelector('#flame')?H*.66:H-4;s.classList.add('ms');
+ for(const s of S){if(s.id==='open'||s.id==='cover')continue;const room=s.id==='words'?H*.55:s.querySelector('#flame')?H*.66:H-12;s.classList.add('ms');
   const ok=z=>{s.style.setProperty('--z',z);return s.offsetHeight<=room&&s.scrollWidth<=s.clientWidth+1};
   let lo=1,hi=1.45;if(ok(hi))lo=hi;else if(ok(lo))for(let i=0;i<7;i++){const m=(lo+hi)/2;ok(m)?lo=m:hi=m}
   s.style.setProperty('--z',lo.toFixed(3));s.classList.remove('ms')}};
@@ -450,7 +464,7 @@ let at=-1;
 const mark=()=>{const n=Math.round(deck.scrollLeft/deck.clientWidth);if(n===at)return;at=n;const s=S[n],cs=getComputedStyle(s);
  [...$('dots').children].forEach((d,i)=>d.className=i<=n?'on':'');
  $('at').textContent=`Screen ${n+1} of ${S.length}`;$('prev').disabled=n===0;$('next').disabled=n===S.length-1;
- S.forEach((x,i)=>x.inert=i!==n);for(const id of ['ai','rush','words'])$(id).classList.toggle('go',s===$(id));$('cover').classList.toggle('go',s===$('cover')&&ready);$('chan').classList.toggle('go',s===$('chan')&&ready);s===$('open')?openGo():openStop();
+ S.forEach((x,i)=>x.inert=i!==n);for(const id of ['ai','rush','words'])$(id).classList.toggle('go',s===$(id));$('cover').classList.toggle('go',s===$('cover')&&ready);$('chan').classList.toggle('go',s===$('chan')&&ready);$('why').classList.toggle('go',s===$('why')&&ready);s===$('open')?openGo():openStop();
  const [l,r]=(s.dataset.icons||'').split(' '),side=$('side');side.hidden=!l;side.querySelector('.l use').setAttribute('href','#i-'+l);side.querySelector('.r use').setAttribute('href','#i-'+r);
  side.classList.remove('pop');void side.offsetWidth;side.classList.add('pop');
  const bg=s.classList.contains('berg')?getComputedStyle(s.querySelector('.low')).backgroundColor:cs.backgroundColor;
@@ -461,7 +475,9 @@ const mark=()=>{const n=Math.round(deck.scrollLeft/deck.clientWidth);if(n===at)r
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const go=n=>deck.scrollTo({left:Math.max(0,Math.min(S.length-1,n))*deck.clientWidth,behavior:calm.matches?'auto':'smooth'});
 deck.addEventListener('scroll',mark,{passive:true});
-$('next').onclick=()=>go(at+1);$('prev').onclick=()=>go(at-1);$('again').onclick=()=>go(0);
+$('next').onclick=()=>go(at+1);$('prev').onclick=()=>go(at-1);// Play it again: back to the start, with both name guesses and the typing game cleared.
+$('again').onclick=()=>{done.clear();for(const [p,a,t] of [['pick','ans','top'],['pick2','ans2','top2']]){$(p).hidden=false;$(a).textContent='';$(t).hidden=true}
+ $('both').hidden=true;box.value='';t0=0;out.textContent='Nothing you type here is saved.';go(0)};
 addEventListener('keydown',e=>{if(e.target===box)return;const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();go(at+d)}});
 // The year as a flame: one dot per day, January 1 at the bottom. Drawn once per size, no animation loop.
 const cv=$('flame'),cx=cv.getContext('2d'),shape=new Path2D('M62 0C20 14 -4 48 6 78C12 100 28 112 44 118C62 112 72 98 70 82C68 64 46 52 48 34C49 20 56 10 62 0Z');
@@ -475,7 +491,7 @@ const draw=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const 
  pts.forEach(([x,y],i)=>{cx.beginPath();cx.arc(x,y,gap*.36,0,7);cx.fillStyle=dark.has(i)?'#fff':'#1a0f2e';cx.fill()})};
 let lastW=0;const ro=new ResizeObserver(()=>{const w=deck.clientWidth;if(w!==lastW){lastW=w;if(at>0)deck.scrollTo({left:at*w,behavior:'instant'})}draw()});ro.observe(cv);ro.observe(deck);
 // Cover: each name is written at its own pace, then the title is typed one letter at a time.
-let ready=false;const cover=$('cover'),chan=$('chan'),ty=cover.querySelector('.ty'),title=ty.textContent;
+let ready=false;const cover=$('cover'),chan=$('chan'),why=$('why'),ty=cover.querySelector('.ty'),title=ty.textContent;
 ty.innerHTML=[...title].map((c,k)=>c===' '?' ':`<i style="--k:${k}">${c}</i>`).join('');cover.style.setProperty('--n',title.length);
 // Extra names show only while a blank line is left above the title; measured on load and when the size changes.
 const xs=[...cover.querySelectorAll('li.x')];let coverH=0;
@@ -487,8 +503,8 @@ const fit=()=>{if(!ready||cover.clientHeight===coverH)return;coverH=cover.client
   li.style.cssText=`--del:${t.toFixed(2)}s;--dur:${dur.toFixed(2)}s;--w:${w.offsetWidth+4}px`;t+=dur+.28*f}
  cover.style.setProperty('--t0',t.toFixed(2)+'s')};
 // The Chanukah sheet writes itself the same way, then the words underneath come in.
-const pace=(sec,t=.4)=>{for(const li of sec.querySelectorAll('li')){const w=li.querySelector('.w'),dur=.1+w.textContent.length*.04;li.style.cssText=`--del:${t.toFixed(2)}s;--dur:${dur.toFixed(2)}s;--w:${w.offsetWidth+4}px`;t+=dur+.15}sec.style.setProperty('--t0',(t+.2).toFixed(2)+'s')};
-document.fonts.ready.then(()=>{ready=true;zk='';zoomFit();fit();cwh='';fitWords();pace(chan);ow=0;const c=S[at];cover.classList.toggle('go',c===cover);chan.classList.toggle('go',c===chan);if(c===$('open'))openGo()});
+const pace=(sec,t=.4,k=.04)=>{for(const li of sec.querySelectorAll('li')){const w=li.querySelector('.w'),dur=.1+w.textContent.length*k;li.style.cssText=`--del:${t.toFixed(2)}s;--dur:${dur.toFixed(2)}s;--w:${w.offsetWidth+4}px`;t+=dur+.15}sec.style.setProperty('--t0',(t+.2).toFixed(2)+'s')};
+document.fonts.ready.then(()=>{ready=true;zk='';zoomFit();fit();cwh='';fitWords();pace(chan);pace(why,.4,.022);ow=0;const c=S[at];cover.classList.toggle('go',c===cover);chan.classList.toggle('go',c===chan);why.classList.toggle('go',c===why);if(c===$('open'))openGo()});
 new ResizeObserver(fit).observe(cover);
 // Opening: the main Wrapped's first screen, a flame of lights (one per ten teens), drawn once.
 // After a moment the lights fall into rows of bits; about 2.4 seconds of movement, then nothing runs.
