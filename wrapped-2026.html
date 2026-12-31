@@ -92,7 +92,7 @@ select,input[type=text]{border:1.5px solid var(--line);background:#fff;border-ra
 .sorry{position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:10px;color:#fff;padding:24px;background:var(--night)}
 .editor details{margin:4px 0 14px}.editor summary{cursor:pointer;font-weight:700;font-size:15px;margin-bottom:10px}
 @media(min-width:960px){.studio.on{grid-template-columns:410px minmax(0,460px);justify-content:center;align-items:start;grid-template-rows:auto 1fr}.studio.on .linkbox{grid-column:1;width:100%;margin-top:0}.studio.on .editor{grid-column:2;grid-row:1/span 2}}
-body.public .top,body.public .linkbox,body.public .editor{display:none}
+body.public .top,body.public .linkbox,body.public .editor,body.public .maker,body.public .none{display:none}
 body.public .studio{gap:0}
 body.public,html:has(body.public){background:var(--night)}
 body.public .stagewrap{padding:0}
@@ -171,6 +171,8 @@ body.public,html:has(body.public){background:var(--night)}
 </style>
 </head>
 <body>
+<!-- Decide here, before the 270 KB of data below has arrived, or a slow phone shows the empty builder first. -->
+<script>if(!/^#builder\b/.test(location.hash))document.body.classList.add('public')</script>
 <header class="top">
   <div class="pick"><div class="modes" role="group" aria-label="National, region or chapter"><button id="k-national">National</button><button id="k-region">Region</button><button id="k-chapter">Chapter</button><button id="k-custom" hidden>Custom</button></div><label class="field" id="whofield"><span id="wholabel"></span><select id="who"></select></label><form class="new" id="newform" hidden><label class="field">Start a new one<input type="text" id="newname" maxlength="40" placeholder="e.g. Latte &amp; Learn"></label><button>Start</button></form></div>
   <div class="modes"><button id="m-image">Status image</button><button id="m-story">Interactive story</button></div>
@@ -1112,7 +1114,6 @@ $('#kids').onclick=e=>{const b=e.target.closest('button');if(b){trail=[];load(b.
 const known=m=>m&&DATA.some(r=>r.kind===m[1]&&r.slug===m[2]&&!r.small)?m:null;
 // The national story is the front door. #builder opens the image maker, #builder=chapter:slug opens it on one chapter.
 const building=/^#builder\b/.test(location.hash),asked=location.hash.match(/^#(?:play|builder)=(chapter|region|custom):([\w-]+)/),pub=!building;
-if(pub)document.body.classList.add('public');
 async function start(){
 // Approved edits first. If the service is slow or down, the story plays with our own numbers.
 if(EDITS_URL){
