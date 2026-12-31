@@ -153,7 +153,7 @@ label{display:block;margin-top:12px;font-size:14.5px}
 #spread .foot3.on{opacity:1}
 /* the finale: 56,395 points, one per teen, drawn live with WebGL; captions follow the clock in the script */
 #finale{background:#120c38;color:#fff;position:relative;touch-action:pan-x;cursor:crosshair}
-#fire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#fire,#fnames{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .cap{display:grid;position:relative;z-index:1;pointer-events:none}.cap>div{grid-area:1/1;opacity:0;transform:translateY(12px);transition:opacity .35s,transform .35s}
 .cap>.on{opacity:1;transform:none;transition:opacity .6s .25s,transform .6s .25s}
 .cap h2{color:var(--lemon);font-weight:900;font-size:clamp(36px,12cqw,54px);line-height:.95}
@@ -456,7 +456,7 @@ body{--cw:min(100vw,calc(var(--h) * .54 * var(--zm,1)))}
 </section>
 
 <section id="finale" data-icons="">
-<canvas id="fire" aria-hidden="true"></canvas>
+<canvas id="fire" aria-hidden="true"></canvas><canvas id="fnames" aria-hidden="true"></canvas>
 <p class="sr">The rows of bits from the opening tip into a rolling sea of data, then gather into a handwritten name, Noha. The last two letters trade places to spell Noah. Then the lights scatter and come together as a flame of 56,395 lights, one for every teen.</p>
 <div class="cap" id="cap" aria-hidden="true">
 <div><h2>Back to the data.</h2></div>
@@ -466,7 +466,7 @@ body{--cw:min(100vw,calc(var(--h) * .54 * var(--zm,1)))}
 <div><h2>Then we bring them all together.</h2></div>
 <div><p class="big"><span id="lit">56,395</span><small>lights. This time, one for every teen.</small></p></div>
 </div>
-<p class="foot" id="foot"><b>This isn't a video.</b> Your screen is drawing every light, live. Go ahead, touch the flame.</p>
+<p class="foot" id="foot"><b>This isn't a video.</b> Your screen is drawing every light, live. Touch the flame to find some names.</p>
 </section>
 
 <section class="gum mv" id="thanks" data-icons="heart check">
@@ -684,7 +684,7 @@ new ResizeObserver(()=>{if(S[at]===AS&&AD&&(aw!==AS.clientWidth||ah!==AS.clientH
 // in the handwritten name and in the flame; the shader moves it between them by the clock T (seconds). Runs only while on screen.
 const FN=$('finale'),fc=$('fire'),NT=56395,FT=[0,1.5,3.7,6.3,8.8,10.8],FEND=13.7;
 const VS=`attribute vec2 aG;attribute vec3 aN;attribute vec3 aF;attribute vec4 aS;
-uniform float T,D,K,tap,cell;uniform vec2 V,P,Q;uniform float pw,flameY,midY,W;varying vec4 c;varying float soft;
+uniform float T,D,K,tap,cell;uniform vec2 V,P,Q;uniform float pw,flameY,midY,W,zm,zu;uniform vec2 F;varying vec4 c;varying float soft;
 float st(float a,float d){return smoothstep(0.,1.,(T-a)/d);}
 mat2 rot(float a){float s=sin(a),k=cos(a);return mat2(k,-s,s,k);}
 void main(){
@@ -709,6 +709,7 @@ void main(){
  float z=850./(850.-min(p.z,700.));vec2 s=p.xy*z;
  vec2 d=s-P;float l=length(d)+.01;s+=d/l*exp(-l*l/2600.)*46.*pw;
  d=s-Q;l=length(d)+.01;float ring=l-tap*520.;s+=d/l*exp(-ring*ring/1400.)*44.*exp(-tap*2.2);
+ s=(s-F)*zm+mix(F,vec2(0.,midY),zu);
  gl_Position=vec4(s.x/V.x*2.,-s.y/V.y*2.,0.,1.);
  vec3 bit=aS.w<.42?vec3(1.,.89,.36):vec3(.5,.44,.72);
  vec3 name=mix(vec3(1.,.9,.5),vec3(1.,.42,.66),abs(sign(aN.z))*(1.-sw));
@@ -717,18 +718,18 @@ void main(){
  vec3 k=mix(mix(bit,name,nm),mix(vec3(.79,.72,1.),vec3(1.,.89,.36),aS.y),bu);k=mix(k,hot*tw,fl);
  float al=mix(mix(mix(.95,.6,tip),.34,nm),.5,bu);al=mix(al,.5,fl)*mix(1.,(1.-e)*2.2,em*fl);
  al*=mix(1.,smoothstep(-900.,100.,p.z),tip*(1.-nm));
- c=vec4(k,al);soft=max(nm,fl);
- gl_PointSize=max(1.,D*z*mix(mix(cell*.72,1.35,nm),mix(1.9,3.4,step(.9,aS.z)),fl));}`;
+ c=vec4(k,al*mix(1.,.42,zu));soft=max(nm,fl);
+ gl_PointSize=max(1.,mix(1.,3.4,zu)*D*z*mix(mix(cell*.72,1.35,nm),mix(1.9,3.4,step(.9,aS.z)),fl));}`;
 const FS=`precision mediump float;varying vec4 c;varying float soft;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(c.rgb,c.a*mix(1.,smoothstep(1.,.15,r)*1.25,soft));}`;
 let gl=null,gp,U,fw=0,fh=0,FD=null,FK=1,FC=2,fY=0,mY=0,fraf=0,fT=0,flast=0,fstep=-1,ppw=0,pon=0,tapT=9,PX=0,PY=0,QX=0,QY=0;
 const fsetup=()=>{gl=fc.getContext('webgl',{alpha:false,antialias:false,depth:false});if(!gl)return;
  gp=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,VS.replace(/^/,'precision highp float;')],[gl.FRAGMENT_SHADER,FS]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)&&!gl.isContextLost())console.error(gl.getShaderInfoLog(o));gl.attachShader(gp,o)}
- gl.linkProgram(gp);gl.useProgram(gp);U={};for(const n of ['T','D','K','tap','cell','V','P','Q','pw','flameY','midY','W'])U[n]=gl.getUniformLocation(gp,n);
+ gl.linkProgram(gp);gl.useProgram(gp);U={};for(const n of ['T','D','K','tap','cell','V','P','Q','pw','flameY','midY','W','zm','zu','F'])U[n]=gl.getUniformLocation(gp,n);
  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());let o=0;for(const [n,k] of [['aG',2],['aN',3],['aF',3],['aS',4]]){const l=gl.getAttribLocation(gp,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,k,gl.FLOAT,false,48,o);o+=k*4}
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.clearColor(18/255,12/255,56/255,1);if(FD)gl.bufferData(gl.ARRAY_BUFFER,FD,gl.STATIC_DRAW)};
 // Every point's places, worked out once per size, measured from the middle of the screen.
 const flay=()=>{const w=FN.clientWidth,h=FN.clientHeight;if(!w||!h)return false;if(w===fw&&h===fh&&FD)return true;fw=w;fh=h;
- const d=Math.min(2.5,Math.max(2,(devicePixelRatio||1)*(fc.getBoundingClientRect().width/w||1)));fc.width=Math.round(w*d);fc.height=Math.round(h*d);
+ const d=Math.min(2.5,Math.max(2,(devicePixelRatio||1)*(fc.getBoundingClientRect().width/w||1)));fc.width=Math.round(w*d);fc.height=Math.round(h*d);fn.width=fc.width;fn.height=fc.height;
  const cap=$('cap'),top=cap.offsetTop+cap.offsetHeight+14,bot=$('foot').offsetTop-12,H=bot-top;mY=(top+bot)/2-h/2;
  const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});c.width=900;c.height=360;
  const R=()=>(seed=seed*16807%2147483647)/2147483647;seed=23;
@@ -750,16 +751,36 @@ const flay=()=>{const w=FN.clientWidth,h=FN.clientHeight;if(!w||!h)return false;
   FD[j++]=R();FD[j++]=R();FD[j++]=R();FD[j++]=R()}
  if(gl)gl.bufferData(gl.ARRAY_BUFFER,FD,gl.STATIC_DRAW);return true};
 const fdraw=()=>{if(!gl){const g=fc.getContext('2d'),r=fc.width/fw;if(!g)return;g.setTransform(r,0,0,r,fc.width/2,fc.height/2);g.clearRect(-fw,-fh,fw*2,fh*2);g.globalAlpha=.55;for(let i=0;i<NT;i++){const j=i*12;g.fillStyle=i%9?'#ffb43c':'#fff';g.fillRect(FD[j+5],FD[j+6]+fY,1.2,1.2)}return}
- gl.viewport(0,0,fc.width,fc.height);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1f(U.T,fT);gl.uniform1f(U.D,fc.width/fw);gl.uniform1f(U.K,FK);gl.uniform1f(U.cell,FC);gl.uniform1f(U.tap,tapT);gl.uniform2f(U.V,fw,fh);gl.uniform2f(U.P,PX,PY);gl.uniform2f(U.Q,QX,QY);gl.uniform1f(U.pw,ppw);gl.uniform1f(U.flameY,fY);gl.uniform1f(U.midY,mY);gl.uniform1f(U.W,fw);gl.drawArrays(gl.POINTS,0,NT)};
+ gl.viewport(0,0,fc.width,fc.height);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1f(U.T,fT);gl.uniform1f(U.D,fc.width/fw);gl.uniform1f(U.K,FK);gl.uniform1f(U.cell,FC);gl.uniform1f(U.tap,tapT);gl.uniform2f(U.V,fw,fh);gl.uniform2f(U.P,PX,PY);gl.uniform2f(U.Q,QX,QY);gl.uniform1f(U.pw,ppw);gl.uniform1f(U.flameY,fY);gl.uniform1f(U.midY,mY);gl.uniform1f(U.W,fw);gl.uniform1f(U.zu,fzu);gl.uniform1f(U.zm,Math.pow(ZM,fzu));gl.uniform2f(U.F,FX,FY);gl.drawArrays(gl.POINTS,0,NT)};
 const fsay=()=>{let n=0;while(n<5&&fT>=FT[n+1])n++;if(n!==fstep){fstep=n;[...$('cap').children].forEach((e,i)=>e.classList.toggle('on',i===n))}
  const u=Math.min(1,Math.max(0,(fT-FT[5])/(FEND-FT[5])));$('lit').textContent=fmt(Math.round(NT*u*u*(3-2*u)));$('foot').classList.toggle('on',u===1)};
-const floop=now=>{const dt=Math.min(.05,(now-flast)/1000);flast=now;fT+=dt;tapT+=dt;ppw+=(pon-ppw)*Math.min(1,dt*7);fsay();fdraw();fraf=requestAnimationFrame(floop)};
+const floop=now=>{const dt=Math.min(.05,(now-flast)/1000);flast=now;tapT+=dt;fzu=zoomU();fT+=dt*(1-.985*Math.min(1,fzu*1.6));ppw+=(pon*Math.max(0,1-fzu*6)-ppw)*Math.min(1,dt*7);fsay();fdraw();fnames();fraf=requestAnimationFrame(floop)};
 function finStop(){cancelAnimationFrame(fraf);fraf=0}
-function finGo(){finStop();if(!ready||!flay())return;if(!gl)fsetup();fT=0;tapT=9;ppw=pon=0;fstep=-1;
+function finGo(){finStop();if(!ready||!flay())return;if(!gl)fsetup();fT=0;tapT=9;fza=false;fzu=0;fnames();ppw=pon=0;fstep=-1;
  if(calm.matches||!gl){fT=60;fsay();$('foot').classList.remove('on');fdraw();return}flast=performance.now();fraf=requestAnimationFrame(floop)}
 fc.addEventListener('webglcontextlost',e=>{e.preventDefault();finStop()});fc.addEventListener('webglcontextrestored',()=>{fsetup();if(S[at]===FN&&!FN.classList.contains('hold'))finGo()});
+// Tap the flame: it ripples, time slows, and the camera dives in between the lights to a few names, then pulls back.
+// The names are picked at random from the same list of common first names as act three (NM), never from records.
+const fn=$('fnames'),fx=fn.getContext('2d'),ZM=20;let fza=false,FX=0,FY=0,FNM=[],fzu=0;
+const FF=[["'Nanum Pen Script'",1],["'Reenie Beanie'",1],["'Gochi Hand'",.76]],MORE='Rebecca,Jordan,Lauren,Jake,Olivia,Alex,Nate,Julia,Mia,Rose,Tamar,Yael,Avi,Miriam,Dov,Esther,Moshe,Chaya,Shoshana,Rivka,Zach,Ryan,Danielle,Michael,Jenna,Samantha,Ilana,Noa,Orly,Gavi,Ezekiel,Benny,Tova,Akiva,Penina,Elana,Lev,Aviva,Joey,Kayla,Matthew,Nina,Oren,Batya,Elijah,Sadie,Hudson,Ava,Charlie,Hailey'.split(',');
+const GLOW=(()=>{const c=document.createElement('canvas'),x=c.getContext('2d');c.width=c.height=64;const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.25,'#ffe45c');g.addColorStop(.4,'rgba(255,170,50,.4)');g.addColorStop(1,'rgba(255,140,30,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return c})();
+const sstep=(a,b,v)=>{const u=Math.min(1,Math.max(0,(v-a)/(b-a)));return u*u*(3-2*u)};
+const zoomU=()=>fza?sstep(.3,1.6,tapT)*(1-sstep(4.6,5.8,tapT)):0;
+const fdive=()=>{if(!gl||calm.matches||!fraf||fT<FEND)return false;let b=0,bd=1e9;for(let i=0;i<NT;i+=17){const j=i*12,d=Math.hypot(FD[j+5]-QX,FD[j+6]+fY-QY);if(d<bd){bd=d;b=j}}
+ if(bd<14){FX=QX;FY=QY}else{FX=FD[b+5]*.8;FY=(FD[b+6])*.8+fY}
+ // Pack names from big (close) to small (far) into the open space, none overlapping.
+ const t=$('cap').offsetTop+$('cap').offsetHeight+8,H=$('foot').offsetTop-8-t,W=fw-20,all=[...NM,...MORE],pool=[];FNM=[];const put=[];
+ for(const [z,n] of [[.115,7],[.082,16],[.06,34],[.045,70]])for(let c=0,m=0;c<n&&m<n*40;m++){if(!pool.length)pool.push(...all.slice().sort(()=>Math.random()-.5));const nm=pool[pool.length-1],f=FF[Math.random()*3|0],s=fw*z*f[1];fx.setTransform(1,0,0,1,0,0);fx.font=`${s}px ${f[0]},cursive`;const w=fx.measureText(nm).width+s*.75,h=s*.92,x=Math.random()*(W-w),y=Math.random()*(H-h);
+  if(put.some(b=>x<b[0]+b[2]&&x+w>b[0]&&y<b[1]+b[3]&&y+h>b[1]))continue;put.push([x-3,y-1,w+6,h+2]);pool.pop();c++;FNM.push({n:nm,x:x+s*.3-W/2,y:y+h/2-H/2,s,f:f[0],q:z/.115,d:Math.random()})}
+ fza=true;return true};
+const fnames=()=>{const w=fw,h=fh,u=fzu,r=fn.width/w;if(!u&&!fn.dataset.on)return;fn.dataset.on=u?1:'';fx.setTransform(r,0,0,r,fn.width/2,fn.height/2);fx.clearRect(-w/2,-h/2,w,h);if(!u)return;
+ fx.textBaseline='middle';
+ for(const p of FNM){const a=sstep(.5+p.d*.3,.75+p.d*.25,u);if(!a)continue;const k=Math.pow(ZM,(u-1)*(.55+.45*p.q)),x=p.x*k,y=mY+p.y*k+Math.sin(tapT*1.3+p.d*12)*2*p.q,R=p.s*.42;
+  fx.globalAlpha=a*(.5+.5*p.q);fx.drawImage(GLOW,x-R,y-R,R*2,R*2);fx.font=`${p.s*(.4+.6*k)}px ${p.f},cursive`;fx.fillStyle=p.q>.6?'#fff':'#ffe9b0';fx.fillText(p.n,x+p.s*.3,y)}
+ fx.globalAlpha=1};
 const fat=e=>{const r=FN.getBoundingClientRect();return [((e.clientX-r.left)/r.width-.5)*fw,((e.clientY-r.top)/r.height-.5)*fh]};
-FN.addEventListener('pointermove',e=>{[PX,PY]=fat(e);pon=1});FN.addEventListener('pointerdown',e=>{[PX,PY]=[QX,QY]=fat(e);pon=1;tapT=0});
+FN.addEventListener('pointermove',e=>{[PX,PY]=fat(e);pon=1});FN.addEventListener('pointerdown',e=>{[PX,PY]=fat(e);pon=1});
+FN.addEventListener('click',e=>{const p=fat(e);if(fza&&tapT<5.8){if(tapT>1.6&&tapT<4.6)tapT=4.6;return}[QX,QY]=p;tapT=0;fza=false;fdive()});
 for(const t of ['pointerleave','pointercancel'])FN.addEventListener(t,()=>pon=0);FN.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')pon=0});
 new ResizeObserver(()=>{if(S[at]!==FN||!FD||(fw===FN.clientWidth&&fh===FN.clientHeight))return;if(flay()&&!fraf)fdraw()}).observe(FN);
 // THE SWARM. 5,640 lights (one per ten teens) that carry the whole story. Every light has a place and a speed, and is pulled

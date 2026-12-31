@@ -141,6 +141,6 @@ and the people it thanks.
 - The opening screen reuses the national numbers from `data.json` (56,395 teens, 14 regions). Change both if those numbers change.
 - Its numbers come from the queries in the maintainer's `prototype/data-entry-queries` folder (not in this repo) and from Asana.
 - One set of 5,640 lights (`#world`, one per ten teens) is drawn above every screen and flies from one picture to the next. Each screen's picture is an entry in `SC` in the page's script: a list of times and shapes. `fill()` turns any canvas drawing into lights.
-- Act three (names, flame, report, map) and the finale (56,395 lights, one per teen) have their own drawing code. The lights hand over to them and pick up again after. The report and map in act three are made up, not real results.
+- Act three (names, flame, report, map) and the finale (56,395 lights, one per teen) have their own drawing code. The lights hand over to them and pick up again after. The report and map in act three are made up, not real results. Tapping the finale's flame zooms in to names. Those, and the names in act three, are random picks from a written-in list of common first names, not records.
 - Only the screen being looked at animates. Some screens keep moving while they are open (the clock, dreidel, gears, iceberg, heart, act three and the finale); the others stop once they settle.
 - With reduced motion on, every screen shows its finished picture. Without WebGL, the lights are drawn on a plain canvas.
