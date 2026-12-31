@@ -6230,8 +6230,9 @@
 
     var base = getAssetBase(target, {}).replace(/assets\/?(\?.*)?$/, "");
     // ?team=data opens the Data and Systems year in review for staff instead. It is not linked from the story.
+    // Adding &play=1 starts it playing by itself, for showing at a meeting.
     if (String(getSearchValue(url, ["team"]) || "").toLowerCase() === "data") {
-      return base + "data-team-2026.html";
+      return base + "data-team-2026.html" + (parseBooleanFlag(getSearchValue(url, ["play"])) === true ? "?play=1" : "");
     }
     var region = getRegionParam(url);
     var chapter = getSearchValue(url, ["chapter"]);
@@ -6280,8 +6281,9 @@
 
     var frame = root.document.createElement("iframe");
     frame.src = frameUrl;
-    frame.title = /data-team-2026\.html$/.test(frameUrl) ? "NCSY Data and Systems Wrapped 2026" : "JSU/NCSY Wrapped 2026";
-    frame.setAttribute("allow", "web-share; clipboard-write");
+    var isDataTeam = /data-team-2026\.html/.test(frameUrl);
+    frame.title = isDataTeam ? "NCSY Data and Systems Wrapped 2026" : "JSU/NCSY Wrapped 2026";
+    frame.setAttribute("allow", "web-share; clipboard-write" + (isDataTeam ? "; screen-wake-lock" : ""));
     frame.style.cssText = "border:0;display:block;width:100%;border-radius:12px";
     target.style.maxWidth = "1180px";
     target.innerHTML = "";
