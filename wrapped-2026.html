@@ -746,12 +746,12 @@ function ways(r){
 function involved(){
   track('involved_open','end');$('#joinh').textContent=$('#gi').textContent;
   $('#joins').innerHTML=ways(rec).map(([k,h,p,u])=>`<a data-way="${k}" class="${k==='donate'?'give':''}" href="${u}" target="_blank" rel="noopener"><b>${esc(h)}</b><span>${esc(p)}</span></a>`).join('');
-  askForm(r=>{if(!r&&!panel()&&scenes[at].k==='end')$('#join').showModal()});
+  askForm(r=>{if(r)$('#join').close();else if(!panel()&&scenes[at].k==='end')$('#join').showModal()});
 }
-// The ncsy.org page holds the real form, so ask it to open that over the story. No answer (opened directly, or no form there) means the links above.
+// The ncsy.org page holds the real form, so ask it to open that over the story. No answer (opened directly, or no form there) means the links above. A slow phone may answer late, and then the form replaces them.
 function askForm(done){
   if(window===parent||!pub)return done(false);
-  const hear=e=>{if(e.source===parent&&e.data&&e.data.jsuWrappedForm==='open')end(true)},end=v=>{clearTimeout(t);removeEventListener('message',hear);done(v)},t=setTimeout(end,500,false);
+  const hear=e=>{if(e.source===parent&&e.data&&e.data.jsuWrappedForm==='open')end(true)},end=v=>{clearTimeout(t);if(v)removeEventListener('message',hear);done(v)},t=setTimeout(end,900,false);
   addEventListener('message',hear);
   parent.postMessage({jsuWrappedForm:{title:$('#gi').textContent,story:rec.kind==='national'?'':rec.name+(rec.kind==='region'?' region':''),region:rec.kind==='region'?rec.name:rec.region||'',link:link(),links:ways(rec).map(([way,text,,url])=>({way,text,url}))}},'*');
 }

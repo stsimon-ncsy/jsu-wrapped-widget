@@ -188,6 +188,87 @@ body:has(#jsu-wrapped-wordpress-shell) {
   font-size: 16px;
 }
 
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .gform_wrapper.gravity-theme .ginput_complex {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr 1fr;
+}
+
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .gform_wrapper.gravity-theme .ginput_complex > span {
+  margin: 0;
+  padding: 0;
+  width: auto;
+}
+
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .gform_wrapper.gravity-theme .gfield_required,
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .gform_wrapper.gravity-theme .gfield_validation_message,
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .gform_wrapper.gravity-theme .gform_validation_errors,
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .gform_wrapper.gravity-theme .gform_validation_errors h2,
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .gform_wrapper.gravity-theme .gfield_error label,
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .gform_wrapper.gravity-theme .gfield_error legend {
+  color: #ffd27a;
+}
+
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .gform_wrapper.gravity-theme .gfield_validation_message,
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .gform_wrapper.gravity-theme .gform_validation_errors {
+  background: rgba(255, 210, 122, 0.12);
+  border-color: #ffd27a;
+}
+
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .gform_wrapper.gravity-theme .gfield_error .gchoice label {
+  color: #ffffff;
+}
+
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .gform_wrapper.gravity-theme .gfield_error .gchoice input:checked + label {
+  color: #17103f;
+}
+
+/* Choices are tap buttons. The real checkbox stays for keyboards and screen readers. */
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .gfield--type-checkbox .gfield_checkbox {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .gfield--type-checkbox .gchoice {
+  margin: 0;
+  position: relative;
+}
+
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .gfield--type-checkbox .gchoice input {
+  height: 100%;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  position: absolute;
+  width: 100%;
+}
+
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .gfield--type-checkbox .gchoice label {
+  border: 1.5px solid rgba(255, 255, 255, 0.4);
+  border-radius: 999px;
+  color: #ffffff;
+  cursor: pointer;
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0;
+  max-width: none;
+  padding: 11px 16px;
+}
+
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .gfield--type-checkbox .gchoice input:checked + label {
+  background: #ffc24a;
+  border-color: #ffc24a;
+  color: #17103f;
+}
+
+#jsu-wrapped-wordpress-shell .jsuw-form-dialog .gfield--type-checkbox .gchoice input:focus-visible + label {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+
 #jsu-wrapped-wordpress-shell .jsuw-form-dialog .jsuw-form-links {
   display: flex;
   flex-wrap: wrap;
