@@ -159,7 +159,7 @@ body.public,html:has(body.public){background:var(--night)}
 .kids div{display:flex;flex-wrap:wrap;gap:8px}
 .kids button{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;font-weight:600;font-size:14px;cursor:pointer}
 .food{position:absolute;left:26px;right:26px;top:33%;z-index:2;margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:12px 26px;align-items:baseline;pointer-events:none}
-.food b{font-size:calc(25px + 41px*var(--z));font-weight:900;font-stretch:115%;line-height:1;letter-spacing:-.02em;color:#ffd27a}.food span{font-size:calc(17px + 9px*var(--z));font-weight:600;margin-left:8px}
+.food li{white-space:nowrap}.food b{font-size:calc(25px + 41px*var(--z));font-weight:900;font-stretch:115%;line-height:1;letter-spacing:-.02em;color:#ffd27a}.food span{font-size:calc(17px + 9px*var(--z));font-weight:600;margin-left:8px}
 .types b{font-size:58px;font-weight:900;font-stretch:118%;line-height:.95;letter-spacing:-.03em}
 .types span{font-size:20px;font-weight:600}
 /* short screens: laptops and phones under the ncsy.org header */
@@ -726,7 +726,10 @@ function arrange(k){
     let s=col*.8,per=1;const most=Math.max(...shares);for(;s>.4;s*=.97){per=Math.max(1,Math.floor(col*.8/s));if(Math.ceil(most/per)*s<=base-top)break}
     let q=0;shares.forEach((c,g)=>{const x0=left+col*g+(col-(per-1)*s)/2;for(let i=0;i<c;i++)t[q++]=[x0+(i%per)*s,base-10-(i/per|0)*s,s,0,1];tag(left+col*(g+.5),base-10-Math.ceil(c/per)*s-34,`<b>${pct[g]}%</b>`,'grade');tag(left+col*(g+.5),base+6,'Grade '+(g+9),'grade')});glimmer(0,q);for(let i=q;i<n;i++)t[i]=[mid,base,4,0,0]}
   // longer wording pushes the list down, and what no longer fits drops off the end
-  if(k==='food'){const f=$('#scene .food');f.style.top=Math.max(vh*.33,y0+8)+'px';while(f.children.length>1&&f.offsetTop+f.offsetHeight>y1)f.lastChild.remove()}
+  if(k==='food'){const f=$('#scene .food');
+    // a long word is made smaller, so its number stays on the screen
+    for(const l of f.children){const b=l.firstChild,room=f.clientWidth-l.lastChild.offsetWidth-8;b.style.fontSize='';if(b.offsetWidth>room)b.style.fontSize=parseFloat(getComputedStyle(b).fontSize)*room/b.offsetWidth*.99+'px'}
+    f.style.top=Math.max(vh*.33,y0+8)+'px';while(f.children.length>1&&f.offsetTop+f.offsetHeight>y1)f.lastChild.remove()}
   if(k==='food'||k==='types'){const at=clear('#scene h2,#scene .copy p,#scene .food b,#scene .food span,#scene .shouts b,#scene .shouts span'),dim=Math.max(.13,Math.min(.6,500/n));for(let i=0;i<n;i++)t[i]=[...at(),5,i%2,dim]}
   if(k==='new'){const f=Math.round(rec.fresh/S),b=n-f,q=Math.sqrt(f)+Math.sqrt(b),R=Math.min((vw-70)/2,(y1-y0-72)/2*q/Math.max(Math.sqrt(f),Math.sqrt(b))),r1=R*Math.sqrt(f)/q,r2=R*Math.sqrt(b)/q,m=Math.max(r1,r2),gap=(vw-2*r1-2*r2)/3,x1=gap+r1,x2=vw-gap-r2,y=Math.max(y0+m,Math.min(vh*.5,y1-m-64));put(disc(f,x1,y,r1),0,1);put(disc(b,x2,y,r2),1,.9,f);const cl=v=>Math.max(75,Math.min(vw-75,v));tag(cl(x1),y+m+16,`<b style="color:#ffd27a">${fmt(rec.fresh)}</b>new this year`);tag(cl(x2),y+m+16,`<b>${fmt(rec.teens-rec.fresh)}</b>already family`)}
   if(k==='back'){const m=Math.round(n*rec.repeat);const Q=Math.min(vw*.35,(y1-y0)/2),yy=Math.max(y0+Q,Math.min(vh*.62,y1-Q));put(disc(m,mid,yy,Q));for(let i=m;i<n;i++){let x,y=0;for(let q=0;q<20&&y<y0+4;q++){const a=r()*6.28,R=Q*(1.15+r()*.55);x=mid+Math.cos(a)*R;y=yy+Math.sin(a)*R}t[i]=[x,Math.max(y,y0+4),6,1,.35]}}
