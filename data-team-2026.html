@@ -44,8 +44,8 @@ button:hover{background:currentColor}button:hover>span{color:var(--hov,#fff)}
 :focus-visible{outline:3px solid currentColor;outline-offset:3px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* the legal pad: one ruled line every 32px, lined up with the handwriting */
-.pad{background:var(--pad);color:var(--ink);background-image:repeating-linear-gradient(transparent 0 calc(32px * var(--z,1) - 1px),var(--rule) 0 calc(32px * var(--z,1)));background-position:0 34px;position:relative}
-.pad::before{content:"";position:absolute;left:calc(22px + 22px * var(--z,1));top:0;bottom:0;width:2px;background:var(--margin);opacity:.7}
+.pad{background:var(--pad);color:var(--ink);position:relative}
+.pad::before{content:none;position:absolute;left:calc(22px + 22px * var(--z,1));top:0;bottom:0;width:2px;background:var(--margin);opacity:.7}
 .hand{position:relative;margin:0 0 0 34px;padding:0;list-style:none;color:var(--pen)}
 .hand li{height:32px;line-height:36px;white-space:nowrap;position:relative}
 .head{font:28px 'Nanum Pen Script',cursive;color:var(--pen);margin:0 0 0 34px;height:32px;line-height:36px;position:relative}
@@ -61,9 +61,7 @@ input{font:700 19px 'Atkinson Hyperlegible',system-ui,sans-serif;width:100%;heig
 label{display:block;margin-top:12px;font-size:14.5px}
 #time{min-height:5.5em}#time b{font:900 30px/1.1 'Big Shoulders Display';display:block}
 /* charts */
-.clock,#week{display:flex;align-items:flex-end;gap:2px;height:clamp(110px,24vh,170px);margin:auto 0 0}
-.clock i,#week i{flex:1;background:currentColor;border-radius:2px 2px 0 0}
-#week{gap:3px}#week b{flex:5;align-self:center;text-align:center;font:700 22px 'Big Shoulders Display'}
+#week .none{font:700 22px 'Big Shoulders Display'}
 .ticks{display:flex;justify-content:space-between;font:700 13px 'Big Shoulders Display';margin-top:5px}
 .pine .ticks{color:var(--lemon)}
 /* quiz */
@@ -198,6 +196,34 @@ label{display:block;margin-top:12px;font-size:14.5px}
 .badge b{display:block;background:var(--margin);color:#fff;font:900 22px/1.1 'Big Shoulders Display';padding:5px 0 0;letter-spacing:.06em}
 .badge small{display:block;background:var(--margin);color:#fff;font-size:11px;padding-bottom:5px}
 .badge span{display:block;font:44px/1.3 'Nanum Pen Script',cursive;padding:4px 0 8px}
+#flame{margin-bottom:18px}
+/* the swarm: 5,640 lights on one canvas above every screen; each screen tells them what to become */
+#world{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.meas *,.meas *::after{animation:none!important;transition:none!important}
+.stage{flex:1 1 0;min-height:110px;margin-top:14px;width:100%;position:relative}.ms .stage{display:none}
+.mv>*{opacity:0}.mv.go>*{animation:rise .6s calc(.15s + var(--i,0)*.12s) cubic-bezier(.2,.8,.25,1) both}.mv.go>.stage,.mv>.stage{opacity:1;animation:none}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.mv h2{animation:none!important;opacity:1}.mv h2 .wd{display:inline-block;opacity:0}.mv.go h2 .wd{animation:word .55s calc(.05s + var(--j)*.055s) cubic-bezier(.2,1.3,.4,1) both}
+@keyframes word{from{opacity:0;transform:translateY(.7em) rotate(6deg)}to{opacity:1;transform:none}}
+#flame,.copy.dots,.dotted{visibility:hidden}
+#clock{min-height:230px}#clock span{position:absolute;font:700 14px 'Big Shoulders Display';color:var(--lemon);transform:translate(-50%,-50%);white-space:nowrap}
+#clock b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;font:900 26px/1 'Big Shoulders Display';color:#fff}#clock b small{display:block;font:700 14px 'Big Shoulders Display';color:var(--lemon);margin-top:3px}
+#week{min-height:150px}#week b{position:absolute;left:58.5%;bottom:0;transform:translateX(-50%);font:700 22px 'Big Shoulders Display';opacity:0;transition:opacity .6s}#week b.on{opacity:1}
+#sabb{transition:background-color .9s,color .9s}#sabb.hush{background:#1a0f2e;color:#ffe45c}#sabb.hush>*:not(.stage){opacity:0!important;transition:opacity .5s}
+#sabb.wait .ticks{opacity:0!important}#sabb>*:not(.stage){transition:opacity .6s}
+.q[hidden]{display:none!important}.q .more{margin-top:12px}.more:hover>span{color:var(--gum)}
+#latte .rows{padding-right:34px;opacity:1;animation:none}#latte .rows>*{opacity:0;transition:opacity .4s}#latte .rows.pour>*{opacity:1}#latte .rows i{background:none}#latte .rows i.in span{left:calc(100% + 6px);right:auto;color:inherit}
+#greatest .tracks li{border-color:transparent;opacity:0;padding:7px 0 10px}#greatest.go .tracks li{animation:rise .5s calc(1.7s + var(--i)*.13s) both}#greatest>.tracks{opacity:1;animation:none}
+#words.go .cloud span{animation-delay:calc(1.7s + var(--k)*45ms)}#gears{flex:none;height:74px;min-height:0;margin-top:8px}
+#bergst{flex:none;height:clamp(110px,21cqh,190px);min-height:0;margin-top:0;background:linear-gradient(var(--lilac) 27%,var(--ink) 27%)}.berg .low{border-top:0}.berg .top{display:block;margin:0}.ms #bergst{display:block}
+.berg .low .big,.berg .low .tip{margin-top:0}
+#ai.pre .names,#ai.pre .shout,#ai.pre .late{opacity:0}#ai .names,#ai .shout{transition:opacity .5s}
+#names,#fire,#sparks{transition:opacity .5s}.hold #names,.hold #fire,.hold #sparks{opacity:0}
+#spin{min-height:80px;flex:1 1 0}#qm{min-height:90px}
+#ty{min-height:190px}#ty+p{margin-top:6px}
+@media(prefers-reduced-motion:reduce){.mv.go *,.mv.go>*,#sabb,#ai *{animation-duration:1ms!important;animation-delay:0s!important;transition:none!important}}
+@media(max-height:700px){#ty{min-height:130px}.sig img{height:56px}.end,.sig{margin-top:8px}.team{margin-top:10px}#bergst{height:84px}.berg .top{padding:28px 22px 6px}.berg .low{padding-top:8px}.berg .low p{margin-top:7px}#ai{padding-top:28px}#clock{min-height:200px}}
+#type #time{min-height:8.4em}
 /* around the card: doodles of the year, the same color as the screen's text */
 body::before{content:"";position:fixed;inset:0;background:currentColor;opacity:.13;-webkit-mask:var(--tile) 0 0/440px 440px repeat;mask:var(--tile) 0 0/440px 440px repeat;transition:color .45s}
 body{--cw:min(100vw,calc(var(--h) * .54 * var(--zm,1)))}
@@ -238,10 +264,10 @@ body{--cw:min(100vw,calc(var(--h) * .54 * var(--zm,1)))}
 </svg>
 <div id="card">
 <div id="dots" aria-hidden="true"></div>
+<canvas id="world" aria-hidden="true"></canvas>
 <main id="deck" tabindex="0" aria-label="Data and Systems Wrapped 2026">
 
 <section id="open" data-icons="">
-<canvas id="lights" aria-hidden="true"></canvas>
 <div class="opc">
 <div class="main"><h2>JSU and NCSY, this is your year in lights</h2><p>56,395 teens. 14 regions. One light for every ten teens.</p></div>
 <div class="data"><h2>Underneath, it's all data.</h2><p>Every one of those lights is rows and rows of it. And every row started with somebody typing a name.</p></div>
@@ -274,44 +300,45 @@ body{--cw:min(100vw,calc(var(--h) * .54 * var(--zm,1)))}
 <p class="by">From NCSY Data and Systems</p>
 </section>
 
-<section class="gum" data-icons="calendar check">
+<section class="gum mv" id="year" data-icons="calendar check">
 <h2>This year, that happened</h2>
 <canvas id="flame" role="img" aria-label="A flame of 363 dots, one for each day of 2026 so far. 349 are filled in, for the days someone entered attendance."></canvas>
-<p class="big">309,538<small>times</small></p>
+<p class="big"><span class="cn">309,538</span><small>times</small></p>
 <p>That's how many times someone logged a teen at an event, up 46% from last year. Behind it: 64,232 people and 16,129 events.</p>
 <p class="src">Each dot in the flame is a day. The 349 filled in are days someone entered attendance. Attendance entered January 1 to December 29, 2026.</p>
 </section>
 
-<section class="lilac" data-icons="keyboard clock">
+<section class="lilac mv" id="type" data-icons="keyboard clock">
 <h2>Your turn. Enter one name.</h2>
-<p class="copy">Ariella Cohen</p>
+<p class="sr">Ariella Cohen</p>
+<div class="stage" aria-hidden="true"></div>
 <label for="name">Type it exactly as shown. The clock starts on your first letter.</label>
 <input id="name" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done">
 <p id="time" aria-live="polite">Nothing you type here is saved.</p>
 </section>
 
-<section class="pine" data-icons="clock moon">
+<section class="pine mv" id="around" data-icons="clock moon">
 <h2>Around the clock</h2>
-<div class="clock" id="clock" role="img" aria-label="Names entered each hour of the day, New York time. Every hour has entries. They peak in the afternoon, at 34,414 at 3 PM, and are lowest at 5 AM, with 475."></div>
-<div class="ticks" aria-hidden="true"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11 PM</span></div>
+<div class="stage" id="clock" role="img" aria-label="Names entered each hour of the day, New York time. Every hour has entries. They peak in the afternoon, at 34,414 at 3 PM, and are lowest at 5 AM, with 475."><span style="left:50%;top:17%">12 AM</span><span style="left:81%;top:50%">6 AM</span><span style="left:50%;top:98%">12 PM</span><span style="left:12%;top:47%">6 PM</span><b></b></div>
 <p>Not one hour of the day went by without a name coming in. By the time the West Coast logs off, Israel is logging on.</p>
 <p>Quietest hour: 5 AM, and still 475 names.</p>
 <p class="src">Names entered in 2026 in each hour, New York time.</p>
 </section>
 
-<section class="lemon" data-icons="candles calendar">
+<section class="lemon mv" id="sabb" data-icons="candles calendar">
 <h2>Then, every week, it stops</h2>
-<div id="week" role="img" aria-label="Names entered each hour on Friday afternoon and Saturday night, added up over the year, with a gap for Shabbos between them. Friday peaks at 10,114 at 1 PM and falls to 2 by 7 PM. Saturday night starts at 1,229 at 7 PM and peaks at 2,199 at 10 PM."></div>
+<div class="stage" id="week" role="img" aria-label="Names entered each hour on Friday afternoon and Saturday night, added up over the year, with a gap for Shabbos between them. Friday peaks at 10,114 at 1 PM and falls to 2 by 7 PM. Saturday night starts at 1,229 at 7 PM and peaks at 2,199 at 10 PM."><b>Shabbos</b></div>
 <div class="ticks" aria-hidden="true"><span>Friday noon</span><span>Saturday midnight</span></div>
 <p>Friday afternoon is a rush to get everything in. Then it's Shabbos.</p>
 <p>By Saturday night people are back at it: 7,756 names between 7 PM and midnight.</p>
 <p class="src">Fridays noon to 8 PM and Saturdays 7 PM to midnight, all of 2026, on the clock where each event took place. The first days of Pesach, Shavuos and Rosh Hashanah had no names at all.</p>
 </section>
 
-<section class="gum" data-icons="nametag magnifier">
+<section class="gum mv" id="guess" data-icons="nametag magnifier">
 <h2>Guess the names we entered most</h2>
-<div class="q"><h3>First name</h3><div class="pick" id="pick"><button data-n="Daniel">Daniel</button><button data-n="Jacob">Jacob</button><button data-n="Maya">Maya</button></div><p class="ans" id="ans" aria-live="polite"></p><ol class="top" id="top" hidden></ol></div>
-<div class="q"><h3>Last name</h3><div class="pick" id="pick2"><button data-n="Friedman">Friedman</button><button data-n="Levy">Levy</button><button data-n="Cohen">Cohen</button></div><p class="ans" id="ans2" aria-live="polite"></p><ol class="top" id="top2" hidden></ol></div>
+<div class="stage" aria-hidden="true"></div>
+<div class="q" id="q1"><h3>First name</h3><div class="pick" id="pick"><button data-n="Daniel">Daniel</button><button data-n="Jacob">Jacob</button><button data-n="Maya">Maya</button></div><p class="ans" id="ans" aria-live="polite"></p><ol class="top" id="top" hidden></ol><button class="more" id="more" hidden><span>Now the last name</span></button></div>
+<div class="q" id="q2" hidden><h3>Last name</h3><div class="pick" id="pick2"><button data-n="Friedman">Friedman</button><button data-n="Levy">Levy</button><button data-n="Cohen">Cohen</button></div><p class="ans" id="ans2" aria-live="polite"></p><ol class="top" id="top2" hidden></ol></div>
 <p id="both" class="auto" hidden>So is Jacob Cohen everywhere? There are only four. The full name we see most is Maya Cohen, with 14.</p>
 <p class="src">Times each name was marked present in 2026. The small number is how far each name trails the one above it. Full names are counted by teen.</p>
 </section>
@@ -326,19 +353,20 @@ body{--cw:min(100vw,calc(var(--h) * .54 * var(--zm,1)))}
 <li class="n2"><span class="w">Hannukah</span><span class="t">2</span></li>
 <li class="n3"><span class="w">Hanukah</span><span class="t">1</span></li>
 </ul>
+<div class="stage" id="spin" aria-hidden="true"></div>
 <h2 class="after">We entered one holiday six different ways</h2>
 <p class="after">Teens aren't any easier: seven spellings of Zachary this year, and eight between Isaac and Yitzchak.</p>
 </section>
 
-<section class="pine" data-icons="nametag nametag">
+<section class="pine mv" id="twice" data-icons="nametag nametag">
 <h2>Somebody typed that twice</h2>
-<div class="badges" aria-hidden="true"><div class="badge"><b>HELLO</b><small>my name is</small><span>Jacob</span></div><div class="badge"><b>HELLO</b><small>my name is</small><span>Jacob</span></div></div>
-<p class="big">4,668<small>duplicate records merged</small></p>
+<div class="stage" aria-hidden="true"></div>
+<p class="big"><span class="cn">4,668</span><small>duplicate records merged</small></p>
 <p>Remember the second Jacob? 4,668 “new” teen records this year turned out to belong to 3,899 teens we already had. That’s 32% more than last year.</p>
 <p>Two teens had eight extra records each. They're not eight times as busy.</p>
 </section>
 
-<section class="gum" data-icons="cup pizza">
+<section class="gum mv" id="latte" data-icons="cup pizza">
 <h2>Judging by event titles, we run on lattes</h2>
 <div class="rows" role="img" aria-label="2026 events with each word in the title: latte 426, lunch 294, ice cream 132, pizza 109, BBQ 33, challah 28, sushi 13, cholent 2.">
 <span>Latte</span><i class="in" style="width:100%"><span>426</span></i><span>Lunch</span><i class="in" style="width:69%"><span>294</span></i><span>Ice cream</span><i class="in" style="width:31%"><span>132</span></i><span>Pizza</span><i class="in" style="width:25.6%"><span>109</span></i><span>BBQ</span><i style="width:7.7%"><span>33</span></i><span>Challah</span><i style="width:6.6%"><span>28</span></i><span>Sushi</span><i style="width:3.1%"><span>13</span></i><span>Cholent</span><i style="width:.8%"><span>2</span></i>
@@ -347,10 +375,10 @@ body{--cw:min(100vw,calc(var(--h) * .54 * var(--zm,1)))}
 <p class="src">2026 events with each word in the title.</p>
 </section>
 
-<section class="pine" data-icons="magnifier clipboard">
+<section class="pine mv" id="greatest" data-icons="magnifier clipboard">
 <h2>You had questions. We had queries.</h2>
 <p>Iceburg's greatest hits of 2026:</p>
-<ol class="tracks"><li><span>Detailed Participant Information for Registration-based Events</span><b>380</b></li><li><span>Chapter Annual Snapshot</span><b>289</b></li><li><span>Chapter Comparison</span><b>274</b></li><li><span>City Director Annual Snapshot</span><b>222</b></li><li><span>Attendance Report - Original</span><b>113</b></li></ol>
+<ol class="tracks"><li style="--i:0"><span>Detailed Participant Information for Registration-based Events</span><b>380</b></li><li style="--i:1"><span>Chapter Annual Snapshot</span><b>289</b></li><li style="--i:2"><span>Chapter Comparison</span><b>274</b></li><li style="--i:3"><span>City Director Annual Snapshot</span><b>222</b></li><li style="--i:4"><span>Attendance Report - Original</span><b>113</b></li></ol>
 <p>And on Power BI this past month, the top genre was JSU Expansion: its two dashboards got 78% of all 3,332 views.</p>
 <p class="src">Iceburg report runs in 2026. Power BI views in the NCSY Master workspace, November 30 to December 27.</p>
 </section>
@@ -360,10 +388,11 @@ body{--cw:min(100vw,calc(var(--h) * .54 * var(--zm,1)))}
 <h2>Behind the behind-the-scenes</h2>
 <p class="lede2">The words that came up most in this year's requests to fix, upgrade and build our systems and website.</p>
 <div class="cloud" id="cloud" role="img" aria-label="The most common words in 2026 request titles, biggest first: payment, event, registration, update, page, email, jsu, donation, teen, region, link, form, and down to duplicate, bug, sync and merge."><div></div></div>
+<div class="stage" id="gears" aria-hidden="true"></div>
 <p class="src">The most common words in the titles of 2026 requests and their subtasks, sized by how often they come up.</p>
 </section>
 
-<section class="lilac" id="rush" data-icons="check clipboard">
+<section class="lilac mv" id="rush" data-icons="check clipboard">
 <h2>268 requests in. 196 done.</h2>
 <div class="chips" id="chips" role="img" aria-label="Requests that came in each month of 2026: January 27, February 17, March 11, April 9, May 14, June 21, July 15, August 25, September 30, October 52, November 19, December 28."></div>
 <div class="ticks" aria-hidden="true" id="months"></div>
@@ -373,11 +402,12 @@ body{--cw:min(100vw,calc(var(--h) * .54 * var(--zm,1)))}
 <p class="src">Requests created in 2026, one block each, by month. "Done" counts requests completed in 2026.</p>
 </section>
 
-<section class="berg" data-top="var(--ink)" data-bottom="#fff" data-icons="berg envelope">
+<section class="berg" id="berg" data-top="var(--ink)" data-bottom="#fff" data-icons="berg envelope">
 <div class="top"><h2>While you were sleeping</h2><p class="tip">What you see: 3,235 Iceburg reports, run by 196 people.</p></div>
+<div class="stage" id="bergst" aria-hidden="true"></div>
 <div class="low">
 <p class="tip dont">What you don't:</p>
-<p class="big">17,003<small>attendance reports at 4 AM</small></p>
+<p class="big"><span class="cn">17,003</span><small>attendance reports at 4 AM</small></p>
 <p>If you have an event that day, the list is sitting in your inbox before the coffee's on.</p>
 <p>Plus 4,668 duplicate records merged, quietly.</p>
 <p class="src">Most of our work happens below the surface. Automatic daily attendance emails in 2026, Eastern time.</p>
@@ -419,6 +449,7 @@ body{--cw:min(100vw,calc(var(--h) * .54 * var(--zm,1)))}
 <li class="n1"><span class="w">Are we reaching the teens we set out to reach?</span></li>
 <li class="n3"><span class="w">Where are we making the deepest impact?</span></li>
 </ul>
+<div class="stage" id="qm" aria-hidden="true"></div>
 <h2 class="after">Every name you enter helps us answer a bigger question.</h2>
 </section>
 
@@ -436,9 +467,10 @@ body{--cw:min(100vw,calc(var(--h) * .54 * var(--zm,1)))}
 <p class="foot" id="foot"><b>This isn't a video.</b> Your screen is drawing every light, live. Go ahead, touch the flame.</p>
 </section>
 
-<section class="gum" data-icons="heart check">
+<section class="gum mv" id="thanks" data-icons="heart check">
 <h2>To everyone who typed a name this year</h2>
-<p class="big thanks">Thank you.</p>
+<p class="sr">Thank you.</p>
+<div class="stage" id="ty" aria-hidden="true"></div>
 <p>309,538 times, a teen showed up and someone made sure we'd remember it. We'll take it from here.</p>
 <p class="team">Saadia, Baila and Libbie</p>
 <p class="sig"><img src="data:image/png;base64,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" alt="" width="88" height="180">NCSY Data and Systems</p>
@@ -454,10 +486,8 @@ const $=i=>document.getElementById(i),deck=$('deck'),S=[...deck.children],card=$
 $('dots').innerHTML=S.map(()=>'<i></i>').join('');
 // Names entered each hour in 2026, New York time, midnight to 11 PM (all 309,538)
 const H=[6431,3091,1830,703,483,475,771,1833,4114,12104,16319,22843,26387,34093,31132,34414,20932,13003,10263,9726,14206,14072,16771,13542];
-$('clock').innerHTML=H.map(n=>`<i style="height:${n/34414*100}%"></i>`).join('');
 // Names entered per hour: Friday noon to 8 PM, then Saturday 7 PM to midnight, on the event's own clock
 const W=[6683,10114,4397,4594,4925,2154,406,2,0,1229,1826,1266,2199,1236];
-$('week').innerHTML=W.map(n=>n?`<i style="height:${Math.max(.6,n/10114*100)}%"></i>`:'<b>Shabbos</b>').join('');
 // The AI letters: one a and one i in each name light up
 const light={'Saadia Simon':[1,4],'Baila Bachrach':[1,2],'Libbie Bader':[1,8],'Eliyahu Rose':[2,4]};
 for(const n of document.querySelectorAll('#ai .nm')){const w=n.getAttribute('aria-label');
@@ -469,23 +499,23 @@ const done=new Set(),fmt=n=>n.toLocaleString('en-US');
 const quiz=(id,ans,list,top)=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;
  const win=top[0][0];$(id).hidden=true;
  $(ans).textContent=b.dataset.n===win?`Yes! It's ${win}.`:`Close, but it's ${win}.`;
- $(list).hidden=false;done.add(id);$('both').hidden=done.size<2};
+ $(list).hidden=false;done.add(id);$('both').hidden=done.size<2;if(id==='pick')$('more').hidden=false;lit2=win;wgo($('guess'))};
 const topFive=(list,top)=>{const max=top[0][1],row=(r,[n,c],gap,cls='')=>`<li class="${cls}"><span class="r">${r}</span><span>${n}</span><i class="bar" style="width:${Math.max(1.5,c/max*100)}%"></i><b>${fmt(c)}</b><em>${gap?'−'+fmt(gap):''}</em></li>`;
  $(list).innerHTML=top.map((t,i)=>row(i+1,t,i&&top[i-1][1]-t[1],i?'':'win')).join('')};
 const T1=[['Jacob',3294],['Ethan',2958],['Daniel',2921],['Noah',2586],['David',2523]],T2=[['Cohen',3533],['Levy',1726],['Friedman',1078],['Katz',1064],['Goldstein',1028]];
 topFive('top',T1);topFive('top2',T2);quiz('pick','ans','top',T1);quiz('pick2','ans2','top2',T2);
+$('more').onclick=()=>{$('q1').hidden=true;$('q2').hidden=false;lit2=null;wgo($('guess'))};
 // One name, timed from first letter to last. 3,687,228 letters were in this year's names; "Ariella Cohen" has 12.
-let t0=0;const box=$('name'),out=$('time');
-box.oninput=e=>{const v=box.value.trim().replace(/\s+/g,' ').toLowerCase();
- if(!v){t0=0;return}
+let t0=0;const inp=$('name'),out=$('time');
+inp.oninput=e=>{const v=inp.value.trim().replace(/\s+/g,' ').toLowerCase();
+ typeTo(v);if(!v){t0=0;return}
  if(!t0)t0=e.timeStamp;
  if(v!=='ariella cohen')return;
  const s=Math.max(.5,(e.timeStamp-t0)/1000),hrs=Math.round(s/12*3687228/3600);t0=0;
- out.innerHTML=`<b>${s.toFixed(1)} seconds</b>At that speed, typing every name entered this year, one letter at a time, would take you about ${hrs.toLocaleString()} hours. Trust your instinct. There are faster ways to get your data in.`;box.blur()};
-box.onfocus=()=>{if(!t0)box.value=''};
+ typeTo(v);out.innerHTML=`<b>${s.toFixed(1)} seconds</b>At that speed, typing every name entered this year, one letter at a time, would take you about ${hrs.toLocaleString()} hours. Trust your instinct. There are faster ways to get your data in.`;inp.blur()};
+inp.onfocus=()=>{if(!t0){inp.value='';typeTo('')}};
 // Requests: one block per task created each month
-const RQ=[27,17,11,9,14,21,15,25,30,52,19,28];let k=0;
-$('chips').innerHTML=RQ.map((n,m)=>`<div${m===9?' class="oct"':''}>${Array.from({length:n},()=>`<i style="--k:${k++}"></i>`).join('')}</div>`).join('');
+const RQ=[27,17,11,9,14,21,15,25,30,52,19,28];
 $('months').innerHTML='JFMAMJJASOND'.split('').map(c=>`<span>${c}</span>`).join('');
 // Request words: the biggest arrive first, then the rest pour in from random directions (seeded, so it looks the same every time).
 const WD=[["payment",42],["event",40],["registration",33],["update",33],["page",31],["email",31],["jsu",27],["donation",26],["teen",25],["region",25],["link",20],["form",18],["attendance",17],["error",16],["phone",15],["medical",14],["issue",14],["iceburg",14],["cognito",14],["fix",13],["status",12],["advisor",12],["filter",11],["notification",10],["template",10],["website",10],["verification",10],["parent",10],["missing",10],["password",10],["listing",10],["refund",9],["duplicate",8],["login",8],["button",8],["account",8],["sensepass",8],["profile",7],["campminder",7],["privacy",7],["summer",7],["dashboard",6],["validation",6],["bug",6],["lambda",6],["mobile",5],["israel",5],["sync",3],["merge",3]],wmax=WD[0][1],HOT=new Set(["duplicate","bug","sync","merge","error","fix","missing"]),cw=$('cloud').firstChild;let sd=11;const wr=()=>(sd=sd*16807%2147483647)/2147483647;
@@ -498,7 +528,7 @@ new ResizeObserver(fitWords).observe(cw.parentNode);
 // Fill each screen: scale its contents up (at most 1.45x) as far as they still fit, checked in the screen's tallest state.
 // The words and flame screens leave the cloud or flame out of the measure and keep part of the height for it. Runs on load and on resize only.
 let zk='';const zoomFit=()=>{const H=deck.clientHeight,key=deck.clientWidth+'x'+H;if(!H||key===zk)return;zk=key;
- for(const s of S){if(s.id==='open'||s.id==='cover'||s===FN||s===AS)continue;const room=s.id==='words'?H*.55:s.querySelector('#flame')?H*.66:H-12;s.classList.add('ms');
+ for(const s of S){if(s.id==='open'||s.id==='cover'||s===FN||s===AS)continue;const room=s.id==='words'?H*.5:s.id==='rush'||s.id==='latte'?H-12:s.id==='berg'?H-6:s.querySelector('.stage,#flame')?H*(s.id==='year'?.6:s.id==='around'?.54:s.id==='chan'||s.id==='why'?.8:.68):H-12;s.classList.add('ms');
   const ok=z=>{s.style.setProperty('--z',z);return s.offsetHeight<=room&&s.scrollWidth<=s.clientWidth+1};
   let lo=1,hi=1.45;if(ok(hi))lo=hi;else if(ok(lo))for(let i=0;i<7;i++){const m=(lo+hi)/2;ok(m)?lo=m:hi=m}
   s.style.setProperty('--z',lo.toFixed(3));s.classList.remove('ms')}};
@@ -507,21 +537,21 @@ let at=-1;
 const mark=()=>{const n=Math.round(deck.scrollLeft/deck.clientWidth);if(n===at)return;at=n;const s=S[n],cs=getComputedStyle(s);
  [...$('dots').children].forEach((d,i)=>d.className=i<=n?'on':'');
  $('at').textContent=`Screen ${n+1} of ${S.length}`;$('prev').disabled=n===0;$('next').disabled=n===S.length-1;
- S.forEach((x,i)=>x.inert=i!==n);for(const id of ['ai','rush','words'])$(id).classList.toggle('go',s===$(id));$('cover').classList.toggle('go',s===$('cover')&&ready);$('chan').classList.toggle('go',s===$('chan')&&ready);$('why').classList.toggle('go',s===$('why')&&ready);s===$('open')?openGo():openStop();s===FN?finGo():finStop();s===AS?actGo():actStop();
+ S.forEach((x,i)=>x.inert=i!==n);for(const x of S)if(x.matches('.mv,#words'))x.classList.toggle('go',s===x&&ready);for(const id of ['ai'])$(id).classList.toggle('go',s===$(id));$('cover').classList.toggle('go',s===$('cover')&&ready);$('chan').classList.toggle('go',s===$('chan')&&ready);$('why').classList.toggle('go',s===$('why')&&ready);OPN.classList.toggle('go',s===OPN&&ready);finStop();actStop();
  const [l,r]=(s.dataset.icons||'').split(' '),side=$('side');side.hidden=!l;side.querySelector('.l use').setAttribute('href','#i-'+l);side.querySelector('.r use').setAttribute('href','#i-'+r);
  side.classList.remove('pop');void side.offsetWidth;side.classList.add('pop');
  const bg=s.classList.contains('berg')?getComputedStyle(s.querySelector('.low')).backgroundColor:cs.backgroundColor;
  document.body.style.backgroundColor=bg;
  const ink=s.classList.contains('berg')?'#ffe45c':s.classList.contains('pad')?'#23378f':cs.color;document.body.style.color=ink;side.style.color=ink;
  $('dots').style.color=s.dataset.top||cs.color;
- const nav=document.querySelector('nav');nav.style.color=s.dataset.bottom||cs.color;nav.style.setProperty('--hov',bg)};
+ const nav=document.querySelector('nav');nav.style.color=s.dataset.bottom||cs.color;nav.style.setProperty('--hov',bg);wgo(s)};
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const go=n=>deck.scrollTo({left:Math.max(0,Math.min(S.length-1,n))*deck.clientWidth,behavior:calm.matches?'auto':'smooth'});
 deck.addEventListener('scroll',mark,{passive:true});
 $('next').onclick=()=>go(at+1);$('prev').onclick=()=>go(at-1);// Play it again: back to the start, with both name guesses and the typing game cleared.
 $('again').onclick=()=>{done.clear();for(const [p,a,t] of [['pick','ans','top'],['pick2','ans2','top2']]){$(p).hidden=false;$(a).textContent='';$(t).hidden=true}
- $('both').hidden=true;box.value='';t0=0;out.textContent='Nothing you type here is saved.';go(0)};
-addEventListener('keydown',e=>{if(e.target===box)return;const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();go(at+d)}});
+ $('q1').hidden=false;$('q2').hidden=$('more').hidden=true;lit2=null;$('both').hidden=true;inp.value='';t0=0;out.textContent='Nothing you type here is saved.';go(0)};
+addEventListener('keydown',e=>{if(e.target===inp)return;const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();go(at+d)}});
 // The year as a flame: one dot per day, January 1 at the bottom. Drawn once per size, no animation loop.
 const cv=$('flame'),cx=cv.getContext('2d'),shape=new Path2D('M62 0C20 14 -4 48 6 78C12 100 28 112 44 118C62 112 72 98 70 82C68 64 46 52 48 34C49 20 56 10 62 0Z');
 const dark=new Set(['4-2','5-22','6-6','6-20','7-3','7-4','7-5','7-18','7-23','7-25','7-31','8-1','8-15','9-12'].map(d=>{const [m,x]=d.split('-');return (Date.UTC(2026,m-1,x)-Date.UTC(2026,0,1))/864e5})),total=363;
@@ -547,15 +577,13 @@ const fit=()=>{if(!ready||cover.clientHeight===coverH)return;coverH=cover.client
  cover.style.setProperty('--t0',t.toFixed(2)+'s')};
 // The Chanukah sheet writes itself the same way, then the words underneath come in.
 const pace=(sec,t=.4,k=.04)=>{for(const li of sec.querySelectorAll('li')){const w=li.querySelector('.w'),dur=.1+w.textContent.length*k;li.style.cssText=`--del:${t.toFixed(2)}s;--dur:${dur.toFixed(2)}s;--w:${w.offsetWidth+4}px`;t+=dur+.15}sec.style.setProperty('--t0',(t+.2).toFixed(2)+'s')};
-document.fonts.ready.then(()=>{ready=true;zk='';zoomFit();fit();cwh='';fitWords();pace(chan);pace(why,.4,.022);ow=0;const c=S[at];cover.classList.toggle('go',c===cover);chan.classList.toggle('go',c===chan);why.classList.toggle('go',c===why);if(c===$('open'))openGo();if(c===FN)finGo();if(c===AS)actGo()});
+document.fonts.ready.then(()=>{ready=true;zk='';zoomFit();fit();cwh='';fitWords();pace(chan);pace(why,.4,.022);ow=0;const c=S[at];cover.classList.toggle('go',c===cover);chan.classList.toggle('go',c===chan);why.classList.toggle('go',c===why);OPN.classList.toggle('go',c===OPN);for(const x of S)if(x.matches('.mv,#words'))x.classList.toggle('go',x===c);wgo(c)});
 new ResizeObserver(fit).observe(cover);
 // Opening: the main Wrapped's first screen, a flame of lights (one per ten teens), drawn once.
 // After a moment the lights fall into rows of bits; about 2.4 seconds of movement, then nothing runs.
-const OPN=$('open'),oc=$('lights'),og=oc.getContext('2d'),NL=5640,OF=new Path2D('M503 725C430 690 382 620 382 530C382 380 480 310 603 274C540 320 502 380 502 445C502 530 584 550 584 628C584 670 555 702 503 725Z');
-const spr=['255,194,75','255,255,255','255,228,120','255,178,40'].map(c=>{const e=document.createElement('canvas');e.width=e.height=48;const g=e.getContext('2d'),q=g.createRadialGradient(24,24,0,24,24,24);q.addColorStop(0,'#fff');q.addColorStop(.3,`rgba(${c},1)`);q.addColorStop(.42,`rgba(${c},.35)`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(0,0,48,48);return e});
-let LP=[],ow=0,oh=0,cell=6,glowR=2,oraf=0,otm=0,oe=0,ot0=0,seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const OPN=$('open'),og=document.createElement('canvas').getContext('2d'),NL=5640,OF=new Path2D('M503 725C430 690 382 620 382 530C382 380 480 310 603 274C540 320 502 380 502 445C502 530 584 550 584 628C584 670 555 702 503 725Z');
+let LP=[],ow=0,oh=0,cell=6,glowR=2,seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const olay=()=>{const w=OPN.clientWidth,h=OPN.clientHeight;if(!w||!h)return false;if(w===ow&&h===oh&&LP.length)return true;ow=w;oh=h;
- const d=(devicePixelRatio||1)*(oc.getBoundingClientRect().width/w||1);oc.width=w*d;oc.height=h*d;og.setTransform(d,0,0,d,0,0);
  const opc=OPN.querySelector('.opc'),y0=opc.offsetTop+opc.offsetHeight+16,y1=h-80,mid=w/2;
  const fh=Math.min(h*.56,y1-y0),k=fh/451,fy=Math.max(y0,Math.min(h*.3,y1-fh)),ox=mid-493*k,oy=fy-274*k,in_=(x,y)=>og.isPointInPath(OF,(x-ox)/k,(y-oy)/k);
  og.save();og.setTransform(1,0,0,1,0,0);let g=Math.sqrt(222*k*fh/NL)*1.3,pts=[];
@@ -567,15 +595,6 @@ const olay=()=>{const w=OPN.clientWidth,h=OPN.clientHeight;if(!w||!h)return fals
  const W=w-44,H=y1-y0;cell=Math.sqrt(W*H/NL);let cols;for(;;){cols=Math.floor(W/cell);if(Math.ceil(NL/cols)*cell<=H)break;cell*=.98}
  const gx=22+(W-cols*cell)/2;seed=7;
  LP=pts.map(([x,y],i)=>({x,y,tx:gx+(i%cols)*cell,ty:y0+Math.floor(i/cols)*cell,c:[0,0,0,2,3][rnd()*5|0],b:rnd()<.42,d:(y-fy)/fh*.42+rnd()*.12}));return true};
-const odraw=e=>{og.clearRect(0,0,ow,oh);const z=cell*.78;
- for(const p of LP){const u=Math.min(1,Math.max(0,(e-p.d)/.46)),v=u*u*(3-2*u),x=p.x+(p.tx-p.x)*v,y=p.y+(p.ty-p.y)*v;
-  if(v<1){og.globalAlpha=1-v;og.drawImage(spr[p.c],x-glowR,y-glowR,glowR*2,glowR*2)}
-  if(v>0){og.globalAlpha=v*(p.b?1:.35);og.fillStyle=p.b?'#ffe45c':'#c9b8ff';og.fillRect(x-z/2,y-z/2,z,z)}}
- og.globalAlpha=1};
-const ostep=now=>{oraf=0;oe=Math.min(1,(now-ot0)/2400);odraw(oe);if(oe<1)oraf=requestAnimationFrame(ostep)};
-function openStop(){clearTimeout(otm);cancelAnimationFrame(oraf);oraf=0;oe=0;OPN.classList.remove('go')}
-function openGo(){openStop();if(!olay())return;void OPN.offsetWidth;OPN.classList.add('go');if(calm.matches){oe=1;odraw(1);return}odraw(0);otm=setTimeout(()=>{ot0=performance.now();oraf=requestAnimationFrame(ostep)},1800)}
-new ResizeObserver(()=>{const was=ow+'x'+oh;if(!olay()||was===ow+'x'+oh)return;if(!oraf)odraw(oe)}).observe(OPN);
 // Act three. Every name is a small picture placed in the flame; the camera starts on one and pulls back. Then the names
 // shrink to dots and the graphics card moves them: flame, report, map. Circles and arcs are drawn on a second canvas on top.
 const AS=$('spread'),nc=$('names'),sc=$('sparks'),sg=sc.getContext('2d'),AT=[0,1.5,4.9,6.7,9.2,12.9,17],AZ0=52;
@@ -657,7 +676,7 @@ const adraw=()=>{const w=aw,h=ah,r=sc.width/w;sg.setTransform(r,0,0,r,sc.width/2
 const aloop=n=>{aT+=Math.min(.05,(n-alast)/1000);alast=n;adraw();araf=requestAnimationFrame(aloop)};
 function actStop(){cancelAnimationFrame(araf);araf=0}
 function actGo(){actStop();if(!ready||!alay())return;if(!ag)asetup();astep=-1;if(calm.matches||!ag){aT=60;adraw();return}aT=0;alast=performance.now();araf=requestAnimationFrame(aloop)}
-nc.addEventListener('webglcontextlost',e=>{e.preventDefault();actStop()});nc.addEventListener('webglcontextrestored',()=>{asetup();if(S[at]===AS)actGo()});
+nc.addEventListener('webglcontextlost',e=>{e.preventDefault();actStop()});nc.addEventListener('webglcontextrestored',()=>{asetup();if(S[at]===AS&&!AS.classList.contains('hold'))actGo()});
 new ResizeObserver(()=>{if(S[at]===AS&&AD&&(aw!==AS.clientWidth||ah!==AS.clientHeight)&&alay()&&!araf)adraw()}).observe(AS);
 // Finale: one point per teen, moved entirely on the graphics card. Each point knows its place in the grid of bits,
 // in the handwritten name and in the flame; the shader moves it between them by the clock T (seconds). Runs only while on screen.
@@ -736,15 +755,139 @@ const floop=now=>{const dt=Math.min(.05,(now-flast)/1000);flast=now;fT+=dt;tapT+
 function finStop(){cancelAnimationFrame(fraf);fraf=0}
 function finGo(){finStop();if(!ready||!flay())return;if(!gl)fsetup();fT=0;tapT=9;ppw=pon=0;fstep=-1;
  if(calm.matches||!gl){fT=60;fsay();$('foot').classList.remove('on');fdraw();return}flast=performance.now();fraf=requestAnimationFrame(floop)}
-fc.addEventListener('webglcontextlost',e=>{e.preventDefault();finStop()});fc.addEventListener('webglcontextrestored',()=>{fsetup();if(S[at]===FN)finGo()});
+fc.addEventListener('webglcontextlost',e=>{e.preventDefault();finStop()});fc.addEventListener('webglcontextrestored',()=>{fsetup();if(S[at]===FN&&!FN.classList.contains('hold'))finGo()});
 const fat=e=>{const r=FN.getBoundingClientRect();return [((e.clientX-r.left)/r.width-.5)*fw,((e.clientY-r.top)/r.height-.5)*fh]};
 FN.addEventListener('pointermove',e=>{[PX,PY]=fat(e);pon=1});FN.addEventListener('pointerdown',e=>{[PX,PY]=[QX,QY]=fat(e);pon=1;tapT=0});
 for(const t of ['pointerleave','pointercancel'])FN.addEventListener(t,()=>pon=0);FN.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')pon=0});
 new ResizeObserver(()=>{if(S[at]!==FN||!FD||(fw===FN.clientWidth&&fh===FN.clientHeight))return;if(flay()&&!fraf)fdraw()}).observe(FN);
+// THE SWARM. 5,640 lights (one per ten teens) that carry the whole story. Every light has a place and a speed, and is pulled
+// toward a target by a spring, so any screen can call them away from any other, mid-flight. A scene is a list of [seconds, step];
+// a step hands the lights a new shape with to(). fill() turns any drawing into evenly spaced lights. Sleeps when nothing moves.
+const NW=5640,wc=$('world'),F32=()=>new Float32Array(NW),X=F32(),Y=F32(),VX=F32(),VY=F32(),TX=F32(),TY=F32(),SZ=F32(),TS=F32(),AL=F32(),TA=F32(),RL=F32(),KS=F32(),HR=F32(),HB=F32(),TG=new Int16Array(NW),NX=F32(),NY=F32(),NS=F32(),NA=F32(),NG=new Int16Array(NW),CC=new Float32Array(NW*3),TC=new Float32Array(NW*3),NC=new Float32Array(NW*3),VB=new Float32Array(NW*7),PEND=new Uint8Array(NW);
+let ws=97,wT=0,wlast=0,wraf=0,wsteps=[],wamb=null,wtick=[],wsec=null,ww=0,wh=0,wd=1,glow=0,tglow=0,sq=0,tsq=0,wal=1,twal=1,wquiet=0,wg=null,wp=null,wu={},mx=-999,my2=-999,mpw=0,mon=0,wfast=false,wfrom=null;
+const wrn=()=>(ws=ws*16807%2147483647)/2147483647;for(let i=0;i<NW;i++){HR[i]=wrn();HB[i]=wrn();KS[i]=46+wrn()*50}
+const rgb=c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];
+const mixUp=a=>{for(let i=a.length-1;i>0;i--){const j=wrn()*(i+1)|0,t=a[i];a[i]=a[j];a[j]=t}return a};
+// A light is [x, y, [r,g,b], size, tag, opacity]. o.del: when each one leaves; o.from: where it starts from; o.kick: a push as it leaves.
+const wrel=i=>{PEND[i]=0;TX[i]=NX[i];TY[i]=NY[i];TS[i]=NS[i];TA[i]=NA[i];TG[i]=NG[i];TC[i*3]=NC[i*3];TC[i*3+1]=NC[i*3+1];TC[i*3+2]=NC[i*3+2]};
+let wopt={};
+const to=(p,o={})=>{if(!p.length)return;if(!o.keep)mixUp(p);wopt=o;for(let i=0;i<NW;i++){const q=p[i%p.length];NX[i]=q[0];NY[i]=q[1];const c=q[2];NC[i*3]=c[0]/255;NC[i*3+1]=c[1]/255;NC[i*3+2]=c[2]/255;NS[i]=q[3];NG[i]=q[4]||0;NA[i]=(q[5]??1);RL[i]=wT+(o.del?o.del(q,HR[i]):HR[i]*.45);PEND[i]=1}
+ tglow=o.glow||0;tsq=o.sq||0;wquiet=0;wake()};
+const WC=document.createElement('canvas'),WX=WC.getContext('2d',{willReadFrequently:true});
+// b: {x,y,w,h}. Draw with d(ctx,w,h); get back about n lights that cover what was drawn, in its own colors.
+const fill=(b,d,n=NW,size=1.16,tag)=>{const r=2,w=Math.max(2,Math.ceil(b.w*r)),h=Math.max(2,Math.ceil(b.h*r));WC.width=w;WC.height=h;WX.setTransform(r,0,0,r,0,0);d(WX,b.w,b.h);const m=WX.getImageData(0,0,w,h).data;let ink=0;for(let i=3;i<m.length;i+=4)if(m[i]>120)ink++;if(!ink)return[];
+ const grid=g=>{const o=[];let k=0;for(let y=g/2;y<b.h;y+=g*.866,k++)for(let x=(k%2?g:g/2);x<b.w;x+=g){const j=((y*r|0)*w+(x*r|0))*4;if(m[j+3]>120)o.push(j,x,y)}return o};
+ let lo=.3,hi=Math.sqrt(ink/r/r/n)*2.2+.4;for(let i=0;i<13;i++){const g=(lo+hi)/2;grid(g).length/3>n?lo=g:hi=g}const g=grid(hi),o=[];for(let i=0;i<g.length;i+=3){const j=g[i],c=[m[j],m[j+1],m[j+2]];o.push([b.x+g[i+1],b.y+g[i+2],c,Math.max(1.1,hi*size),tag?tag(c,g[i+1],g[i+2]):0])}
+ while(o.length&&o.length<n)o.push(o[wrn()*o.length|0].slice());return o};
+// Where an element sits on its own screen, whatever is scrolled or zoomed.
+const box=(e,s=wsec)=>{const a=e.getBoundingClientRect(),b=s.getBoundingClientRect(),k=b.width/s.clientWidth||1;return {x:(a.left-b.left)/k,y:(a.top-b.top)/k,w:a.width/k,h:a.height/k}};
+const word=(g,t,f,w,h,c,y=.5,pad=.94)=>{g.textAlign='left';g.textBaseline='alphabetic';g.font=f(100);const m=g.measureText(t),mw=m.actualBoundingBoxLeft+m.actualBoundingBoxRight,mh=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent,s=Math.min(w*pad/mw,h*pad/mh);g.font=f(100*s);g.fillStyle=c;g.fillText(t,w/2-mw*s/2+m.actualBoundingBoxLeft*s,h*y-mh*s/2+m.actualBoundingBoxAscent*s)};
+const HAND=s=>`${s}px 'Nanum Pen Script',cursive`,BIG=s=>`900 ${s}px 'Big Shoulders Display',sans-serif`;
+const wsetup=()=>{wg=wc.getContext('webgl',{alpha:true,antialias:false,depth:false});if(!wg)return;const g=wg;wp=g.createProgram();
+ for(const [t,s] of [[g.VERTEX_SHADER,`attribute vec2 p;attribute float s;attribute vec4 c;uniform vec2 V;uniform float D;varying vec4 k;void main(){k=c;gl_Position=vec4(p.x/V.x*2.-1.,1.-p.y/V.y*2.,0.,1.);gl_PointSize=max(1.,s*D);}`],[g.FRAGMENT_SHADER,`precision mediump float;varying vec4 k;uniform float G,Q;void main(){vec2 u=abs(gl_PointCoord-.5)*2.;float r=length(u),e=mix(smoothstep(1.,.7,r),1.,Q),h=smoothstep(.42,.24,r)+.38*smoothstep(1.,.2,r),a=mix(e,h,G)*k.a;vec3 c=mix(k.rgb,mix(k.rgb,vec3(1.),smoothstep(.2,0.,r)*.8),G);gl_FragColor=vec4(c*a,a*(1.-G*.85));}`]]){const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS)&&!g.isContextLost())console.error(g.getShaderInfoLog(o));g.attachShader(wp,o)}
+ g.linkProgram(wp);g.useProgram(wp);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());let o=0;for(const [n,k] of [['p',2],['s',1],['c',4]]){const l=g.getAttribLocation(wp,n);g.enableVertexAttribArray(l);g.vertexAttribPointer(l,k,g.FLOAT,false,28,o);o+=k*4}for(const n of ['V','D','G','Q'])wu[n]=g.getUniformLocation(wp,n);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.clearColor(0,0,0,0)};
+const wsize=()=>{const w=card.clientWidth,h=card.clientHeight;if(w===ww&&h===wh)return false;ww=w;wh=h;wd=Math.min(2.5,Math.max(1.5,(devicePixelRatio||1)*(wc.getBoundingClientRect().width/w||1)));wc.width=Math.round(w*wd);wc.height=Math.round(h*wd);return true};
+const O=[0,0,1];// what an ambient motion adds: x, y, size
+const wdraw=()=>{let j=0;for(let i=0;i<NW;i++){VB[j]=X[i];VB[j+1]=Y[i];VB[j+2]=SZ[i];VB[j+3]=CC[i*3];VB[j+4]=CC[i*3+1];VB[j+5]=CC[i*3+2];VB[j+6]=AL[i]*wal;j+=7}
+ if(wg){const g=wg;g.viewport(0,0,wc.width,wc.height);g.clear(g.COLOR_BUFFER_BIT);g.bufferData(g.ARRAY_BUFFER,VB,g.DYNAMIC_DRAW);g.uniform2f(wu.V,ww,wh);g.uniform1f(wu.D,wd);g.uniform1f(wu.G,glow);g.uniform1f(wu.Q,sq);g.drawArrays(g.POINTS,0,NW);return}
+ const g=wc.getContext('2d');g.setTransform(wd,0,0,wd,0,0);g.clearRect(0,0,ww,wh);for(let i=0;i<NW;i++){const s=SZ[i]*(glow>.5?.4:1);g.globalAlpha=AL[i]*wal;g.fillStyle=`rgb(${CC[i*3]*255|0},${CC[i*3+1]*255|0},${CC[i*3+2]*255|0})`;g.fillRect(X[i]-s/2,Y[i]-s/2,s,s)}g.globalAlpha=1};
+const wsim=dt=>{let en=0;const cf=1-Math.exp(-dt*6),o=wopt;glow+=(tglow-glow)*cf;sq+=(tsq-sq)*cf;wal+=(twal-wal)*(1-Math.exp(-dt*9));mpw+=(mon-mpw)*(1-Math.exp(-dt*8));
+ for(let i=0;i<NW;i++){if(PEND[i]){if(wT>=RL[i]){wrel(i);if(o.from){const f=o.from(i);X[i]=f[0];Y[i]=f[1];VX[i]=0;VY[i]=0}if(o.kick)o.kick(i)}else en+=1}
+  O[0]=O[1]=0;O[2]=1;if(wamb&&!PEND[i])wamb(i,TG[i]);const tx=TX[i]+O[0],ty=TY[i]+O[1],dx=tx-X[i],dy=ty-Y[i],k=KS[i]*(o.k||1),c=2*Math.sqrt(k)*(o.damp||.78),sw=(HB[i]-.5)*(o.sw??7);
+  let ax=k*dx-c*VX[i]-dy*sw,ay=k*dy-c*VY[i]+dx*sw;
+  if(mpw>.02){const ex=X[i]-mx,ey=Y[i]-my2,l=ex*ex+ey*ey;if(l<5200){const f=mpw*5200*(1-l/5200)/Math.sqrt(l+20);ax+=ex/Math.sqrt(l+1)*f*.9;ay+=ey/Math.sqrt(l+1)*f*.9}}
+  VX[i]+=ax*dt;VY[i]+=ay*dt;X[i]+=VX[i]*dt;Y[i]+=VY[i]*dt;en+=Math.abs(VX[i])+Math.abs(VY[i]);SZ[i]+=(TS[i]*O[2]-SZ[i])*cf;AL[i]+=(TA[i]-AL[i])*cf;const q=i*3;CC[q]+=(TC[q]-CC[q])*cf;CC[q+1]+=(TC[q+1]-CC[q+1])*cf;CC[q+2]+=(TC[q+2]-CC[q+2])*cf}
+ return en/NW};
+const wrun=()=>{while(wsteps.length&&wT>=wsteps[0][0])wsteps.shift()[1]();for(const f of wtick)f(wT)};
+const wloop=now=>{wraf=0;const el=Math.min(.05,(now-wlast)/1000);wlast=now;wT+=el;wrun();let e=0;const n=el>.02?2:1;for(let i=0;i<n;i++)e=wsim(el/n);wdraw();
+ // nothing left to do: stop until the next screen, touch or step
+ wquiet=e<.6&&!wamb&&!wsteps.length&&mpw<.02&&Math.abs(twal-wal)<.01&&wT>wend?wquiet+1:0;if(wquiet<20&&!(twal===0&&wal<.004&&!wsteps.length))wraf=requestAnimationFrame(wloop)};
+let wend=0;
+function wake(){if(wfast||wraf||!wsec)return;wlast=performance.now();wraf=requestAnimationFrame(wloop)}
+const snap=()=>{for(let i=0;i<NW;i++){if(PEND[i])wrel(i);O[0]=O[1]=0;O[2]=1;if(wamb)wamb(i,TG[i]);X[i]=TX[i]+O[0];Y[i]=TY[i]+O[1];VX[i]=VY[i]=0;SZ[i]=TS[i]*O[2];AL[i]=TA[i];CC[i*3]=TC[i*3];CC[i*3+1]=TC[i*3+1];CC[i*3+2]=TC[i*3+2]}glow=tglow;sq=tsq;wal=twal};
+const count=(e,n,t0,d)=>t=>{const u=Math.min(1,Math.max(0,(t-t0)/d));if(e.dataset.v!==''+u){e.dataset.v=u;e.textContent=fmt(Math.round(n*(1-(1-u)**3)))}};
+const cols={ink:'#1a0f2e',lemon:'#ffe45c',lilac:'#c9b8ff',pink:'#c2185b',pen:'#23378f',rule:'#9dbbe0'},CR=Object.fromEntries(Object.entries(cols).map(([k,v])=>[k,rgb(v)]));
+// Ruled paper: the lights line up as the lines of the pad, down to where the heading starts.
+const ruled=(s,n,end)=>{const z=parseFloat(getComputedStyle(s).getPropertyValue('--z'))||1,o=[],L=[];for(let y=34+32*z-1;y<end;y+=32*z)L.push(y);const m=22+22*z,per=Math.floor(n*.93/L.length),w=s.clientWidth;L.forEach(y=>{for(let i=0;i<per;i++)o.push([(i+.5)/per*w,y,CR.rule,Math.max(1.5,Math.min(3,w/per*.95)),0])});const r=n-o.length;for(let i=0;i<r;i++)o.push([m,(i+.5)/r*s.clientHeight,rgb('#e2574c'),2.2,0]);return o};
+const mid=(b,w,h)=>({x:b.x+(b.w-w)/2,y:b.y+(b.h-h)/2,w,h});
+const heart=(g,x,y,s)=>{g.beginPath();g.moveTo(x,y+s*.42);g.bezierCurveTo(x-s*.75,y-s*.05,x-s*.42,y-s*.62,x,y-s*.2);g.bezierCurveTo(x+s*.42,y-s*.62,x+s*.75,y-s*.05,x,y+s*.42);g.fill()};
+const badge=(g,x,y,w,a,n)=>{const h=w*.72;g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.roundRect(-w/2,-h/2,w,h,w*.06);g.fillStyle='#ffffff';g.fill();g.save();g.clip();g.fillStyle='#e2574c';g.fillRect(-w/2,-h/2,w,h*.36);g.restore();g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ffffff';g.font=BIG(w*.19);g.fillText('HELLO',0,-h*.31);g.fillStyle='#23378f';g.font=HAND(w*.42);g.fillText(n,0,h*.17);g.restore()};
+const gear=(g,x,y,r,n,c)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<n*4;i++){const a=(i+.5)/(n*4)*6.2832,q=i%4<2?r:r*.76;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.closePath();g.arc(x,y,r*.32,0,6.3,true);g.fill('evenodd')};
+let typed=0,lit2=null;
+const SC={
+open(){olay();const fl=LP.map((p,i)=>[p.x,p.y,[[255,194,75],[255,255,255],[255,228,120],[255,178,40]][p.c],glowR*2.1,0]),top=Math.min(...LP.map(p=>p.y)),bot=Math.max(...LP.map(p=>p.y));
+ const H=bot-top;return {amb:0,steps:[[0,()=>{wamb=(i)=>{const u=(bot-TY[i])/H;O[0]=Math.sin(wT*2.2+u*4)*H*.018*u*u+Math.sin(wT*6+HR[i]*30)*.7;O[1]=-Math.abs(Math.sin(wT*3+HR[i]*40))*u*3;O[2]=.86+.2*Math.sin(wT*(3+HB[i]*4)+HR[i]*40)};to(fl,{glow:1,sw:3,del:(p,r)=>(bot-p[1])/H*.75+r*.25,from:i=>[ww/2+(HR[i]-.5)*ww*.7,wh+30+HB[i]*60]})}],
+ [2.5,()=>{wamb=null;to(LP.map(p=>[p.tx,p.ty,p.b?CR.lemon:CR.lilac,cell*.78,0,p.b?1:.35]),{sq:1,sw:4,del:(p,r)=>(p[1]-top)/ww*.5+r*.3})}]]}},
+cover(s){const e=box(s.querySelector('h1'),s).y-6;return {steps:[[0,()=>to(ruled(s,NW,e),{sw:12,del:(p,r)=>p[1]/wh*.5+r*.25})]]}},
+year(s){const b=box(cv,s),k=Math.min(b.w/80,b.h/124),ox=b.x+(b.w-72*k)/2,oy=b.y+(b.h-120*k)/2;draw();const R=gap*.4*k,o=[],per=Math.floor(NW/total);
+ pts.forEach(([x,y],d)=>{for(let j=0;j<per;j++){const a=j*2.4,q=R*Math.sqrt((j+.5)/per);o.push([ox+x*k+Math.cos(a)*q,oy+y*k+Math.sin(a)*q,dark.has(d)?[255,255,255]:CR.ink,Math.max(1.6,R*.62),d])}});
+ const c=s.querySelector('.cn');return {tick:[count(c,309538,.4,2.1)],steps:[[0,()=>to(o,{sw:10,del:(p,r)=>.2+p[4]/total*1.6+r*.2,kick:i=>{VY[i]-=200*HR[i]}})]]}},
+type(s){const b=box(s.querySelector('.stage'),s),T='Ariella Cohen',ls=['Ariella','Cohen'];typed=0;const o=fill(b,(g,w,h)=>{g.font=BIG(100);let mw=Math.max(...ls.map(l=>g.measureText(l).width)),z=Math.min(w*.98/mw,h*.47/76);let n=0;ls.forEach((l,r)=>{g.font=BIG(100*z);let x=0;for(const c of l){g.fillStyle=`rgb(${n*12+10},0,0)`;g.fillText(c,x,h*(r?.98:.49)-1);x+=g.measureText(c).width;n++}n++})},NW,1.16,c=>Math.round((c[0]-10)/12));o.forEach(p=>p[2]=rgb('#9b84e6'));
+ return {steps:[[0,()=>{to(o,{sw:9,del:(p,r)=>.1+p[4]*.05+r*.25});wamb=(i,t)=>{if(t===typed)O[1]=-Math.abs(Math.sin(wT*4.2))*7}}]],after:()=>hitType()}},
+clock(s){const b=box($('clock'),s),R=Math.min(b.w/2-4,b.h/2-20),cx=b.x+b.w/2,cy=b.y+b.h/2,r0=R*.36;
+ const o=fill(b,(g,w,h)=>{H.forEach((n,i)=>{const a=-Math.PI/2+(i-.42)*Math.PI/12,z=a+.84*Math.PI/12;g.fillStyle=i===15?'#ffffff':'#ffe45c';g.beginPath();const q=r0+Math.max(4,(R-r0)*n/34414);g.arc(w/2,h/2,q,a,z);g.arc(w/2,h/2,r0,z,a,true);g.fill()})},NW,1.16,(c,x,y)=>((Math.round((Math.atan2(y-b.h/2,x-b.w/2)+Math.PI/2)/(Math.PI/12))%24)+24)%24);
+ let last=-1;const el=$('clock').querySelector('b'),set=h=>{if(h!==last){last=h;el.innerHTML=`${h%12||12} ${h<12?'AM':'PM'}<small>${fmt(H[h])}</small>`}};
+ return {end:h=>set(15),tick:[t=>set(t<1.4?0:Math.floor((t-1.4)*1.7)%24)],steps:[[0,()=>{to(o,{sw:14,del:(p,r)=>.1+p[4]*.045+r*.2});wamb=(i,t)=>{const h=wT<1.4?0:((wT-1.4)*1.7)%24;let d=h-t-.5;if(d<-12)d+=24;const e=Math.exp(-d*d*1.1),a=-Math.PI/2+t*Math.PI/12;O[0]=Math.cos(a)*e*11;O[1]=Math.sin(a)*e*11;O[2]=1+e*.45}}]]}},
+week(s){const b=box($('week'),s),u=b.w/18,bars=(f)=>fill(b,(g,w,h)=>{g.fillStyle=cols.ink;let x=0;W.forEach((n,i)=>{if(!n){x+=5*u;return}if(f(i))g.fillRect(x+1.5,h-Math.max(2.5,n/10114*h),u-3,Math.max(2.5,n/10114*h));x+=u})},NW,1.16,(c,x)=>x/u|0);
+ const fri=bars(i=>i<8),all=bars(()=>true),cb=mid({x:0,y:0,w:ww,h:wh-60},Math.min(ww*.8,wh*.5),Math.min(ww*.8,wh*.5)),can=fill(cb,(g,w,h)=>{for(const x of [.32,.68]){g.fillStyle='#fff6dc';g.fillRect(w*x-w*.045,h*.38,w*.09,h*.46);g.fillStyle='#c9b8ff';g.fillRect(w*x-w*.1,h*.84,w*.2,h*.05);g.fillRect(w*x-w*.02,h*.89,w*.04,h*.06);g.fillRect(w*x-w*.12,h*.95,w*.24,h*.05);g.fillStyle='#ffb43c';g.beginPath();g.moveTo(w*x,h*.04);g.bezierCurveTo(w*x+w*.09,h*.2,w*x+w*.06,h*.35,w*x,h*.35);g.bezierCurveTo(w*x-w*.06,h*.35,w*x-w*.09,h*.2,w*x,h*.04);g.fill()}});
+ const lab=$('week').querySelector('b'),hush=on=>{s.classList.toggle('hush',on);if(S[at]===s)tint(on?'#ffe45c':cols.ink,on?cols.ink:cols.lemon)};
+ return {steps:[[0,()=>{s.classList.add('wait');lab.classList.remove('on');hush(false);to(fri,{del:(p,r)=>.1+p[4]*.13+r*.2});wamb=(i,t)=>{const e=Math.max(0,1-t/8);O[0]=Math.sin(wT*38+HR[i]*60)*2.4*e;O[1]=Math.cos(wT*33+HB[i]*60)*2.4*e}}],
+  [2.7,()=>{hush(true);wamb=null;to(can,{sw:3,damp:1,k:.7,del:(p,r)=>r*.5})}],[7.2,()=>{hush(false);s.classList.remove('wait');lab.classList.add('on');to(all,{del:(p,r)=>(p[4]>8?.5:0)+r*.35})}]]}},
+guess(s){const b=box(s.querySelector('.stage'),s);return {steps:[[0,()=>{const t=lit2||'?';to(fill(b,(g,w,h)=>word(g,t,t==='?'?BIG:HAND,w,h,t==='?'?cols.pink:cols.pen)),{sw:lit2?14:9,del:(p,r)=>lit2?(p[0]-b.x)/b.w*.7+r*.15:r*.5});const cx=b.x+b.w/2;wamb=lit2?null:(i=>{O[0]=(TX[i]-cx)*(Math.cos(wT*1.6)-1)})}]]}},
+chan(s){const b=box($('spin'),s),h2=box(s.querySelector('h2'),s).y,a=Math.min(b.h,b.w*.7)*.96,q=mid(b,a*.62,a),cx=q.x+q.w/2;
+ const dr=fill(q,(g,w,h)=>{g.fillStyle='#e2574c';g.fillRect(w*.44,0,w*.12,h*.22);g.fillStyle=cols.pen;g.beginPath();g.moveTo(w*.08,h*.2);g.lineTo(w*.92,h*.2);g.lineTo(w*.92,h*.66);g.lineTo(w*.5,h);g.lineTo(w*.08,h*.66);g.fill();g.globalCompositeOperation='destination-out';g.font=`700 ${h*.36}px 'Atkinson Hyperlegible',serif`;g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.fillText('נ',w*.5,h*.46)},2300,1.16,()=>1);
+ return {steps:[[0,()=>{to([...ruled(s,NW-2300,h2-4),...dr],{sw:10});wamb=(i,t)=>{if(!t)return;const v=Math.max(1.1,9-wT*2),c=Math.cos(wT*v*.6+3),y=(TY[i]-q.y)/q.h;O[0]=(TX[i]-cx)*(c-1)+(1-y)*Math.sin(wT*2.1)*q.h*.07}}]]}},
+twice(s){const b=box(s.querySelector('.stage'),s),w=Math.min(b.w*.46,b.h*1.2),mkb=f=>fill(b,f,NW,1.16),two=mkb((g,W0,h)=>{badge(g,W0*.26,h*.5,w,-.1,'Jacob');badge(g,W0*.74,h*.5,w,.09,'Jacob')}),one=mkb((g,W0,h)=>badge(g,W0/2,h/2,Math.min(W0*.72,h*1.3),-.05,'Jacob')),cx=b.x+b.w/2,cy=b.y+b.h/2;
+ return {tick:[count(s.querySelector('.cn'),4668,2.4,1.8)],steps:[[0,()=>to(two)],[1.7,()=>{wamb=i=>{const u=Math.min(1,(wT-1.7)/.6),d=TX[i]<cx?1:-1;O[0]=-d*Math.sin(u*3.14)*16+Math.sin(wT*50)*2*u}}],[2.35,()=>{wamb=null;to(one,{sw:5,k:1.5,damp:.55,del:()=>0,kick:i=>{const a=Math.atan2(Y[i]-cy,X[i]-cx)+HR[i]-.5;VX[i]+=Math.cos(a)*700*HB[i];VY[i]+=Math.sin(a)*700*HB[i]}})}]]}},
+latte(s){const R=s.querySelector('.rows'),b=box(R,s),a=Math.min(b.h,b.w)*.98,q=mid(b,a,a),st=[...R.querySelectorAll('i')].map(e=>box(e,s));
+ const cup=fill(q,(g,w,h)=>{g.fillStyle='#fff';g.beginPath();g.ellipse(w*.45,h*.93,w*.38,h*.05,0,0,7);g.fill();g.strokeStyle=cols.ink;g.lineWidth=w*.055;g.beginPath();g.arc(w*.76,h*.6,w*.12,-1.6,1.7);g.stroke();g.fillStyle=cols.ink;g.beginPath();g.moveTo(w*.14,h*.42);g.lineTo(w*.76,h*.42);g.bezierCurveTo(w*.76,h*.8,w*.62,h*.9,w*.45,h*.9);g.bezierCurveTo(w*.28,h*.9,w*.14,h*.8,w*.14,h*.42);g.fill();g.fillStyle='#b5703c';g.beginPath();g.ellipse(w*.45,h*.42,w*.31,h*.075,0,0,7);g.fill();g.fillStyle='#fff3dc';g.save();g.translate(w*.45,h*.42);g.scale(1,.42);heart(g,0,0,w*.26);g.restore()},4500,1.16);
+ const steam=[];for(let i=0;i<NW-4500;i++){const l=i%3;steam.push([q.x+q.w*(.3+l*.15),q.y+q.h*.36,[255,255,255],2.6,10+l,.9])}
+ const area=st.map(e=>e.w*e.h),sum=area.reduce((x,y)=>x+y),bars=st.flatMap((e,i)=>fill(e,(g,w,h)=>{g.fillStyle=cols.ink;g.fillRect(0,0,w,h)},Math.max(12,Math.round(NW*area[i]/sum)),.95,()=>i));
+ return {steps:[[0,()=>{R.classList.remove('pour');to([...cup,...steam]);wamb=(i,t)=>{if(t<10)return;const u=(HR[i]+wT*.32)%1;O[1]=-u*q.h*.36;O[0]=Math.sin(u*7+wT*1.5+t)*q.w*.035*(.4+u)+(HB[i]-.5)*7;O[2]=1.2-u}}],
+  [2.9,()=>{wamb=null;R.classList.add('pour');to(bars,{sw:12,del:(p,r)=>p[4]*.1+r*.3})}]]}},
+greatest(s){const li=[...s.querySelectorAll('.tracks li')],n=[380,289,274,222,113],L=s.querySelector('.tracks'),b=box(L,s),q=mid(b,b.w*.7,b.h*.92),o=li.flatMap((e,i)=>{const r=box(e,s);return fill({x:r.x,y:r.y+r.h-6,w:b.w*n[i]/380,h:5},(g,w,h)=>{g.fillStyle=cols.lemon;g.fillRect(0,0,w,h)},Math.round(NW*n[i]/1278),1,()=>i)});
+ return {steps:[[0,()=>{to(fill(q,(g,w,h)=>{const r=Math.min(w,h)*.33;g.strokeStyle=cols.lemon;g.lineWidth=r*.24;g.lineCap='round';g.beginPath();g.arc(w*.45,h*.4,r,0,7);g.stroke();g.beginPath();g.moveTo(w*.45+r*.78,h*.4+r*.78);g.lineTo(w*.45+r*1.6,h*.4+r*1.6);g.stroke();g.fillStyle='#ffffff';g.font=BIG(r*1.35);g.textAlign='center';g.textBaseline='middle';g.fillText('?',w*.45,h*.42)}));wamb=()=>{O[0]=Math.sin(wT*3)*22;O[1]=Math.cos(wT*3)*14}}],[1.8,()=>{wamb=null;to(o,{sw:12,del:(p,r)=>p[4]*.12+r*.25})}]]}},
+words(s){const b=box($('cloud'),s),e=box($('gears'),s),G=(q,n)=>{const r=Math.min(q.h*.42,q.w*.2),k=[[.5-.0,.5,1,12],[0,0,.78,10],[0,0,.78,10]],cx=q.x+q.w/2,cy=q.y+q.h/2,c=[[cx,cy,r,12,1],[cx-r*1.72,cy+r*.18,r*.8,10,-1.2],[cx+r*1.72,cy-r*.1,r*.8,10,-1.2]];return {c,p:c.flatMap(([x,y,R0,t],i)=>fill({x:x-R0,y:y-R0,w:R0*2,h:R0*2},(g,w)=>gear(g,w/2,w/2,w/2,t,i?cols.pink:cols.ink),i?n*.28|0:n*.44|0,1.16,()=>i))}};
+ const A1=G(b,NW),B1=G(e,NW);let cur=A1;const spin=(i,t)=>{const c=cur.c[t],a=(wT*.9)*c[4]+(t?.16:0),x=TX[i]-c[0],y=TY[i]-c[1],k=Math.cos(a),n=Math.sin(a);O[0]=x*k-y*n-x;O[1]=x*n+y*k-y};
+ return {steps:[[0,()=>{cur=A1;wamb=spin;to(A1.p,{sw:6})}],[1.6,()=>{cur=B1;to(B1.p,{sw:6,del:(p,r)=>r*.3})}]]}},
+rush(s){const b=box($('chips'),s),cw=b.w/12,z=Math.min(cw*.31,b.h/18),o=[];let id=0;RQ.forEach((n,m)=>{for(let j=0;j<n;j++,id++)for(let q=0;q<21;q++)o.push([b.x+cw*(m+.5)+(j%3-1.5)*z+(q%5+.5)*z*.92/5,b.y+b.h-(Math.floor(j/3)+1)*z+(Math.floor(q/5)+.5)*z*.9/5,m===9?CR.pink:CR.ink,z*.92/4.6,id])});
+ return {steps:[[0,()=>to(o,{sq:1,sw:0,k:1.3,damp:.62,del:(p)=>.25+p[4]*.0125,from:i=>[NX[i],-20-HR[i]*8]})]]}},
+berg(s){const b=box($('bergst'),s),wl=b.h*.27,bg=fill({x:b.x,y:b.y-b.h*.02,w:b.w,h:b.h*1.02},(g,w,h)=>{const T=a=>{g.beginPath();a.forEach(([x,y])=>g.lineTo(w/2+x*h*.95,y*h));g.fill()};g.fillStyle='#ffffff';T([[-.3,.285],[-.2,.12],[-.1,.16],[.02,.0],[.13,.13],[.2,.1],[.32,.285]]);g.fillStyle='#8f7be0';T([[-.44,.3],[.47,.3],[.52,.45],[.36,.66],[.26,.72],[.08,.985],[-.1,.86],[-.2,.88],[-.38,.62],[-.5,.44]]);g.fillStyle='#c9b8ff';T([[-.44,.3],[.05,.3],[-.02,.6],[-.2,.88],[-.38,.62],[-.5,.44]])},4900,1.16),wv=[];for(let i=0;i<NW-4900;i++)wv.push([(i+.5)/(NW-4900)*ww,b.y+wl,CR.lemon,2.6,1]);
+ return {tick:[count(s.querySelector('.cn'),17003,1,2.2)],steps:[[0,()=>{wamb=(i,t)=>{const x=TX[i];if(t)O[1]=Math.sin(x*.045+wT*2)*3+Math.sin(x*.021-wT*1.3)*2;else{const a=Math.sin(wT*.9)*.035,cx=b.x+b.w/2,cy=b.y+wl;O[0]=-(TY[i]-cy)*a;O[1]=(x-cx)*a+Math.sin(wT*1.4)*3}};to([...bg,...wv],{del:(p,r)=>.1+Math.max(0,(p[1]-b.y)/b.h)*1.1+r*.2})}]]}},
+spread(s){alay();const w=aw,h=ah,f=190*(A.cw*AZ0/512);
+ const jac=fill({x:0,y:h/2-f,w,h:f*2},(g,W0,h0)=>{g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ffffff';g.font=HAND(f);g.fillText('Jacob',w/2,h0/2)});
+ return {steps:[[0,()=>{s.classList.add('hold');[...$('cap3').children].forEach((e,i)=>e.classList.toggle('on',!i));$('foot3').classList.remove('on');to(jac,{sw:12})}],[1.7,()=>{s.classList.remove('hold');actGo()}],[2.2,()=>twal=0]],end:()=>{s.classList.remove('hold');twal=0;actGo()}}},
+ai(s){const T=box(s),q={x:20,y:wh*.24,w:ww-40,h:wh*.5},big=fill(q,(g,w,h)=>word(g,'AI',BIG,w,h,'#ffe45c')),hots=[...s.querySelectorAll('.nm .hot')];
+ const letters=()=>{const n=Math.floor(NW/hots.length);return hots.flatMap((e,i)=>{const r=box(e,s),c=getComputedStyle(e),z=r.h/e.offsetHeight||1,f=parseFloat(c.fontSize)*z,pd=f*.15;return fill({x:r.x-pd,y:r.y-pd,w:r.w+pd*2,h:r.h+pd*2},(g,w,h)=>{g.font=`${c.fontWeight} ${f}px ${c.fontFamily}`;const m=g.measureText(e.textContent),a=m.fontBoundingBoxAscent,d=m.fontBoundingBoxDescent;g.textAlign='left';g.fillStyle='#ffc9dc';g.fillText(e.textContent,pd,pd+(r.h-a-d)/2+a)},n,1,()=>i)})};
+ return {steps:[[0,()=>{s.classList.add('pre');s.classList.remove('go');to(big,{sw:12});wamb=i=>{O[2]=1+.35*Math.sin(wT*5-TX[i]*.03)}}],[2.1,()=>{wamb=null;to(letters(),{sw:16,del:(p,r)=>p[4]*.09+r*.3});s.classList.remove('pre');s.classList.add('go')}]]}},
+why(s){const b=box($('qm'),s),h2=box(s.querySelector('h2'),s).y,q=mid(b,Math.min(b.w,b.h*.7),b.h*.96),cx=q.x+q.w/2,o=fill(q,(g,w,h)=>word(g,'?',BIG,w,h,'#e2574c'),2400,1.16,()=>1);
+ return {steps:[[0,()=>{to([...ruled(s,NW-2400,h2-4),...o]);wamb=(i,t)=>{if(t)O[0]=(TX[i]-cx)*(Math.cos(wT*1.5)-1)}}]]}},
+finale(s){flay();const l=(NT-1)*12,x0=FD[0]+fw/2,y0=FD[1]+fh/2,W1=-FD[0]*2,H1=FD[l+1]-FD[1],n=Math.round(Math.sqrt(NW*W1/H1)),g=W1/n,d=[];for(let i=0;i<NW;i++)d.push([x0+(i%n+.5)*g,y0+(Math.floor(i/n)+.5)*g,wrn()<.42?CR.lemon:rgb('#8070b8'),g*.78])
+ return {steps:[[0,()=>{s.classList.add('hold');[...$('cap').children].forEach((e,i)=>e.classList.toggle('on',!i));$('foot').classList.remove('on');to(d,{sq:1,sw:8,del:(p,r)=>r*.4})}],[1.6,()=>{s.classList.remove('hold');finGo()}],[2.1,()=>twal=0]],end:()=>{s.classList.remove('hold');twal=0;finGo()}}},
+thanks(s){const b=box($('ty'),s),hs=Math.min(b.h*.42,b.w*.4),hy=b.h*.77,o=[...fill({x:b.x,y:b.y,w:b.w,h:b.h*.56},(g,w,h)=>word(g,'Thank you',HAND,w,h,cols.ink),3500,1.16),...fill({x:b.x,y:b.y,w:b.w,h:b.h},(g,w,h)=>{g.fillStyle=cols.pink;heart(g,w/2,hy+hs*.05,hs)},NW-3500,1.16,()=>1)],cx=b.x+b.w/2,cy=b.y+hy;
+ return {steps:[[0,()=>{to(o,{sw:12,del:(p,r)=>p[4]?1.7+r*.4:.1+(p[0]-b.x)/b.w*1.4+r*.12});wamb=(i,t)=>{if(!t)return;const p=wT*1.15%1,k=.07*Math.exp(-p*9)*Math.sin(p*22)+.05*Math.exp(-Math.abs(p-.28)*14);O[0]=(TX[i]-cx)*k*2;O[1]=(TY[i]-cy)*k*2}}]]}}};
+const tint=(c,bg)=>{$('dots').style.color=c;const n=document.querySelector('nav');n.style.color=c;n.style.setProperty('--hov',bg);document.body.style.backgroundColor=bg;document.body.style.color=c;$('side').style.color=c};
+// Leaving act three or the finale: pick the swarm up from the last thing those screens drew.
+const pickUp=s=>{if(!s)return;const m=s===AS&&aT>10&&AD,f=s===FN&&fT>10&&FD;if(!m&&!f)return;for(let i=0;i<NW;i++){const j=m?(i%AN)*102:(i*10%NT)*12;X[i]=(m?AD[j+6]:FD[j+5])+ww/2;Y[i]=(m?AD[j+7]:FD[j+6]+fY)+wh/2;VX[i]=VY[i]=0;SZ[i]=2.6;AL[i]=1;const c=m?(AD[j+9]>.35?CR.lemon:[92,168,128]):[255,178,60];for(let k=0;k<3;k++)CC[i*3+k]=TC[i*3+k]=c[k]/255}wal=1};
+const wgo=(s,end)=>{if(!ready||!s)return;cancelAnimationFrame(wraf);wraf=0;wsize();if(!wg&&!wgo.t){wgo.t=1;wsetup()}const same=wsec===s;if(wsec&&!same){pickUp(wsec);wsec.classList.remove('hold','hush','wait')}
+ wsec=s;wT=0;wquiet=0;wamb=null;twal=1;if(!same)card.classList.add('meas');const f=SC[{around:'clock',sabb:'week'}[s.id]||s.id]?.(s);card.classList.remove('meas');if(!f)return;wtick=f.tick||[];wend=wtick.length?5:0;wsteps=f.steps;
+ if(end||calm.matches){wfast=true;while(wsteps.length)wsteps.shift()[1]();if(f.end)f.end();wT=60;for(const t of wtick)t(60);if(f.end)f.end();snap();wdraw();wfast=false;if(!calm.matches){wake()}return}wake()};
+// The typing game lights the name up letter by letter.
+function hitType(){}
+const typeTo=v=>{if(wsec!==$('type'))return;const t='ariella cohen';let n=0;while(n<v.length&&v[n]===t[n])n++;if(t[n]===' ')n++;if(n===typed)return;const was=typed;typed=n;for(let i=0;i<NW;i++){const g=PEND[i]?NG[i]:TG[i],on=g<n,c=on?CR.ink:[155,132,230];for(let k=0;k<3;k++){TC[i*3+k]=c[k]/255;NC[i*3+k]=c[k]/255}if(on&&g>=was){VY[i]-=260+HR[i]*260;VX[i]+=(HB[i]-.5)*260}}
+ if(n===t.length)for(let i=0;i<NW;i++){const a=HR[i]*6.28;VX[i]+=Math.cos(a)*1500*HB[i];VY[i]+=Math.sin(a)*1500*HB[i]}wake()};
+card.addEventListener('pointermove',e=>{const r=card.getBoundingClientRect();mx=(e.clientX-r.left)/r.width*ww;my2=(e.clientY-r.top)/r.height*wh;mon=1;wake()});
+card.addEventListener('pointerdown',e=>{const r=card.getBoundingClientRect();mx=(e.clientX-r.left)/r.width*ww;my2=(e.clientY-r.top)/r.height*wh;mon=1;wake()});
+for(const t of ['pointerleave','pointercancel'])card.addEventListener(t,()=>{mon=0});card.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')mon=0});
+// A swipe drags the swarm along with it.
+let lsx=0;deck.addEventListener('scroll',()=>{const d=deck.scrollLeft-lsx;lsx=deck.scrollLeft;if(calm.matches||Math.abs(d)>ww*.6||!wsec)return;for(let i=0;i<NW;i++)VX[i]-=d*(2+HR[i]*7);wake()},{passive:true});
+wc.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(wraf);wraf=0});wc.addEventListener('webglcontextrestored',()=>{wsetup();wake()});
+let wrz=0;new ResizeObserver(()=>{if(!ready||!wsec||(card.clientWidth===ww&&card.clientHeight===wh))return;clearTimeout(wrz);wrz=setTimeout(()=>{const v=typed;wgo(S[at],true);if(wsec.id==='type')typeTo('ariella cohen'.slice(0,v))},120)}).observe(card);
 // The doodles around the card: one tile, drawn from the icons above, made once.
 const tile=[['pencil',30,40,-20],['check',150,20,8],['cup',270,60,-6],['clock',380,30,12],['nametag',60,170,10],['calendar',200,150,-8],['heart',330,190,14],['envelope',20,300,-12],['dreidel',140,290,6],['sparkle',260,310,-4],['candles',370,320,10],['magnifier',90,400,-14],['clipboard',300,410,6]]
  .map(([n,x,y,a])=>`<g transform="translate(${x} ${y}) rotate(${a} 28 28) scale(.56)">${document.getElementById('i-'+n).innerHTML}</g>`).join('');
 document.body.style.setProperty('--tile',`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='440' height='440' viewBox='0 0 440 440' fill='none' stroke='black' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'>${tile}</svg>`)}")`);
+for(const h of document.querySelectorAll('.mv h2')){let j=0;h.innerHTML=h.textContent.split(' ').map(w=>`<span class="wd" style="--j:${j++}">${w}</span>`).join(' ')}for(const x of document.querySelectorAll('.mv'))[...x.children].forEach((e,i)=>e.style.setProperty('--i',i));
 mark();
 }</script>
 </body>
