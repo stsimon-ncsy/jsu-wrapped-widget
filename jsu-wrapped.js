@@ -6331,6 +6331,12 @@
       return;
     }
 
+    // the story's typeface, so the form looks like part of it
+    var font = doc.createElement("link");
+    font.rel = "stylesheet";
+    font.href = "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap";
+    doc.head.appendChild(font);
+
     dialog.className = "jsuw-form-dialog";
     dialog.setAttribute("aria-label", "Get involved");
     panel.parentNode.insertBefore(dialog, panel);

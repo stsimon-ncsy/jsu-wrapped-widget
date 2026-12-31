@@ -601,7 +601,7 @@ function askForm(done){
   if(window===parent||!pub)return done(false);
   const hear=e=>{if(e.source===parent&&e.data&&e.data.jsuWrappedForm==='open')end(true)},end=v=>{clearTimeout(t);if(v)removeEventListener('message',hear);done(v)},t=setTimeout(end,900,false);
   addEventListener('message',hear);
-  parent.postMessage({jsuWrappedForm:{title:$('#gi').textContent,story:rec.kind==='national'?'':rec.name+(rec.kind==='region'?' region':''),region:rec.kind==='region'?rec.name:rec.region||'',link:link(),links:ways(rec).map(([way,text,,url])=>({way,text,url}))}},'*');
+  parent.postMessage({jsuWrappedForm:{title:$('#gi').textContent,story:rec.kind==='national'?'':rec.name+(rec.kind==='region'?' region':''),region:rec.kind==='region'?rec.name:rec.region||'',link:link(),links:ways(rec).map(([way,text,,url])=>({way,text:way==='contact'&&rec.kind!=='national'?'Contact us':text,url}))}},'*');
 }
 $('#joins').onclick=e=>{const a=e.target.closest('a');if(a)track('involved_click',a.dataset.way)};
 $('#joinx').onclick=()=>$('#join').close();

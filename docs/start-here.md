@@ -105,7 +105,8 @@ contact and Donate links under it. The form sits hidden in the WordPress page (`
 `jsu-wrapped.js` opens it. The chapter field is filled in from the story. Fields with the CSS class `wrapped-story`, `wrapped-region` or
 `wrapped-link` in Gravity Forms are filled in too. Edit the questions, notifications and entries in WordPress under Forms. New
 entries are emailed to the Data and Systems director. The choices are checkboxes drawn as buttons. The field marked "June 2026 version" only
-keeps old answers and is not shown. Where there is
+keeps old answers and is not shown. The panel is laid out to fit a phone without scrolling, so check
+a small one (375 by 553) before adding a question, and keep choice names short enough for half the width. Where there is
 no form (the story opened directly from GitHub, or the form removed from the page), a small panel with just the links opens instead. Regions and
 chapters go to their region's own site (`SITES` in `template.html`), and the national story goes to the NCSY and JSU contact pages. Atlanta,
 NY JSU and NJ JSU use their jsu.org sites. Connecticut and upstate New York chapters sit under NJ JSU in our data but use the Tri-State
