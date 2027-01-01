@@ -100,7 +100,7 @@ one zip file. Where sharing is blocked, people can press and hold a picture to s
 
 ## Get involved
 
-The last screen has a "Get involved" button. On ncsy.org it opens Gravity Form #255 over the story, so nobody leaves the page, with the
+The last screen has a "Get involved" button. It is the main action there: gold, full width and first. The share buttons stay quieter below it, and turn white only if staff switch "Get involved" off. On ncsy.org it opens Gravity Form #255 over the story, so nobody leaves the page, with the
 contact and Donate links under it. The form sits hidden in the WordPress page (`#jsuw-wrapped-interest`) and `installStoryForm()` in
 `jsu-wrapped.js` opens it. The chapter field is filled in from the story. Fields with the CSS class `wrapped-story`, `wrapped-region` or
 `wrapped-link` in Gravity Forms are filled in too. Edit the questions, notifications and entries in WordPress under Forms. New

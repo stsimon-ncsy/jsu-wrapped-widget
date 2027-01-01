@@ -126,7 +126,11 @@ body.public .stage{height:100dvh;min-height:0}
 .end .pv{position:relative;width:100%;min-height:0}.end img{position:absolute;inset:0;margin:auto;height:100%;width:auto;max-width:100%;object-fit:contain;border-radius:14px;box-shadow:0 14px 40px #0006}
 .end .two{display:flex;gap:9px}
 .end button{padding:12px 18px}
-.end .two{flex-wrap:wrap;justify-content:center}
+.end .two{flex-wrap:wrap;justify-content:center;width:100%;z-index:1}
+.end #gi{flex:1 0 100%;padding:16px 20px;font-size:20px;font-weight:850;background:var(--gold);box-shadow:0 0 0 3px #fff3,0 6px 26px #ffc24b8c}
+.end #gi~button:not(#rp){background:#120c3880;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff73}
+.end #rp{position:absolute;right:18px;bottom:-64px;padding:13px 20px;max-width:calc(100% - 136px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav{pointer-events:none}.nav button{pointer-events:auto}
 .all{margin:auto;border:0;padding:0;background:var(--night);color:#fff;width:min(100%,760px);max-width:none;height:100dvh;max-height:none}
 .all[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}.all::backdrop{background:var(--night)}
 .allbar{padding:18px 20px 12px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}.allbar h2{font-size:25px;line-height:1.1;font-weight:850;font-stretch:112%}.allbar p{grid-column:1/-1;font-size:16px;line-height:1.35;min-height:2.7em}
@@ -173,7 +177,7 @@ body.public,html:has(body.public){background:var(--night)}
 .public .copy .huge{font-size:70px}.public .copy .huge.long{font-size:56px}.public .copy .huge.xl{font-size:48px}
 .public .ask{bottom:72px;gap:6px}.public .ask output{font-size:42px}
 .public .shouts{gap:16px}.public .shouts b{font-size:23px}.public .shouts span{font-size:15px}.public .types b{font-size:44px}.public .types span{font-size:17px}.public .food{gap:8px 20px}.public .food b{font-size:calc(21px + 27px*var(--z))}.public .food span{font-size:calc(15px + 6px*var(--z))}
-.public .nav{bottom:12px}.public .end{inset:28px 0 68px;gap:8px}.public .end h2{font-size:24px}}
+.public .nav{bottom:12px}.public .end{inset:28px 0 68px;gap:8px}.public .end #rp{bottom:-56px}.public .end h2{font-size:24px}}
 </style>
 </head>
 <body>
@@ -671,7 +675,7 @@ function go(i,still){$('#stage').classList.toggle('still',!!still);
   if(k==='back')el.innerHTML=big(pct+'%',words('back.h','connected more than once'),words('back.p','One moment is a start. The next ones are belonging.'));
   if(k==='room')el.innerHTML=big(fmt(r.bigN),words('room.h','at one event'),esc(r.bigName));
   if(k==='wide')el.innerHTML=H(words('wide.h',`You're one glow in a much bigger sky`),words('wide.p',`${fmt(r.wider)} teens ${r.kind==='chapter'?'across '+r.region:'across NCSY and JSU'}. The gold ones are yours.`));
-  if(k==='end'){const ask=words('end.go','Get involved');poster();el.innerHTML=`<div class="end fade"><h2>${words('end.h','Pass the light on')}</h2><div class="pv"><img alt="Your Wrapped image" src="${$('#poster').toDataURL('image/jpeg',.85)}"></div><div class="two"><button id="sh">Share</button><button id="sa">Share all screens</button>${(r.h||[]).includes('involved')?'':`<button id="gi">${ask}</button>`}<button id="rp">${trail.length?`Back to ${esc(trail[trail.length-1].name)}`:'Play again'}</button></div></div>`;
+  if(k==='end'){const ask=words('end.go','Get involved');poster();el.innerHTML=`<div class="end fade"><h2>${words('end.h','Pass the light on')}</h2><div class="pv"><img alt="Your Wrapped image" src="${$('#poster').toDataURL('image/jpeg',.85)}"></div><div class="two">${(r.h||[]).includes('involved')?'':`<button id="gi">${ask}</button>`}<button id="sh">Share</button><button id="sa">Share all screens</button><button id="rp">${trail.length?`Back to ${esc(trail[trail.length-1].name)}`:'Play again'}</button></div></div>`;
     $('#sa').onclick=shareAll;if($('#gi'))$('#gi').onclick=involved;
     $('#rp').onclick=()=>{if(trail.length){const f=trail.pop();load(f.kind+':'+f.slug,'chapters')}else{r.guess=null;go(0)}};
     $('#sh').onclick=async()=>{track('share_click','end');const f=new File([await blob()],r.slug+'-wrapped.png',{type:'image/png'}),d={files:[f],text:caption()};if(navigator.canShare&&navigator.canShare(d)){try{await navigator.share(d)}catch{}}else{save();copy(caption(),'Image downloaded and caption copied.')}}}
