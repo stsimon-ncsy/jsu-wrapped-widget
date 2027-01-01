@@ -7,17 +7,17 @@ const {
 
 const FIXTURE = [
   "personid\tfirstname\tlastname\teventid\teventname\tprogramType\tprogramCategory\tprogramlevel\tstartdatelocal\tchaptername\tschoolname\tgrade\tIsJuniorEvent",
-  "101\tAri\tAlpha\t1\tKickoff\tSocial Event\tRecruitment\t1\t2025-09-01 18:00:00.000\tLas Vegas\tDesert Torah Academy\t8\t0",
-  "101\tAri\tAlpha\t2\tLearning Night\tLatte and Learning\tEducational\t2\t2025-09-08 18:00:00.000\tLas Vegas\tDesert Torah Academy\t8\t0",
-  "202\tBea\tBeta\t1\tKickoff\tSocial Event\tRecruitment\t1\t2025-09-01 18:00:00.000\tLas Vegas\tDesert Torah Academy\t7\t0",
-  "202\tBea\tBeta\t3\tBowling\tSocial Event\tRecruitment\t1\t2025-09-15 18:00:00.000\tLas Vegas\tDesert Torah Academy\t7\t0",
-  "202\tBea\tBeta\t9\tTeen Leader Huddle\tSocial Event\tRecruitment\t1\t2025-09-29 18:00:00.000\tLas Vegas\tDesert Torah Academy\t7\t0",
-  "202\tBea\tBeta\t10\tJunior Board Hangout\tSocial Event\tRecruitment\t1\t2025-10-06 18:00:00.000\tLas Vegas\tDesert Torah Academy\t7\t0",
-  "101\tAri\tAlpha\t4\tShabbaton\tChapter Shabbaton\tShabbaton\t3\t2025-09-22 18:00:00.000\tLas Vegas\tDesert Torah Academy\t8\t0",
-  "101\tAri\tAlpha\t8\tChapter Board Meeting\tBoard Meeting\tLeadership\t2\t2025-09-29 18:00:00.000\tLas Vegas\tDesert Torah Academy\t8\t0",
-  "303\tCee\tGamma\t5\tGrade zero\tSocial Event\tRecruitment\t1\t2025-09-29 18:00:00.000\tLas Vegas\tDesert Torah Academy\t0\t1",
-  "404\tDee\tDelta\t6\tTeen helper\tSocial Event\tRecruitment\t1\t2025-09-29 18:00:00.000\tLas Vegas\tDesert Torah Academy\t9\t1",
-  "505\tEli\tFuture\t7\tSummer Future\tCamp Kesher\tSummer Programs\t4\t2026-06-21 20:00:00.000\tLas Vegas\tDesert Torah Academy\t6\t0"
+  "101\tAri\tAlpha\t1\tKickoff\tSocial Event\tRecruitment\t1\t2025-09-01 18:00:00.000\tLas Vegas\tExample Academy\t8\t0",
+  "101\tAri\tAlpha\t2\tLearning Night\tLatte and Learning\tEducational\t2\t2025-09-08 18:00:00.000\tLas Vegas\tExample Academy\t8\t0",
+  "202\tBea\tBeta\t1\tKickoff\tSocial Event\tRecruitment\t1\t2025-09-01 18:00:00.000\tLas Vegas\tExample Academy\t7\t0",
+  "202\tBea\tBeta\t3\tBowling\tSocial Event\tRecruitment\t1\t2025-09-15 18:00:00.000\tLas Vegas\tExample Academy\t7\t0",
+  "202\tBea\tBeta\t9\tTeen Leader Huddle\tSocial Event\tRecruitment\t1\t2025-09-29 18:00:00.000\tLas Vegas\tExample Academy\t7\t0",
+  "202\tBea\tBeta\t10\tJunior Board Hangout\tSocial Event\tRecruitment\t1\t2025-10-06 18:00:00.000\tLas Vegas\tExample Academy\t7\t0",
+  "101\tAri\tAlpha\t4\tShabbaton\tChapter Shabbaton\tShabbaton\t3\t2025-09-22 18:00:00.000\tLas Vegas\tExample Academy\t8\t0",
+  "101\tAri\tAlpha\t8\tChapter Board Meeting\tBoard Meeting\tLeadership\t2\t2025-09-29 18:00:00.000\tLas Vegas\tExample Academy\t8\t0",
+  "303\tCee\tGamma\t5\tGrade zero\tSocial Event\tRecruitment\t1\t2025-09-29 18:00:00.000\tLas Vegas\tExample Academy\t0\t1",
+  "404\tDee\tDelta\t6\tTeen helper\tSocial Event\tRecruitment\t1\t2025-09-29 18:00:00.000\tLas Vegas\tExample Academy\t9\t1",
+  "505\tEli\tFuture\t7\tSummer Future\tCamp Kesher\tSummer Programs\t4\t2026-06-21 20:00:00.000\tLas Vegas\tExample Academy\t6\t0"
 ].join("\n");
 
 function main() {

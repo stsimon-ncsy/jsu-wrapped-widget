@@ -144,14 +144,14 @@ function runPickerSmoke(records, config) {
   const teenRecords = [
     {
       teen_slug: "west-coast-junior-01",
-      teen_name: "Leah Y.",
+      teen_name: "Sample A.",
       chapter_slug: "las-vegas",
       chapter_name: "Las Vegas",
       region_name: "West Coast"
     },
     {
       teen_slug: "west-coast-junior-02",
-      teen_name: "Shir",
+      teen_name: "Sample",
       chapter_slug: "las-vegas",
       chapter_name: "Las Vegas",
       region_name: "West Coast"
@@ -213,8 +213,8 @@ function runPickerSmoke(records, config) {
   assert(html.includes("?scope=national"), "picker national story link mismatch");
   assert(!defaultTeenHtml.includes("jsuw-teen-test-link"), "picker should not expose teen records without an explicit preview parameter");
   assert(explicitTeenHtml.includes("jsuw-teen-picker-link"), "picker should expose teen preview links only with show_teens=1");
-  assert(explicitTeenHtml.includes("west-coast-junior-01"), "picker should link to real Junior teen records");
-  assert(explicitTeenHtml.includes("Leah"), "picker should label real Junior teen records");
+  assert(explicitTeenHtml.includes("west-coast-junior-01"), "picker should link to Junior teen records");
+  assert(explicitTeenHtml.includes("Sample A."), "picker should label Junior teen records");
   assert(!explicitTeenHtml.includes("maya-test"), "picker should not expose the retired Maya test record");
 }
 
@@ -254,7 +254,7 @@ function runTeenRuntimeSmoke() {
   const source = loadText("jsu-wrapped.js");
   const cards = api.createTeenCards({
     teen_slug: "west-coast-junior-01",
-    teen_name: "Leah Y.",
+    teen_name: "Sample A.",
     chapter_slug: "las-vegas",
     chapter_name: "Las Vegas",
     region_name: "West Coast",
@@ -285,7 +285,7 @@ function runTeenRuntimeSmoke() {
     records: [{ chapter_slug: "las-vegas", chapter_name: "Las Vegas", region_name: "West Coast" }],
     teenRecords: [{
       teen_slug: "west-coast-junior-03",
-      teen_name: "Rivka B.",
+      teen_name: "Sample C.",
       chapter_name: "Las Vegas",
       school_name: "your school",
       events_attended: 12,
@@ -309,7 +309,7 @@ function runTeenRuntimeSmoke() {
   assert(!shareHtml.includes("event streak"), "teen share HTML should not include longest-streak language");
   assert(shareHtml.indexOf("Get involved next year") < shareHtml.indexOf("Share this recap"), "teen CTA should appear before share/download actions");
   assert(shareHtml.includes("jsuw-teen-share-scene--with-cta"), "teen share card should reserve extra layout space when a CTA is present");
-  assert(placeholderPickerHtml.includes("Rivka B."), "teen picker should render records with missing school");
+  assert(placeholderPickerHtml.includes("Sample C."), "teen picker should render records with missing school");
   assert(!placeholderPickerHtml.includes("streak"), "teen picker should not expose longest-streak language");
   assert(placeholderPickerHtml.includes("18 schools"), "teen picker should surface schools-in-room context");
   assert(!placeholderPickerHtml.includes("your school"), "teen picker should suppress placeholder school copy");
@@ -556,7 +556,7 @@ function runPageMetadataSmoke() {
     experienceMode: "teen",
     record: {
       teen_slug: "west-coast-junior-01",
-      teen_name: "Leah Y.",
+      teen_name: "Sample A.",
       chapter_name: "Las Vegas",
       year_label: "2025-2026"
     }
@@ -566,8 +566,8 @@ function runPageMetadataSmoke() {
   assert(jsuMetadata.title === "JSU/NCSY Wrapped - Greater Washington", `JSU metadata title mismatch: ${jsuMetadata.title}`);
   assert(ncsyMetadata.description.includes("Baltimore Wrapped"), "metadata description missing chapter name");
   assert(ncsyMetadata.image && ncsyMetadata.image.includes("wrapped-social-preview.png"), "metadata image missing social preview");
-  assert(teenMetadata.title === "JSU/NCSY Wrapped - Leah Y.", `teen metadata title mismatch: ${teenMetadata.title}`);
-  assert(teenMetadata.description.includes("Leah Y.'s Teen Wrapped"), "teen metadata description should use launch-safe Teen Wrapped copy");
+  assert(teenMetadata.title === "JSU/NCSY Wrapped - Sample A.", `teen metadata title mismatch: ${teenMetadata.title}`);
+  assert(teenMetadata.description.includes("Sample A.'s Teen Wrapped"), "teen metadata description should use launch-safe Teen Wrapped copy");
   assert(!/test|proof/i.test(teenMetadata.title + " " + teenMetadata.description), "teen metadata should not expose test/proof language");
   assert(teenMetadata.robots === "noindex,nofollow", "teen metadata should be noindex");
 
@@ -577,7 +577,7 @@ function runPageMetadataSmoke() {
       experienceMode: "teen",
       record: {
         teen_slug: "west-coast-junior-01",
-        teen_name: "Leah Y.",
+        teen_name: "Sample A.",
         chapter_name: "Las Vegas",
         year_label: "2025-2026"
       }
@@ -2349,7 +2349,7 @@ function runHostedSmokeScriptSmoke() {
   const baltimoreStoryUrl = "https://stsimon-ncsy.github.io/jsu-wrapped-widget/?chapter=baltimore";
   const goodTeenRecords = Array.from({ length: 30 }, (_, index) => ({
     teen_slug: index === 0 ? "west-coast-junior-01" : `west-coast-junior-${String(index + 1).padStart(2, "0")}`,
-    teen_name: index === 0 ? "Leah Y." : `Teen ${index + 1}`
+    teen_name: index === 0 ? "Sample A." : `Teen ${index + 1}`
   }));
   const goodAssets = {
     "": {

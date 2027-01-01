@@ -19,7 +19,7 @@ A static, embeddable Spotify-Wrapped-style story experience for JSU/NCSY chapter
 | `jsu-wrapped.js` | Main renderer — UMD module, 6000+ lines, pure vanilla ES5 JS |
 | `jsu-wrapped.css` | Scoped widget styles under `#jsu-wrapped` |
 | `sample-wrapped-2026.json` | Chapter, region, program, and national story records |
-| `sample-teen-wrapped-2026.json` | Teen proof-of-concept records (noindex, no real data) |
+| `sample-teen-wrapped-2026.json` | 30 made-up teens for the unused teen version. Never put real teens here; the data check fails if you do |
 | `wrapped-config-2026.json` | Copy, brand, CTA, variant, and custom-screen overrides |
 | `index.html` | GitHub Pages entry point — picker + widget embed |
 | `builder.html` | Staff customizer — noindex, internal only |

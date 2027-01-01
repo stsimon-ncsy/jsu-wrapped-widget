@@ -1058,12 +1058,26 @@ function printReport(report) {
   });
 }
 
+// This repo's pages are public, so its teen file may only hold made-up teens: "Sample A." or "Demo A." at an "Example" school and event.
+function validateTeensAreMadeUp(report, records) {
+  (Array.isArray(records) ? records : []).forEach((record, index) => {
+    const teen = record || {};
+
+    if (!/^(Sample|Demo) [A-Z]\.$/.test(teen.teen_name || "") || !/^Example /.test(teen.school_name || "") || !/^Example /.test(teen.first_event_name || "")) {
+      addError(report, `teen records[${index}] does not look made up. Never put real teens in ${TEEN_DATA_PATH}; anyone can download it`);
+    }
+  });
+}
+
 function main() {
+  const teenRecords = readJson(TEEN_DATA_PATH);
   const report = validateWrappedPackage({
     chapterRecords: readJson(CHAPTER_DATA_PATH),
-    teenRecords: readJson(TEEN_DATA_PATH),
+    teenRecords,
     config: readJson(CONFIG_PATH)
   });
+
+  validateTeensAreMadeUp(report, teenRecords);
 
   printReport(report);
 

@@ -13,7 +13,7 @@ node check-production.js
 
 - `sample-wrapped-2026.json`: public chapter, region, program, and national story records.
 - `wrapped-config-2026.json`: copy, metric, brand, CTA, variant, and custom-screen overrides.
-- `sample-teen-wrapped-2026.json`: teen proof-of-concept records only. Do not use real teen-level data until consent and privacy review are complete.
+- `sample-teen-wrapped-2026.json`: 30 made-up teens for the old teen version, which is not in use. Never put real teens here, even with shortened names: anyone can download this file. `validate-wrapped-data.js` fails if a record does not look made up.
 
 Do not pass the full story JSON, config JSON, metrics object, or builder submission packet in a query string. Static JSON can stay on GitHub Pages or another public static host; Gravity Forms links should receive only short context fields such as `wrapped_scope`, `wrapped_slug`, `wrapped_name`, `wrapped_region`, `wrapped_year`, and `wrapped_url`.
 
@@ -99,7 +99,7 @@ See `docs/national-wrapped-sql.md` for the SQL handoff that builds this record f
 
 ## Teen Wrapped Records
 
-Teen records live in `sample-teen-wrapped-2026.json` and are privacy-limited public records. The renderer still tolerates older `longest_streak` values, but the teen experience no longer uses consecutive streak copy because not every teen has the same available event calendar.
+Teen records live in `sample-teen-wrapped-2026.json` and are made up. The output of `derive-junior-wrapped.js` is about real teens: keep it out of this repo. The renderer still tolerates older `longest_streak` values, but the teen experience no longer uses consecutive streak copy because not every teen has the same available event calendar.
 
 Useful teen metrics include:
 

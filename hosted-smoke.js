@@ -155,8 +155,8 @@ const ASSET_CHECKS = [
         errors.push(`teen data JSON should include 30 Junior records, found ${data.length}`);
       }
 
-      if (!data.some((record) => record && record.teen_slug === "west-coast-junior-01" && /^Leah [A-Z]\.$/.test(String(record.teen_name || "")))) {
-        errors.push("teen data JSON missing top West Coast Junior record with last initial");
+      if (!data.some((record) => record && record.teen_slug === "west-coast-junior-01" && /^Sample [A-Z]\.$/.test(String(record.teen_name || "")))) {
+        errors.push("teen data JSON missing the first made-up Junior record");
       }
 
       data.forEach((record, index) => validateTeenProofOfConceptRecord(record, index, errors));

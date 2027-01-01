@@ -20,7 +20,7 @@ const PAGE_CHECKS = [
     label: "teen picker",
     path: "/?show_teens=1&classic=1&qa=render-smoke",
     requiredSelectors: ['id="jsu-wrapped"', "jsuw-picker", "jsuw-teen-picker-link"],
-    requiredText: ["Find a Teen Wrapped story", "Leah Y.", "View"]
+    requiredText: ["Find a Teen Wrapped story", "Sample A.", "View"]
   },
   {
     label: "Baltimore story",
@@ -88,7 +88,7 @@ const PAGE_CHECKS = [
     label: "builder teen mode",
     path: "/builder.html?mode=teen&teen=west-coast-junior-01&classic=1&qa=render-smoke",
     requiredSelectors: ['id="wrapped-builder"', 'data-builder-teen-card="teen-cover"', 'data-builder-teen-card="teen-share"', 'data-builder-teen-metric-field="events_attended"', 'data-builder-teen-metric-field="schools_in_room"', 'data-builder-teen-metric-field="board_meetings_attended"', "jsuw-story"],
-    requiredText: ["Teen Wrapped", "Leah", "Attendance", "Correct stats used on this screen"]
+    requiredText: ["Teen Wrapped", "Sample A.", "Attendance", "Correct stats used on this screen"]
   }
 ];
 

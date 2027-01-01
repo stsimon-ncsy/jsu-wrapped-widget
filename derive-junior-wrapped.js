@@ -1,3 +1,4 @@
+// What this writes is about real teens, even with last names cut to an initial. Keep it out of this repo, which is public.
 const fs = require("fs");
 const path = require("path");
 
