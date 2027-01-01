@@ -149,6 +149,7 @@ body.public,html:has(body.public){background:var(--night)}
 .bub{position:absolute;z-index:3;border:0;background:none;border-radius:50%;transform:translate(-50%,-50%);cursor:pointer;color:#fff;font-size:12px;font-weight:700;line-height:1.15;padding:0;display:grid;place-items:center}
 .bub:hover,.bub[aria-pressed=true]{box-shadow:0 0 0 2px #fff}
 .bub .out{position:absolute;top:100%;transform:translateX(-50%);white-space:nowrap}.bub .out:nth-child(n){max-width:none}
+.bub.also{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:44px;border-radius:10px}.bub.also i{width:11px;height:11px;border-radius:50%;background:#ffd27a;box-shadow:0 0 10px 3px #ffc24b99}
 .bub span{background:#1b1440d9;padding:3px 7px;border-radius:6px;max-width:100%}
 .copy .trio{display:grid;grid-template-columns:auto auto 1fr;gap:0 clamp(12px,5vw,24px);margin:10px 0 0;max-width:none}.copy .trio b{display:block;font-size:clamp(22px,6.6vw,26px);line-height:1.1;font-weight:850;color:#ffd27a}.copy .trio span{font-size:14px;line-height:1.2;font-weight:600}
 .copy .go{pointer-events:auto;margin-top:10px;border:0;border-radius:999px;padding:9px 16px;font-weight:800;cursor:pointer;background:var(--gold);color:var(--ink)}
@@ -157,7 +158,7 @@ body.public,html:has(body.public){background:var(--night)}
 .shouts span{font-size:17px;line-height:1.3}
 .tag.mo{width:28px;font-size:12px}.tag.num{font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums}
 .places{position:absolute;left:16px;right:16px;z-index:3;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.places button{min-height:36px;border:0;border-radius:8px;padding:0 11px;background:#1b1440d9;color:#fff;font-size:14px;font-weight:600;cursor:pointer}.places b{color:#ffd27a;margin-left:5px}.places button[aria-pressed=true]{box-shadow:0 0 0 2px #fff}
+.places button{min-height:36px;border:0;border-radius:8px;padding:0 11px;background:#1b1440d9;color:#fff;font-size:14px;font-weight:600;cursor:pointer}.places b{color:#ffd27a;margin-left:5px}.places i{display:inline-block;width:9px;height:9px;margin-left:8px;border-radius:50%;background:#ffd27a;box-shadow:0 0 8px 3px #ffc24b80}.places button[aria-pressed=true]{box-shadow:0 0 0 2px #fff}
 .off #lights,.off .lights,.off #scene .copy,.off #scene .shouts,.off #scene .food,.off #scene .places{opacity:.35}
 .off::after{content:"Hidden from the story";position:absolute;z-index:4;left:50%;top:46%;transform:translate(-50%,-50%);padding:10px 16px;border-radius:8px;background:#fff;color:#1b1440;font-weight:800;white-space:nowrap;pointer-events:none}
 .kids{margin-top:30px}.kids h2{font-size:18px;margin-bottom:10px}
@@ -461,6 +462,10 @@ function picker(kind){
 // National opens into regions, a region opens into chapters.
 // Small chapters have no story of their own, but they can be part of a combined one.
 const kids=r=>(r.hide?[]:r.from?r.from.map(s=>DATA.find(c=>c.kind==='chapter'&&c.slug===s)):r.kind==='national'?[...regions]:r.kind==='region'?chapters.filter(c=>c.region===r.name):[]).sort((a,b)=>b.teens-a.teens);
+// Active regions whose teens aren't in our numbers. The national story names and counts them as regions, but never gives them a number.
+// Once a region has its own entry in data.json, that one is used instead.
+const ALSO=[{slug:'argentina',name:'Argentina'},{slug:'mexico',name:'Mexico'}];
+const also=r=>r.kind==='national'?ALSO.filter(a=>!regions.some(o=>o.slug===a.slug)):[];
 const inside=r=>r.kind==='national'?'regions':'chapters';
 // 56,000 lights would stall a phone, so nationally one light stands for ten teens.
 const perLight=r=>r.kind==='national'?10:1;
@@ -649,19 +654,19 @@ function go(i,still){$('#stage').classList.toggle('still',!!still);
   const N=r.name,pct=Math.round(r.repeat*100);
   if(isOwn(k)){const c=r.c.find(c=>c.id===k);el.innerHTML=c.big?big(esc(c.big),esc(c.h||'Your headline'),esc(c.p||'')):H(esc(c.h||'Your headline'),esc(c.p||''));
     const b=$('#scene .huge');if(b&&b.scrollWidth>b.clientWidth)b.style.fontSize=parseFloat(getComputedStyle(b).fontSize)*b.clientWidth/b.scrollWidth*.98+'px'}
-  if(k==='cover')el.innerHTML=H(words('cover.h',`${N}, this is your year in lights`),words('cover.p',r.kind==='national'?`${fmt(r.teens)} teens. ${kids(r).length} regions. One light for every ten teens.`:kids(r).length>1?`${fmt(r.teens)} teens. ${kids(r).length} chapters. One light for every teen.`:`Each one is a real teen. There are ${fmt(r.teens)}.`));
+  if(k==='cover')el.innerHTML=H(words('cover.h',`${N}, this is your year in lights`),words('cover.p',r.kind==='national'?`${fmt(r.teens)} teens. ${kids(r).length+also(r).length} regions. One light for every ten teens.`:kids(r).length>1?`${fmt(r.teens)} teens. ${kids(r).length} chapters. One light for every teen.`:`Each one is a real teen. There are ${fmt(r.teens)}.`));
   if(k==='guess'){
     if(r.guess==null){const half=Math.max(r.step,Math.round(r.cap/2/r.step)*r.step);el.innerHTML=H(words('guess.h','How many moments of connection this year?'))+`<div class="ask fade"><output id="gv">${fmt(half)}</output><input id="gs" type="range" min="${r.step}" max="${r.cap}" step="${r.step}" value="${half}" aria-label="Your guess"><button id="gb">Lock in my guess</button></div>`;
       $('#gs').oninput=()=>$('#gv').textContent=fmt(+$('#gs').value);$('#gb').onclick=()=>{r.guess=+$('#gs').value;track('guess',k);go(at);burst=1;wake()}}
     else{const avg=r.visits/r.teens;el.innerHTML=big(fmt(r.visits),guessLine(r.visits,r.guess),`You guessed ${fmt(r.guess)}. ${avg>=1.95?`That's about ${Math.round(avg)} moments for every teen.`:r.events?`Across ${fmt(r.events)} events.`:''}`)}}
   if(k==='active')el.innerHTML=H(words('active.h','Month after month, teens showed up'),words('active.p','Teens we connected with each month. Many came back again and again, so they count in every month they came.'));
-  if(k==='map'){const one=framed(r);el.innerHTML=H(words('map.h',r.kind==='national'?`${Object.keys(r.map).filter(s=>s!=='DC').length} states and provinces, plus ${abroad(r).map(o=>o.name).join(' and ')}`:one.length===1?`${MAP[one[0]].name}, all aglow`:`${N}, all aglow`),words('map.p','More light, more teens. Tap a place to see its numbers.'))}
+  if(k==='map'){const one=framed(r);el.innerHTML=H(words('map.h',r.kind==='national'?`${Object.keys(r.map).filter(s=>s!=='DC').length} states and provinces, ${2+abroad(r).length+also(r).length} countries`:one.length===1?`${MAP[one[0]].name}, all aglow`:`${N}, all aglow`),words('map.p',r.kind==='national'?'Including '+[...abroad(r),...also(r)].map(o=>o.name).sort().join(', ').replace(/, ([^,]*)$/,' and $1')+'. Tap a place to see its numbers.':'More light, more teens. Tap a place to see its numbers.'))}
   if(k==='months')el.innerHTML=H(words('months.h','And this is when each light came on'),words('months.p',`Each teen lights up once, in the month we first connected in ${YEAR}. By December, all ${fmt(r.teens)} were glowing.`))
   if(k==='types')el.innerHTML=H(words('types.h','What brought us together'))+`<div class="shouts types fade">${types(r).map(t=>`<div><b>${fmt(t[0])}</b><span>${words(t[2],t[1])}</span></div>`).join('')}</div>`;
   if(k==='food'){const f=foods(r),hi=Math.log(f[0][1]),lo=Math.log(f[f.length-1][1]);el.innerHTML=H(words('food.h','Powered by '+lower(f[0][0])),words('food.p','Going by our event names, this is what was on the menu.'))+`<ul class="food fade">${f.map(([w,c])=>`<li style="--z:${hi>lo?((Math.log(c)-lo)/(hi-lo)).toFixed(2):.5}"><b>${esc(w)}</b><span>${fmt(c)}</span></li>`).join('')}</ul>`}
   if(k==='schools')el.innerHTML=H(words('schools.h',`Teens came from ${fmt(r.schools)} schools`),words('schools.p','One light for every school.'));
   if(k==='grades')el.innerHTML=H(words('grades.h','Our high schoolers, grade by grade'),words('grades.p',gradeLine(r)));
-  if(k==='chapters')el.innerHTML=H(words('chapters.h',r.kind==='national'?`${kids(r).length} regions, one big year`:`${kids(r).length} chapters, one ${N}`),'Bigger circles, more teens. Tap one.');
+  if(k==='chapters')el.innerHTML=H(words('chapters.h',r.kind==='national'?`${kids(r).length+also(r).length} regions, one big year`:`${kids(r).length} chapters, one ${N}`),'Bigger circles, more teens. Tap one.');
   if(k==='new')el.innerHTML=H(words('new.h',`${fmt(r.fresh)} teen${r.fresh===1?'':'s'} joined us for the first time`));
   if(k==='back')el.innerHTML=big(pct+'%',words('back.h','connected more than once'),words('back.p','One moment is a start. The next ones are belonging.'));
   if(k==='room')el.innerHTML=big(fmt(r.bigN),words('room.h','at one event'),esc(r.bigName));
@@ -839,7 +844,7 @@ function framed(r){const p=placed(r),tot=p.reduce((a,x)=>a+x[1],0),home=(k,c)=>r
 function drawPlaces(y0,y1){
   const list=placed(rec),keys=framed(rec),nat=rec.kind==='national',row=document.createElement('div');row.className='places fade';
   let b=[1e9,1e9,-1e9,-1e9];keys.forEach(k=>{const q=MAP[k].box;b=[Math.min(b[0],q[0]),Math.min(b[1],Math.max(q[1],nat?-150:-480)),Math.max(b[2],q[2]),Math.max(b[3],q[3])]});
-  row.style.visibility='hidden';row.innerHTML=list.filter(x=>keys.includes(x[0])).slice(0,vh<600?3:5).map(([k,c])=>`<button type="button" data-place="${k}" aria-pressed="false">${esc(MAP[k].name)}<b>${fmt(c)}</b></button>`).join('');$('#scene').append(row);
+  row.style.visibility='hidden';row.innerHTML=list.filter(x=>keys.includes(x[0])).slice(0,nat?2:vh<600?3:5).map(([k,c])=>`<button type="button" data-place="${k}" aria-pressed="false">${esc(MAP[k].name)}<b>${fmt(c)}</b></button>`).join('')+also(rec).map(a=>`<button type="button" data-place="${a.slug}" aria-pressed="false">${esc(a.name)}<i></i></button>`).join('');$('#scene').append(row);
   const h=row.offsetHeight,room=y1-y0-h-26,s=Math.min((vw-28)/(b[2]-b[0]),room/(b[3]-b[1])),mh=(b[3]-b[1])*s,top=y0+6+(room-mh)*.45,ox=vw/2-(b[0]+b[2])/2*s,oy=top-b[1]*s;
   geo={lights:{},box:[ox+b[0]*s,oy+b[1]*s,(b[2]-b[0])*s,mh],s,ox,oy,top:y0+2,bottom:y0+6+room+8,to:(x,y)=>[ox+x*s,oy+y*s]};
   row.style.top=Math.min(y1-h,top+mh+22)+'px';row.style.visibility='';geo.bottom=Math.min(geo.bottom,parseFloat(row.style.top)-6);
@@ -862,8 +867,9 @@ function placeAt(X,Y){
   for(const k in rec.map){if(hit.isPointInPath(PATHS[k],x,y))return k;const q=MAP[k].box,d=Math.hypot(Math.max(q[0]-x,0,x-q[2]),Math.max(q[1]-y,0,y-q[3]))*geo.s;if(d<near){near=d;best=k}}
   return best;
 }
+const alsoWords=a=>`<h2>${esc(a.name)}</h2><p>One of our active regions.</p>`;
 const placeStats=k=>{const o=!MAP[k]&&regions.find(o=>o.slug===k);return o?[o.name,o.teens,o.events,o.visits]:[MAP[k].name,rec.map[k],rec.mapEvents[k],rec.mapVisits[k]]};
-const placeWords=k=>{const [name,teens,events,visits]=placeStats(k);return `<h2>${esc(name)}</h2><div class="trio" aria-live="polite">${[[teens,'teens'],[events,'event'+(events===1?'':'s')],[visits,'moments of connection']].map(([n,w])=>`<span><b>${fmt(n)}</b>${w}</span>`).join('')}</div>`};
+const placeWords=k=>{const a=also(rec).find(a=>a.slug===k);if(a)return alsoWords(a);const [name,teens,events,visits]=placeStats(k);return `<h2>${esc(name)}</h2><div class="trio" aria-live="polite">${[[teens,'teens'],[events,'event'+(events===1?'':'s')],[visits,'moments of connection']].map(([n,w])=>`<span><b>${fmt(n)}</b>${w}</span>`).join('')}</div>`};
 function showPlace(k){outline(k);const [a,b]=geo.lights[k]||[0,0],all=Object.values(geo.lights).reduce((m,x)=>Math.max(m,x[1]),0);for(let i=0;i<all;i++){P[i].ta=i>=a&&i<b?1:.22;if(calm)P[i].a=P[i].ta}wake();document.querySelectorAll('[data-place]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.place===k));$('#scene .copy').innerHTML=placeWords(k)}
 
 /* ---------- the lights ---------- */
@@ -905,8 +911,10 @@ function arrange(k){
     glimmer(0,n);for(let i=0;i<n;i++)t[i][4]*=(1-.6*((i+.5)/n))*Math.min(1,.12+(t[i][1]-y0)/70)}}
   if(k==='chapters'){const cs=kids(rec),tot=cs.reduce((a,c)=>a+c.teens,0),area=(vw-20)*(y1-za);
     const b=cs.map((c,i)=>({c,R:Math.max(9,Math.sqrt(c.teens/tot*area*.5/Math.PI)),x:mid+Math.cos(i*2.4)*i*9,y:body+Math.sin(i*2.4)*i*9}));
+    also(rec).forEach((c,j)=>{const i=cs.length+j;b.push({c,also:true,R:30,x:mid+Math.cos(i*2.4)*i*9,y:body+Math.sin(i*2.4)*i*9})});
     for(let q=0;q<500;q++){for(const a of b){a.x+=(mid-a.x)*.004;a.y+=(body-a.y)*.004}for(const a of b)for(const c of b)if(a!==c){const dx=c.x-a.x,dy=c.y-a.y,D=Math.hypot(dx,dy)||1,m=a.R+c.R+9-D;if(m>0){a.x-=dx/D*m/2;a.y-=dy/D*m/2;c.x+=dx/D*m/2;c.y+=dy/D*m/2}}for(const a of b){a.x=Math.max(a.R+10,Math.min(vw-a.R-10,a.x));a.y=Math.max(za+a.R,Math.min(y1-a.R,a.y))}}
-    let from=0;b.forEach((a,i)=>{const m=i===b.length-1?n-from:Math.min(n-from,Math.round(n*a.c.teens/tot));put(disc(m,a.x,a.y,a.R),0,1,from);glimmer(from,m);from+=m;const e=document.createElement('button');e.className='bub fade';e.style.cssText=`left:${a.x}px;top:${a.y}px;width:${Math.max(28,a.R*2)}px;height:${Math.max(28,a.R*2)}px`;e.setAttribute('aria-label',a.c.name);e.setAttribute('aria-pressed',false);if(a.R>36)e.innerHTML=`<span>${esc(a.c.name)}</span>`;else if(cs.length<7)e.innerHTML=`<span class="out" style="left:calc(50% + ${Math.max(0,70-a.x)-Math.max(0,a.x+70-vw)}px)">${esc(a.c.name)}</span>`;
+    let from=0;b.forEach((a,i)=>{if(a.also){const e=document.createElement('button');e.className='bub also fade';e.style.cssText=`left:${Math.max(48,Math.min(vw-48,a.x))}px;top:${a.y}px`;e.setAttribute('aria-pressed',false);e.innerHTML=`<i></i><span>${esc(a.c.name)}</span>`;e.onclick=()=>{document.querySelectorAll('.bub').forEach(q=>q.setAttribute('aria-pressed',q===e));$('#scene .copy').innerHTML=alsoWords(a.c)};$('#scene').append(e);return}
+      const m=i===cs.length-1?n-from:Math.min(n-from,Math.round(n*a.c.teens/tot));put(disc(m,a.x,a.y,a.R),0,1,from);glimmer(from,m);from+=m;const e=document.createElement('button');e.className='bub fade';e.style.cssText=`left:${a.x}px;top:${a.y}px;width:${Math.max(28,a.R*2)}px;height:${Math.max(28,a.R*2)}px`;e.setAttribute('aria-label',a.c.name);e.setAttribute('aria-pressed',false);if(a.R>36)e.innerHTML=`<span>${esc(a.c.name)}</span>`;else if(cs.length<7)e.innerHTML=`<span class="out" style="left:calc(50% + ${Math.max(0,70-a.x)-Math.max(0,a.x+70-vw)}px)">${esc(a.c.name)}</span>`;
       e.onclick=()=>{document.querySelectorAll('.bub').forEach(q=>q.setAttribute('aria-pressed',q===e));$('#scene .copy').innerHTML=`<h2 style="font-size:27px">${esc(a.c.name)}</h2><p style="margin-top:6px">${fmt(a.c.teens)} teens, ${fmt(a.c.visits)} moments of connection</p>${a.c.small?'':'<button class="go">See their Wrapped</button>'}`;if(!a.c.small)$('#scene .go').onclick=()=>{track('explore','chapters');trail.push(rec);load(a.c.kind+':'+a.c.slug)}};$('#scene').append(e)})}
   if(k==='months'||k==='active'){const top=$('#scene .copy').getBoundingClientRect().bottom-$('#stage').getBoundingClientRect().top+34,base=vh*.82,col=(vw-36)/12,ms=rec[k].map(c=>Math.round(c/S));
     // teens who came in several months would need more lights than we have, so here the lights are shared out in proportion
