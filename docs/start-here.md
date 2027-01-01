@@ -155,7 +155,7 @@ reports and product requests. It opens at `https://ncsy.org/wrapped2026/?team=da
 but this repo is public, so anyone who finds the address can open it. It holds only totals, plus the names of the Data and Systems team
 and the people it thanks.
 
-- The opening screen reuses the national numbers from `data.json` (56,395 teens, 14 regions). Change both if those numbers change.
+- The opening screen reuses the national numbers from `data.json` (56,395 teens, 16 regions with Argentina and Mexico). Change both if those numbers change.
 - Play turns the screens by itself and stops on the last one. It starts at double speed (about two and a half minutes); the `2×` button beside it goes to `ADD mode` (4×, under a minute and a half), then normal speed (over four minutes). The two story screens near the end run at a share of that speed so their captions can be read (`EASY`). `PLAY` in the page's script holds the seconds each screen gets at normal speed; give a new screen an entry there. Touching anything pauses it. The typing and guessing games play themselves if nobody does.
 - The button on the last screen opens the Data and Systems strategic vision, which needs an organization sign-in. Keep it that way: this page is public. The small link under it opens the builder.
 - Its numbers come from the queries in the maintainer's `prototype/data-entry-queries` folder (not in this repo) and from Asana.
